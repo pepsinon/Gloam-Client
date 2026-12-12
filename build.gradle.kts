@@ -1,3 +1,7 @@
+import net.fabricmc.loom.gradle.dependencies.minecraft
+import net.fabricmc.loom.gradle.dependencies.mappings
+import net.fabricmc.loom.gradle.dependencies.modImplementation
+
 buildscript {
     repositories {
         maven("https://maven.fabricmc.net/")
@@ -34,7 +38,7 @@ dependencies {
     modImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
 }
 
-tasks.named("jar") {
+tasks.named<Jar>("jar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes["Implementation-Version"] = version
@@ -45,7 +49,7 @@ kotlin {
     jvmToolchain(21)
 }
 
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+tasks.withType<KotlinCompile>().configureEach {
     kotlinOptions {
         jvmTarget = "21"
         freeCompilerArgs = listOf("-Xjvm-default=all")
