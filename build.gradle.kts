@@ -1,17 +1,19 @@
 buildscript {
     repositories {
-        maven { url "https://maven.fabricmc.net/" }
+        maven("https://maven.fabricmc.net/")
         mavenCentral()
         gradlePluginPortal()
     }
     dependencies {
         classpath("net.fabricmc:fabric-loom:1.16-SNAPSHOT")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
     }
 }
 
-apply plugin: "net.fabricmc.fabric-loom"
-apply plugin: "org.jetbrains.kotlin.jvm"
+plugins {
+    kotlin("jvm") version "2.5.0"
+}
+
+apply(plugin = "net.fabricmc.fabric-loom")
 
 group = "com.gloam"
 version = "26.3"
@@ -21,15 +23,15 @@ base {
 }
 
 repositories {
-    maven { url "https://maven.modrinth.com/" }
+    maven("https://maven.modrinth.com/")
     mavenCentral()
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:1.21.4")
     mappings("net.fabricmc:yarn:1.21.4+build.10:v2")
-    implementation("net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4")
+    modImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
 }
 
 tasks.named("jar") {
@@ -39,9 +41,13 @@ tasks.named("jar") {
     }
 }
 
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
+kotlin {
+    jvmToolchain(21)
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
     kotlinOptions {
         jvmTarget = "21"
-        freeCompilerArgs = ["-Xjvm-default=all"]
+        freeCompilerArgs = listOf("-Xjvm-default=all")
     }
 }
