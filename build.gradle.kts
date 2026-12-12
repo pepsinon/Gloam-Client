@@ -1,76 +1,51 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
-plugins {
-    id("fabric-loom") version "1.6-SNAPSHOT" apply false
-    id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
+buildscript {
+    repositories {
+        maven("https://maven.fabricmc.net/")
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath("net.fabricmc:fabric-loom:1.16-SNAPSHOT")
+    }
 }
 
-version = "26.3"
+plugins {
+    kotlin("jvm") version "2.5.0"
+}
+
+apply(plugin = "net.fabricmc.fabric-loom")
+
 group = "com.gloam"
+version = "26.3"
+
+base {
+    archivesName.set("GloamClient")
+}
 
 repositories {
-    maven("https://maven.fabricmc.net/")
+    maven("https://maven.modrinth.com/")
     mavenCentral()
 }
 
 dependencies {
-    classpath("com.modrinth:minotaur:1.7-SNAPSHOT")
-    classpath("net.fabricmc:fabric-loom:1.6-SNAPSHOT")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4")
+    modImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
 }
 
-allprojects {
-    repositories {
-        maven("https://maven.fabricmc.net/")
-        mavenCentral()
+tasks.named("jar") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes["Implementation-Version"] = version
     }
 }
 
-subprojects {
-    apply(plugin = "fabric-loom")
-    apply(plugin = "org.jetbrains.kotlin.jvm")
+kotlin {
+    jvmToolchain(21)
+}
 
-    val minecraftVersion = "1.21.4"
-    val yarnMappings = "1.21.4+build.10"
-    val loaderVersion = "0.19.5"
-
-    java {
-        toolchain.languageVersion = JavaLanguageVersion.of(21)
-    }
-
-    dependencies {
-        minecraft("com.mojang:minecraft:$minecraftVersion")
-        mappings("net.fabricmc:yarn:$yarnMappings:v2")
-        modImplementation("net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4")
-        modImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
-        include("net.fabricmc:fabric-loader:$loaderVersion")
-    }
-
-    processes {
-        main {
-            jvmArgs = listOf("-Xmx6G")
-        }
-    }
-
-    tasks.withType<KotlinCompile>().configureEach {
-        kotlinOptions {
-            jvmTarget = "21"
-            freeCompilerArgs = listOf("-Xjvm-default=all")
-        }
-    }
-
-    tasks.named("jar") {
-        dependsOn("processResources")
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        manifest {
-            attributes["Implementation-Version"] = version
-        }
-    }
-
-    tasks.named("remapJar") {
-        dependsOn("jar")
-    }
-
-    tasks.register("build") {
-        dependsOn("remapJar")
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+    kotlinOptions {
+        jvmTarget = "21"
+        freeCompilerArgs = listOf("-Xjvm-default=all")
     }
 }
