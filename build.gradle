@@ -1,6 +1,6 @@
 buildscript {
     repositories {
-        maven("https://maven.fabricmc.net/")
+        maven { url "https://maven.fabricmc.net/" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -21,7 +21,7 @@ base {
 }
 
 repositories {
-    maven("https://maven.modrinth.com/")
+    maven { url "https://maven.modrinth.com/" }
     mavenCentral()
 }
 
