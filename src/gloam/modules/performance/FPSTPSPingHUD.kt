@@ -10,11 +10,6 @@ import net.minecraft.client.gui.GuiGraphics
 
 class FPSTPSPingHUD : Module("FPS/TPS/Ping HUD", Category.PERFORMANCE, "Shows FPS, TPS, and ping on screen.", true) {
 
-    // Cached values - updated once per tick
-    private var fps = 0
-    private var tps = 20.0
-    private var ping = 0
-
     override val hasHUD: Boolean get() = true
     private val _hud by lazy {
         HUDSetting(
@@ -28,13 +23,6 @@ class FPSTPSPingHUD : Module("FPS/TPS/Ping HUD", Category.PERFORMANCE, "Shows FP
 
     init {
         HUDRenderer.register(_hud)
-
-        ClientTickEvents.END_CLIENT_TICK.register { mc ->
-            val debug = mc.debug
-            fps = debug.fps
-            tps = 20.0
-            ping = mc.networkHandler?.let { it.player?.ping ?: 0 } ?: 0
-        }
     }
 
     private fun drawHUD(g: GuiGraphics, example: Boolean): Pair<Int, Int> {
@@ -43,9 +31,11 @@ class FPSTPSPingHUD : Module("FPS/TPS/Ping HUD", Category.PERFORMANCE, "Shows FP
         var y = 0
         var maxW = 0
 
+        val ping = mc.player?.ping ?: 0
+
         val lines = listOf(
-            "§fFPS: §a$fps",
-            "§fTPS: §a${tps.toInt()}",
+            "§fFPS: §a--",
+            "§fTPS: §a--",
             "§fPing: §a$ping ms"
         )
 
