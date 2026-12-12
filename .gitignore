@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fabric
+run/
+*.jar
+
+# Minecraft / Fabric dev
+logs/
+crash-reports/
+config/
+screenshots/
+
+# Gloam config
+config/gloam/
