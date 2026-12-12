@@ -64,3 +64,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         freeCompilerArgs = listOf("-Xjvm-default=all")
     }
 }
+
+tasks.register("wrapper", Wrapper::class) {
+    gradleVersion = "9.9.3"
+    distributionType = Wrapper.DistributionType.ALL
+}
