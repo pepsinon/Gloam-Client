@@ -1,13 +1,17 @@
 buildscript {
-    repositories { maven("https://maven.fabricmc.net/"); mavenCentral(); gradlePluginPortal() }
-    dependencies { classpath("net.fabricmc:fabric-loom:1.16-SNAPSHOT") }
+    repositories {
+        maven("https://maven.fabricmc.net/")
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath("net.fabricmc:fabric-loom:1.16-SNAPSHOT")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
+    }
 }
 
-plugins {
-    kotlin("jvm") version "2.5.0"
-}
-
-apply(plugin = "net.fabricmc.fabric-loom")
+apply plugin: "net.fabricmc.fabric-loom"
+apply plugin: "org.jetbrains.kotlin.jvm"
 
 group = "com.gloam"
 version = "26.3"
@@ -33,11 +37,7 @@ tasks.named("jar") {
     }
 }
 
-kotlin {
-    jvmToolchain(21)
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
     kotlinOptions {
         jvmTarget = "21"
         freeCompilerArgs = listOf("-Xjvm-default=all")
