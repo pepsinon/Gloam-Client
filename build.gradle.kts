@@ -21,10 +21,10 @@ group = "com.gloam"
 version = providers
     .environmentVariable("GLOAM_VERSION")
     .orElse(providers.environmentVariable("GITHUB_REF_NAME").map { it.removePrefix("v") })
-    .getOrElse("dev")
+    .getOrElse("26.3")
 
 base {
-    archivesName.set("gloam")
+    archivesName.set("GloamClient")
 }
 
 repositories {
