@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gloam",
+  "version": "${version}",
+  "name": "Gloam",
+  "description": "A Hypixel SkyBlock dungeons mod: M7 phase-3 role rotation, leap-menu POV previews, puzzle solvers, and performance optimizations.",
+  "authors": ["gloam"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "mixins": ["gloam.mixins.json"],
+  "entrypoints": {
+    "client": [
+      { "adapter": "kotlin", "value": "com.gloam.GloamClient" }
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": ">=0.101.0",
+    "fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+    "hypixel-mod-api": ">=1.0.2",
+    "minecraft": "~26.3"
+  }
+}
