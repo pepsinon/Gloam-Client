@@ -1,6 +1,6 @@
 # Gloam Client
 
-A Hypixel SkyBlock dungeons mod built from scratch — not a copy of Engineer Client.
+A Hypixel SkyBlock dungeons mod.
 
 ## Features
 
