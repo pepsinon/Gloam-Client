@@ -1,13 +1,13 @@
-pluginRepositories {
-    maven("https://maven.fabricmc.net/")
-    mavenCentral()
-    gradlePluginPortal()
+buildscript {
+    repositories { maven("https://maven.fabricmc.net/"); mavenCentral(); gradlePluginPortal() }
+    dependencies { classpath("net.fabricmc:fabric-loom:1.16-SNAPSHOT") }
 }
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.6-SNAPSHOT"
     kotlin("jvm") version "2.5.0"
 }
+
+apply(plugin = "net.fabricmc.fabric-loom")
 
 group = "com.gloam"
 version = "26.3"
