@@ -23,8 +23,9 @@ base {
 }
 
 repositories {
-    maven { url "https://maven.modrinth.com/" }
-    mavenCentral()
+maven {
+    url = "https://api.modrinth.com/maven"
+    content { includeGroup "maven.modrinth" }
 }
 
 dependencies {
