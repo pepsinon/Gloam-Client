@@ -1,7 +1,3 @@
-import net.fabricmc.loom.gradle.dependencies.minecraft
-import net.fabricmc.loom.gradle.dependencies.mappings
-import net.fabricmc.loom.gradle.dependencies.modImplementation
-
 buildscript {
     repositories {
         maven("https://maven.fabricmc.net/")
@@ -32,8 +28,6 @@ repositories {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:1.21.4")
-    mappings("net.fabricmc:yarn:1.21.4+build.10:v2")
     modImplementation("net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4")
     modImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
 }
