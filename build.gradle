@@ -13,7 +13,8 @@ plugins {
     id("org.jetbrains.kotlin.jvm") version "2.5.0"
 }
 
-apply plugin: "net.fabricmc.fabric-loom-remap"
+// Minecraft 26.x is unobfuscated: no mappings, no "remap" plugin
+apply plugin: "net.fabricmc.fabric-loom"
 
 group = "com.gloam"
 version = "26.3"
@@ -24,18 +25,20 @@ base {
 
 repositories {
     mavenCentral()
-    maven {
-        url = "https://api.modrinth.com/maven"
-        content { includeGroup "maven.modrinth" }
-    }
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:1.21.4")
-    mappings("net.fabricmc:yarn:1.21.4+build.8:v2")
-    modImplementation("net.fabricmc:fabric-loader:0.16.10")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
+    minecraft("com.mojang:minecraft:26.3")
+    implementation("net.fabricmc:fabric-loader:0.20.1")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.169.0+26.3")
+    implementation("net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0")
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": inputs.properties.version
+    }
 }
 
 tasks.named("jar") {
@@ -46,12 +49,12 @@ tasks.named("jar") {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = 25
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
         freeCompilerArgs.add("-Xjvm-default=all")
     }
 }
