@@ -1,3 +1,9 @@
+pluginRepositories {
+    maven("https://maven.fabricmc.net/")
+    mavenCentral()
+    gradlePluginPortal()
+}
+
 plugins {
     id("net.fabricmc.fabric-loom") version "1.6-SNAPSHOT"
     kotlin("jvm") version "2.5.0"
