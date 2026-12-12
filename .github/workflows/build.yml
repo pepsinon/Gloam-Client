@@ -30,37 +30,41 @@ jobs:
           gradle-version: 9.9.3
 
       - name: Build
-        run: |
-          gradle build -x test --console=plain -Dorg.gradle.jvmargs=-Xmx6G
+        run: gradle build -x test --console=plain -Dorg.gradle.jvmargs=-Xmx6G
 
-      - name: Get jar path
+      - name: Find jar
         id: jar
         run: |
-          JAR=$(ls build/libs/GloamClient-*.jar | head -n 1)
-          echo "jar=$JAR" >> $GITHUB_OUTPUT
-
-      - name: Create Release
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -n "${{ inputs.version }}" ]; then
-            VERSION="${{ inputs.version }}"
-          else
-            VERSION="${GITHUB_REF#refs/tags/}"
-            VERSION="${VERSION#v}"
+          echo "Contents of build/libs:"
+          ls -la build/libs
+          JAR=$(ls build/libs/GloamClient-*.jar 2>/dev/null | grep -v -E -- '-(sources|javadoc|dev)\.jar$' | head -n 1 || true)
+          if [ -z "$JAR" ]; then
+            echo "::error::No GloamClient-*.jar found in build/libs"
+            exit 1
           fi
-          TAG="v$VERSION"
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
-          gh release create "$TAG" \
-            --title "Gloam Client $VERSION" \
-            --notes "Gloam Client $VERSION" \
-            --latest 2>/dev/null || gh release edit "$TAG" --title "Gloam Client $VERSION" --notes "Gloam Client $VERSION" --latest
+          echo "Using jar: $JAR"
+          echo "jar=$JAR" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Jar
+      - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
+          JAR: ${{ steps.jar.outputs.jar }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          TAG="${{ steps.release.outputs.tag }}"
-          JAR="${{ steps.jar.outputs.jar }}"
-          gh release upload "$TAG" "$JAR" --clobber
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$INPUT_VERSION"
+          fi
+          VERSION="${TAG#v}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JAR" --clobber
+            gh release edit "$TAG" --title "Gloam Client $VERSION" --latest
+          else
+            gh release create "$TAG" "$JAR" \
+              --target "$GITHUB_SHA" \
+              --title "Gloam Client $VERSION" \
+              --notes "Gloam Client $VERSION" \
+              --latest
+          fi
