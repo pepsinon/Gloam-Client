@@ -1,6 +1,6 @@
 buildscript {
     repositories {
-        maven("https://maven.fabricmc.net/")
+        maven { url "https://maven.fabricmc.net/" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -10,10 +10,10 @@ buildscript {
 }
 
 plugins {
-    kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.kotlin.jvm") version "2.5.0"
 }
 
-apply(plugin = "net.fabricmc.fabric-loom")
+apply plugin: "net.fabricmc.fabric-loom"
 
 group = "com.gloam"
 version = "26.3"
@@ -23,29 +23,27 @@ base {
 }
 
 repositories {
-    maven("https://maven.modrinth.com/")
+    maven { url "https://maven.modrinth.com/" }
     mavenCentral()
 }
 
 dependencies {
+    minecraft("com.mojang:minecraft:1.21.4")
+    mappings("net.fabricmc:yarn:1.21.4+build.10:v2")
     modImplementation("net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4")
-    modImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
 }
 
-tasks.named<Jar>("jar") {
+tasks.named("jar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
         attributes["Implementation-Version"] = version
     }
 }
 
-kotlin {
-    jvmToolchain(21)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
     kotlinOptions {
         jvmTarget = "21"
-        freeCompilerArgs = listOf("-Xjvm-default=all")
+        freeCompilerArgs = ["-Xjvm-default=all"]
     }
 }
