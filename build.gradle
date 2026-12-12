@@ -40,6 +40,6 @@ tasks.named("jar") {
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
     kotlinOptions {
         jvmTarget = "21"
-        freeCompilerArgs = listOf("-Xjvm-default=all")
+        freeCompilerArgs = ["-Xjvm-default=all"]
     }
 }
