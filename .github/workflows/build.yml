@@ -2,7 +2,6 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
     inputs:
@@ -30,26 +29,9 @@ jobs:
         with:
           gradle-version: 9.9.3
 
-      - name: Determine version
-        id: version
-        run: |
-          if [ -n "${{ inputs.version }}" ]; then
-            echo "version=${{ inputs.version }}" >> $GITHUB_OUTPUT
-          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            TAG="${{ github.ref_name }}"
-            VERSION="${TAG#v}"
-            echo "version=$VERSION" >> $GITHUB_OUTPUT
-          else
-            DATE=$(date -u +%Y.%-m.%-d)
-            echo "version=26.3-$DATE" >> $GITHUB_OUTPUT
-          fi
-
       - name: Build
         run: |
-          gradle build -x test --console=plain \
-            -Dorg.gradle.jvmargs=-Xmx6G \
-            -Pkotlin.daemon.jvmargs=-Xmx6G \
-            -PGLOAM_VERSION=${{ steps.version.outputs.version }}
+          gradle build -x test --console=plain -Dorg.gradle.jvmargs=-Xmx6G
 
       - name: Get jar path
         id: jar
@@ -57,35 +39,28 @@ jobs:
           JAR=$(ls build/libs/GloamClient-*.jar | head -n 1)
           echo "jar=$JAR" >> $GITHUB_OUTPUT
 
-      - name: Create or update release
+      - name: Create Release
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          TAG="v$VERSION"
-          RELEASE_NOTES="$(git log -1 --pretty=%B || echo "Gloam Client v$VERSION")"
-          
-          # Try to get existing release or create new one
-          if gh release view "$TAG" --json tagName > /dev/null 2>&1; then
-            echo "Release $TAG already exists, updating..."
-            gh release edit "$TAG" \
-              --title "Gloam Client $VERSION" \
-              --notes "$RELEASE_NOTES" \
-              --latest
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
           else
-            echo "Creating release $TAG..."
-            gh release create "$TAG" \
-              --title "Gloam Client $VERSION" \
-              --notes "$RELEASE_NOTES" \
-              --latest
+            VERSION="${GITHUB_REF#refs/tags/}"
+            VERSION="${VERSION#v}"
           fi
+          TAG="v$VERSION"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          gh release create "$TAG" \
+            --title "Gloam Client $VERSION" \
+            --notes "Gloam Client $VERSION" \
+            --latest 2>/dev/null || gh release edit "$TAG" --title "Gloam Client $VERSION" --notes "Gloam Client $VERSION" --latest
 
-      - name: Upload jar to release
+      - name: Upload Jar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          TAG="v$VERSION"
+          TAG="${{ steps.release.outputs.tag }}"
           JAR="${{ steps.jar.outputs.jar }}"
           gh release upload "$TAG" "$JAR" --clobber
