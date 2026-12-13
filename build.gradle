@@ -33,8 +33,10 @@ loom {
             sourceSet sourceSets.client
         }
     }
-    version = "1.21.4"
-    mappings = "net.fabricmc:yarn:1.21.4+build.10:v2"
+    minecraft {
+        version = "1.21.4"
+        mappings = "net.fabricmc:yarn:1.21.4+build.10:v2"
+    }
 }
 
 dependencies {
