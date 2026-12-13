@@ -15,9 +15,12 @@ repositories {
     mavenCentral()
 }
 
+loom {
+    minecraftVersion = '1.21.4'
+    mappings = 'net.fabricmc:yarn:1.21.4+build.10:v2'
+}
+
 dependencies {
-    minecraft 'com.mojang:minecraft:1.21.4'
-    mappings 'net.fabricmc:yarn:1.21.4+build.10:v2'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4'
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
 }
