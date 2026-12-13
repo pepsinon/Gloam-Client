@@ -5,7 +5,8 @@
 	"name": "Gloam Client",
 	"description": "Dungeon-focused SkyBlock quality of life and client performance tools.",
 	"authors": [
-		"Gloam Client contributors"
+		"Gloam Client contributors",
+		"stonbe"
 	],
 	"license": "CC0-1.0",
 	"icon": "assets/gloam-client/icon.png",
