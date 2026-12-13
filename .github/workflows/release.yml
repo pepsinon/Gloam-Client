@@ -10,7 +10,7 @@ on:
         description: Release tag, for example v0.1.0
         required: false
         type: string
-        default: v26.3.4
+        default: v26.3.5
       notes:
         description: Optional summary of changes in this release
         required: false
@@ -77,13 +77,11 @@ jobs:
           echo "mc_version=$MC_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-          ASSET: ${{ steps.package.outputs.asset }}
-          MC_VERSION: ${{ steps.package.outputs.mc_version }}
-        run: >-
-          gh release create "$RELEASE_TAG" "$ASSET"
-          --target "$GITHUB_SHA"
-          --title "Gloam Client $MC_VERSION"
-          --notes-file release-notes.md
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Gloam Client ${{ steps.package.outputs.mc_version }}
+          body_path: release-notes.md
+          files: ${{ steps.package.outputs.asset }}
+          fail_on_unmatched_files: true
+          make_latest: true
