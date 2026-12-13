@@ -10,15 +10,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public final class GloamConfigScreen extends Screen {
 	private static final int PURPLE = 0xFF51205E;
@@ -27,7 +27,8 @@ public final class GloamConfigScreen extends Screen {
 	private static final int DISABLED_HOVER = 0xFF211E24;
 	private static final int TEXT = 0xFFF4EFF5;
 	private static final int MUTED = 0xFFB8B1BC;
-	private static final Map<Integer, int[][]> CORNER_COVERAGE = new HashMap<>();
+	private static final Identifier ROUNDED_CORNERS = Identifier.fromNamespaceAndPath(
+			"gloam-client", "textures/gui/rounded_corners.png");
 	private static final List<Group> GROUPS = List.of(
 			new Group("Dungeons", List.of()),
 			new Group("Clear", List.of()),
@@ -35,12 +36,12 @@ public final class GloamConfigScreen extends Screen {
 			new Group("Skyblock", List.of()),
 			new Group("Inventory", List.of()),
 			new Group("Render", List.of()),
-			new Group("M4", List.of()),
 			new Group("Performance", List.of(
 					new Feature("performance.show_fps", "Show FPS", false, List.of(
 							new ColorSetting("performance.show_fps.text_color", "Text color")
 					))
-			))
+			)),
+			new Group("M4", List.of())
 	);
 
 	private final Screen parent;
@@ -82,15 +83,18 @@ public final class GloamConfigScreen extends Screen {
 			int column = i % columns;
 			if (i > 0 && column == 0) {
 				defaultY += rowHeight + 14;
+				if (columns == 6 && i >= 6) defaultY = Math.max(defaultY, height / 2);
 				rowHeight = 0;
 			}
 			int x = margin + column * (cellWidth + gap) + (cellWidth - cardWidth) / 2;
+			if (columns == 6 && i == 6) x = margin;
+			if (columns == 6 && i == 7) x = width - margin - cardWidth;
 			int y = defaultY;
 			String key = categoryPositionKey(GROUPS.get(i));
 			x = parseInt(GloamSettings.getString(key + ".x", Integer.toString(x)), x);
 			y = parseInt(GloamSettings.getString(key + ".y", Integer.toString(y)), y);
 			groupControls.add(addGroup(group, x, y, cardWidth));
-			rowHeight = Math.max(rowHeight, 20 + group.features.size() * 20);
+			rowHeight = Math.max(rowHeight, 18 + group.features.size() * 18);
 		}
 
 		int searchWidth = Math.min(130, width - 170);
@@ -109,25 +113,25 @@ public final class GloamConfigScreen extends Screen {
 	}
 
 	private GroupControl addGroup(Group group, int x, int y, int cardWidth) {
-		MenuButton heading = new MenuButton(x, y, cardWidth, 20, group.name, 0xFF111013, null, true, false,
+		MenuButton heading = new MenuButton(x, y, cardWidth, 18, group.name, 0xFF111013, null, true, false,
 				true, group.features.isEmpty());
 		addRenderableWidget(heading);
-		int rowY = y + 20;
+		int rowY = y + 18;
 		List<FeatureControl> controls = new ArrayList<>();
 		for (int i = 0; i < group.features.size(); i++) {
 			Feature feature = group.features.get(i);
 			boolean lastFeature = i == group.features.size() - 1;
 			boolean hasSettings = !feature.colorSettings.isEmpty();
-			MenuButton button = new MenuButton(x, rowY, cardWidth, 20, feature.name,
+			MenuButton button = new MenuButton(x, rowY, cardWidth, 18, feature.name,
 					featureColor(feature), null, false, hasSettings, false, lastFeature);
 			List<ColorControl> colorControls = new ArrayList<>();
 			for (int j = 0; j < feature.colorSettings.size(); j++) {
 				ColorSetting setting = feature.colorSettings.get(j);
 				boolean lastSetting = j == feature.colorSettings.size() - 1;
-				MenuButton settingButton = new MenuButton(x, rowY + 20, cardWidth, 18, setting.name,
+				MenuButton settingButton = new MenuButton(x, rowY + 18, cardWidth, 18, setting.name,
 						DISABLED_HOVER, null, false, true, false, false);
 				settingButton.setSwatchColor(parseColor(GloamSettings.getString(setting.key, "#71327C")));
-				ColorPickerWidget picker = new ColorPickerWidget(x, rowY + 38, cardWidth, 72, setting,
+				ColorPickerWidget picker = new ColorPickerWidget(x, rowY + 36, cardWidth, 72, setting,
 						() -> settingButton.setSwatchColor(parseColor(GloamSettings.getString(setting.key, "#71327C"))));
 				ColorControl colorControl = new ColorControl(setting, settingButton, picker, lastSetting);
 				settingButton.setRightAction(() -> setExpandedColorSetting(setting));
@@ -144,7 +148,7 @@ public final class GloamConfigScreen extends Screen {
 			if (hasSettings) button.setRightAction(() -> setExpandedFeature(feature));
 			controls.add(control);
 			addRenderableWidget(button);
-			rowY += 20;
+			rowY += 18;
 		}
 		return new GroupControl(group, heading, controls);
 	}
@@ -162,11 +166,11 @@ public final class GloamConfigScreen extends Screen {
 	}
 
 	private int categoryWidth(Group group) {
-		int needed = Math.max(58, font.width(group.name) + 20);
+		int needed = Math.max(64, font.width(group.name) + 24);
 		for (Feature feature : group.features) {
-			needed = Math.max(needed, font.width(feature.name) + (feature.colorSettings.isEmpty() ? 20 : 38));
+			needed = Math.max(needed, font.width(feature.name) + (feature.colorSettings.isEmpty() ? 18 : 44));
 			for (ColorSetting setting : feature.colorSettings) {
-				needed = Math.max(needed, font.width(setting.name) + 40);
+				needed = Math.max(needed, font.width(setting.name) + 42);
 			}
 		}
 		return Math.min(138, needed);
@@ -236,7 +240,7 @@ public final class GloamConfigScreen extends Screen {
 					totalSettingsHeight += optionHeight + pickerHeight;
 				}
 				control.button.setRoundBottom(control.lastInGroup && totalSettingsHeight == 0);
-				rowY += 20;
+				rowY += 18;
 				for (ColorControl colorControl : control.colorSettings) {
 					colorControl.button.setX(group.heading.getX());
 					boolean colorExpanded = expanded && dropdownColorSetting != null && colorControl.setting.key.equals(dropdownColorSetting.key);
@@ -312,7 +316,7 @@ public final class GloamConfigScreen extends Screen {
 		if (draggingCategory == null) return super.mouseDragged(event, dragX, dragY);
 		dragDistanceX += dragX;
 		dragDistanceY += dragY;
-		int groupHeight = 20 + draggingCategory.features.size() * 20;
+		int groupHeight = 18 + draggingCategory.features.size() * 18;
 		int x = Math.max(0, Math.min(width - draggingCategory.heading.getWidth(),
 				dragOriginX + (int) Math.round(dragDistanceX)));
 		int y = Math.max(0, Math.min(height - 35 - groupHeight,
@@ -587,58 +591,27 @@ public final class GloamConfigScreen extends Screen {
 
 		private static void drawCardSegment(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
 				int radius, int color, boolean roundTop, boolean roundBottom) {
-			radius = Math.min(height / 3, width / 2);
+			radius = Math.min(height / 2, width / 2);
 			int topInset = roundTop ? radius : 0;
 			int bottomInset = roundBottom ? radius : 0;
 			graphics.fill(x, y + topInset, x + width, y + height - bottomInset, color);
 			if (radius == 0) return;
 			if (roundTop) {
-				for (int row = 0; row < radius; row++) {
-					graphics.fill(x + radius, y + row, x + width - radius, y + row + 1, color);
-				}
-				drawRoundedCorner(graphics, x, y, radius, color, false, false);
-				drawRoundedCorner(graphics, x + width - radius, y, radius, color, true, false);
+				graphics.fill(x + radius, y, x + width - radius, y + radius, color);
+				drawRoundedCorner(graphics, x, y, 0, 0, radius, color);
+				drawRoundedCorner(graphics, x + width - radius, y, radius, 0, radius, color);
 			}
 			if (roundBottom) {
-				for (int row = 0; row < radius; row++) {
-					graphics.fill(x + radius, y + height - row - 1, x + width - radius, y + height - row, color);
-				}
-				drawRoundedCorner(graphics, x, y + height - radius, radius, color, false, true);
-				drawRoundedCorner(graphics, x + width - radius, y + height - radius, radius, color, true, true);
+				graphics.fill(x + radius, y + height - radius, x + width - radius, y + height, color);
+				drawRoundedCorner(graphics, x, y + height - radius, 0, radius, radius, color);
+				drawRoundedCorner(graphics, x + width - radius, y + height - radius, radius, radius, radius, color);
 			}
 		}
 
-		private static void drawRoundedCorner(GuiGraphicsExtractor graphics, int x, int y, int radius, int color,
-				boolean flipX, boolean flipY) {
-			int[][] coverage = CORNER_COVERAGE.computeIfAbsent(radius, MenuButton::createCornerCoverage);
-			for (int pixelY = 0; pixelY < radius; pixelY++) {
-				for (int pixelX = 0; pixelX < radius; pixelX++) {
-					int pixelCoverage = coverage[pixelY][pixelX];
-					if (pixelCoverage < 128) continue;
-					int px = flipX ? x + radius - pixelX - 1 : x + pixelX;
-					int py = flipY ? y + radius - pixelY - 1 : y + pixelY;
-					graphics.fill(px, py, px + 1, py + 1, color);
-				}
-			}
-		}
-
-		private static int[][] createCornerCoverage(int radius) {
-			final int samples = 8;
-			int[][] coverage = new int[radius][radius];
-			for (int pixelY = 0; pixelY < radius; pixelY++) {
-				for (int pixelX = 0; pixelX < radius; pixelX++) {
-					int covered = 0;
-					for (int sampleY = 0; sampleY < samples; sampleY++) {
-						double dy = pixelY + (sampleY + 0.5) / samples - radius;
-						for (int sampleX = 0; sampleX < samples; sampleX++) {
-							double dx = pixelX + (sampleX + 0.5) / samples - radius;
-							if (dx * dx + dy * dy <= radius * radius) covered++;
-						}
-					}
-					coverage[pixelY][pixelX] = covered * 255 / (samples * samples);
-				}
-			}
-			return coverage;
+		private static void drawRoundedCorner(GuiGraphicsExtractor graphics, int x, int y, int u, int v,
+				int radius, int color) {
+			graphics.blit(RenderPipelines.GUI_TEXTURED, ROUNDED_CORNERS, x, y, u, v,
+				radius, radius, 18, 18, color);
 		}
 	}
 
