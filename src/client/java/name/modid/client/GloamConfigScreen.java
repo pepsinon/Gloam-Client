@@ -21,10 +21,10 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class GloamConfigScreen extends Screen {
-	private static final int PURPLE = 0xFF71327C;
-	private static final int PURPLE_HOVER = 0xFF82418E;
-	private static final int DISABLED = 0xFF202024;
-	private static final int DISABLED_HOVER = 0xFF2D2B31;
+	private static final int PURPLE = 0xFF51205E;
+	private static final int PURPLE_HOVER = 0xFF642A72;
+	private static final int DISABLED = 0xFF151418;
+	private static final int DISABLED_HOVER = 0xFF211E24;
 	private static final int TEXT = 0xFFF4EFF5;
 	private static final int MUTED = 0xFFB8B1BC;
 	private static final Map<Integer, int[][]> CORNER_COVERAGE = new HashMap<>();
@@ -68,23 +68,29 @@ public final class GloamConfigScreen extends Screen {
 	@Override
 	protected void init() {
 		groupControls.clear();
-		int columns = 6;
 		int gap = 8;
-		int cardWidth = Math.min(138, (width - 32 - gap * (columns - 1)) / columns);
-		int cardsWidth = cardWidth * columns + gap * (columns - 1);
-		int cardLeft = (width - cardsWidth) / 2;
+		int margin = 16;
+		int widestCategory = GROUPS.stream().mapToInt(this::categoryWidth).max().orElse(80);
+		int columns = Math.min(6, Math.max(1, (width - margin * 2 + gap) / (widestCategory + gap)));
+		int cellWidth = (width - margin * 2 - gap * (columns - 1)) / columns;
 		int cardTop = 13;
-		int secondRowY = cardTop + GROUPS.subList(0, Math.min(columns, GROUPS.size())).stream()
-				.mapToInt(group -> 20 + group.features.size() * 20).max().orElse(20) + 14;
+		int defaultY = cardTop;
+		int rowHeight = 0;
 		for (int i = 0; i < GROUPS.size(); i++) {
+			Group group = GROUPS.get(i);
+			int cardWidth = categoryWidth(group);
 			int column = i % columns;
-			int row = i / columns;
-			int x = cardLeft + column * (cardWidth + gap);
-			int y = row == 0 ? cardTop : secondRowY + (row - 1) * 100;
+			if (i > 0 && column == 0) {
+				defaultY += rowHeight + 14;
+				rowHeight = 0;
+			}
+			int x = margin + column * (cellWidth + gap) + (cellWidth - cardWidth) / 2;
+			int y = defaultY;
 			String key = categoryPositionKey(GROUPS.get(i));
 			x = parseInt(GloamSettings.getString(key + ".x", Integer.toString(x)), x);
 			y = parseInt(GloamSettings.getString(key + ".y", Integer.toString(y)), y);
-			groupControls.add(addGroup(GROUPS.get(i), x, y, cardWidth));
+			groupControls.add(addGroup(group, x, y, cardWidth));
+			rowHeight = Math.max(rowHeight, 20 + group.features.size() * 20);
 		}
 
 		int searchWidth = Math.min(130, width - 170);
@@ -103,7 +109,7 @@ public final class GloamConfigScreen extends Screen {
 	}
 
 	private GroupControl addGroup(Group group, int x, int y, int cardWidth) {
-		MenuButton heading = new MenuButton(x, y, cardWidth, 20, group.name, 0xFF17161A, null, true, false,
+		MenuButton heading = new MenuButton(x, y, cardWidth, 20, group.name, 0xFF111013, null, true, false,
 				true, group.features.isEmpty());
 		addRenderableWidget(heading);
 		int rowY = y + 20;
@@ -153,6 +159,17 @@ public final class GloamConfigScreen extends Screen {
 		} catch (NumberFormatException ignored) {
 			return fallback;
 		}
+	}
+
+	private int categoryWidth(Group group) {
+		int needed = Math.max(58, font.width(group.name) + 20);
+		for (Feature feature : group.features) {
+			needed = Math.max(needed, font.width(feature.name) + (feature.colorSettings.isEmpty() ? 20 : 38));
+			for (ColorSetting setting : feature.colorSettings) {
+				needed = Math.max(needed, font.width(setting.name) + 40);
+			}
+		}
+		return Math.min(138, needed);
 	}
 
 	private int featureColor(Feature feature) {
@@ -385,7 +402,7 @@ public final class GloamConfigScreen extends Screen {
 		protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 			if (getHeight() <= 0) return;
 			graphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
-			MenuButton.drawCardSegment(graphics, getX(), getY(), getWidth(), getHeight(), 7, 0xFF1D1B21, false, false);
+			MenuButton.drawCardSegment(graphics, getX(), getY(), getWidth(), getHeight(), 7, 0xFF19171C, false, false);
 
 			int gridX = getX() + 6;
 			int gridY = getY() + 5;

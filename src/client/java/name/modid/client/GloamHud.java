@@ -48,7 +48,7 @@ final class GloamHud {
 	}
 
 	static void render(GuiGraphicsExtractor graphics) {
-		int color = GloamConfigScreen.parseColor(GloamSettings.getString("performance.show_fps.text_color", "#71327C"));
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("performance.show_fps.text_color", "#51205E"));
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x(), y());
 		graphics.pose().scale(scale(), scale());
