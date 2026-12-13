@@ -10,7 +10,7 @@ on:
         description: Release tag, for example v0.1.0
         required: false
         type: string
-        default: v26.3.3
+        default: v26.3.4
       notes:
         description: Optional summary of changes in this release
         required: false
@@ -34,6 +34,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
 
       - name: Build mod jar
         run: ./gradlew build --no-daemon --console=plain
