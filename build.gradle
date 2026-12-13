@@ -34,7 +34,7 @@ loom {
         }
     }
     version = "1.21.4"
-    yarnMappings = "1.21.4+build.10"
+    mappings = "net.fabricmc:yarn:1.21.4+build.10:v2"
 }
 
 dependencies {
