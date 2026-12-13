@@ -1,5 +1,26 @@
 package name.modid.client;
 
+import name.modid.client.bosses.BossTimers;
+import name.modid.client.bosses.Devices;
+import name.modid.client.bosses.MelodyMessage;
+import name.modid.client.bosses.SpringBoots;
+import name.modid.client.bosses.Terminals;
+import name.modid.client.clear.BloodCamp;
+import name.modid.client.clear.DoorHighlight;
+import name.modid.client.clear.SecretWaypoints;
+import name.modid.client.dungeons.BossBar;
+import name.modid.client.dungeons.LividSolver;
+import name.modid.client.dungeons.TerracottaTimer;
+import name.modid.client.inventory.ItemBinds;
+import name.modid.client.inventory.ItemLocking;
+import name.modid.client.inventory.TooltipScroll;
+import name.modid.client.performance.PerformanceOptimizations;
+import name.modid.client.qol.EtherwarpOutline;
+import name.modid.client.qol.GyroOutline;
+import name.modid.client.qol.UpdateChecker;
+import name.modid.client.rendering.BlockOverlay;
+import name.modid.client.rendering.ItemAnimations;
+import name.modid.client.rendering.PackDisabler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;

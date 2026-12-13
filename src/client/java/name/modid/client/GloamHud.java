@@ -1,5 +1,19 @@
 package name.modid.client;
 
+import name.modid.client.bosses.BossTimers;
+import name.modid.client.bosses.Devices;
+import name.modid.client.bosses.MelodyMessage;
+import name.modid.client.bosses.SpringBoots;
+import name.modid.client.bosses.Terminals;
+import name.modid.client.clear.BloodCamp;
+import name.modid.client.clear.DoorHighlight;
+import name.modid.client.clear.SecretWaypoints;
+import name.modid.client.dungeons.BossBar;
+import name.modid.client.dungeons.LividSolver;
+import name.modid.client.dungeons.TerracottaTimer;
+import name.modid.client.rendering.BlockOverlay;
+import name.modid.client.rendering.ItemAnimations;
+import name.modid.client.rendering.PackDisabler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.MapItem;
@@ -156,6 +170,22 @@ final class GloamHud {
 		if (minecraft.level != null && minecraft.player != null) drawScoreboardInfo(graphics, minecraft);
 		if (GloamSettings.isEnabled("dungeons.splits", false)) drawSplits(graphics, minecraft);
 		if (GloamSettings.isEnabled("clear.blessing_display", false)) drawBlessings(graphics, minecraft);
+		if (GloamSettings.isEnabled("dungeons.boss_bar", false)) BossBar.render(graphics);
+		if (GloamSettings.isEnabled("dungeons.livid_solver", false)) LividSolver.render(graphics);
+		if (GloamSettings.isEnabled("dungeons.terracotta_timer", false)) TerracottaTimer.render(graphics);
+		if (GloamSettings.isEnabled("clear.secret_waypoints", false)) SecretWaypoints.render(graphics);
+		if (GloamSettings.isEnabled("clear.door_highlight", false)) DoorHighlight.render(graphics);
+		if (GloamSettings.isEnabled("clear.blood_camp", false)) BloodCamp.render(graphics);
+		if (GloamSettings.isEnabled("bosses.terminals", false)) Terminals.render(graphics);
+		if (GloamSettings.isEnabled("bosses.devices", false)) Devices.render(graphics);
+		if (GloamSettings.isEnabled("bosses.melody_message", false)) MelodyMessage.render(graphics);
+		if (GloamSettings.isEnabled("bosses.spring_boots", false)) SpringBoots.render(graphics);
+		if (GloamSettings.isEnabled("bosses.timers", false)) BossTimers.render(graphics);
+		if (GloamSettings.isEnabled("qol.etherwarp_outline", false)) EtherwarpOutline.render(graphics);
+		if (GloamSettings.isEnabled("qol.gyro_outline", false)) GyroOutline.render(graphics);
+		if (GloamSettings.isEnabled("rendering.block_overlay", false)) BlockOverlay.render(graphics);
+		if (GloamSettings.isEnabled("rendering.item_animations", false)) ItemAnimations.render(graphics);
+		if (GloamSettings.isEnabled("rendering.pack_disabler", false)) PackDisabler.render(graphics);
 	}
 
 	static void handleGameMessage(String text) {
