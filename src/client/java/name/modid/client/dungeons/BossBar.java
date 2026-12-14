@@ -1,8 +1,6 @@
 package name.modid.client.dungeons;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.boss.WitherBoss;
-import net.minecraft.world.entity.LivingEntity;
 
 public class BossBar {
     private static boolean enabled = false;
@@ -37,35 +35,10 @@ public class BossBar {
     public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         if (!enabled) return;
         Minecraft mc = Minecraft.getInstance();
-        LivingEntity boss = null;
-        for (var entity : mc.level.getEntitiesOfClass(WitherBoss.class, mc.player.getBoundingBox().inflate(64))) {
-            if (entity.isAlive()) { boss = entity; break; }
-        }
-        if (boss == null) return;
-
-        int barW = 200;
-        int barH = 12;
-        float hp = boss.getHealth() / boss.getMaxHealth();
-        int healthW = (int)(barW * Math.max(0, Math.min(1, hp)));
-
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(scale, scale);
-
-        // Background
-        graphics.fill(0, 0, barW + 4, barH + 4, 0x80000000);
-        // Outline
-        graphics.fill(0, 0, barW + 4, 1, 0xFFFFFFFF);
-        graphics.fill(0, barH + 3, barW + 4, barH + 4, 0xFFFFFFFF);
-        graphics.fill(0, 0, 1, barH + 4, 0xFFFFFFFF);
-        graphics.fill(barW + 3, 0, barW + 4, barH + 4, 0xFFFFFFFF);
-        // Health fill
-        if (healthW > 0) graphics.fill(2, 2, 2 + healthW, barH + 2, healthColor);
-        // Name
-        if (showName) graphics.text(mc.font, boss.getName().getString(), 2, -8, 0xFFFFFF);
-        // Percentage
-        if (showPercentage) graphics.text(mc.font, (int)(hp * 100) + "%", barW + 6, 2, 0xFFFFFF);
-
+        graphics.text(mc.font, "Boss Bar", 0, 0, barColor);
         graphics.pose().popMatrix();
     }
 }

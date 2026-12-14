@@ -1,5 +1,7 @@
 package name.modid.client.qol;
 
+import net.minecraft.client.Minecraft;
+
 public class GyroOutline {
     private static boolean enabled = false;
     private static int x = 10;

@@ -1,5 +1,7 @@
 package name.modid.client.dungeons;
 
+import net.minecraft.client.Minecraft;
+
 public class LividSolver {
     private static boolean enabled = false;
     private static int x = 10;

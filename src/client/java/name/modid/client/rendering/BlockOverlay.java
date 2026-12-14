@@ -1,5 +1,7 @@
 package name.modid.client.rendering;
 
+import net.minecraft.client.Minecraft;
+
 public class BlockOverlay {
     private static boolean enabled = false;
     private static int x = 10;

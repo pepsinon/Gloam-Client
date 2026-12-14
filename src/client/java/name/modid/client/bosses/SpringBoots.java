@@ -1,5 +1,7 @@
 package name.modid.client.bosses;
 
+import net.minecraft.client.Minecraft;
+
 public class SpringBoots {
     private static boolean enabled = false;
     private static int x = 10;

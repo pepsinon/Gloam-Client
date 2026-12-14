@@ -1,5 +1,7 @@
 package name.modid.client.clear;
 
+import net.minecraft.client.Minecraft;
+
 public class BloodCamp {
     private static boolean enabled = false;
     private static int x = 10;

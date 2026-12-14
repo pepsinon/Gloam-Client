@@ -11,6 +11,8 @@ import name.modid.client.clear.SecretWaypoints;
 import name.modid.client.dungeons.BossBar;
 import name.modid.client.dungeons.LividSolver;
 import name.modid.client.dungeons.TerracottaTimer;
+import name.modid.client.qol.EtherwarpOutline;
+import name.modid.client.qol.GyroOutline;
 import name.modid.client.rendering.BlockOverlay;
 import name.modid.client.rendering.ItemAnimations;
 import name.modid.client.rendering.PackDisabler;
