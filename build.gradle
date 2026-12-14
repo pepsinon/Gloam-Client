@@ -1,7 +1,16 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
-    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+buildscript {
+    repositories {
+        maven { url 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'net.fabricmc:fabric-loom:1.19-SNAPSHOT'
+    }
 }
+
+apply plugin: 'net.fabricmc.fabric-loom'
+apply plugin: 'org.jetbrains.kotlin.jvm'
 
 group = 'com.gloam'
 version = '1.0.0'
@@ -13,15 +22,11 @@ base {
 repositories {
     maven { url 'https://maven.modrinth.com/' }
     mavenCentral()
-    gradlePluginPortal()
-}
-
-loom {
-    minecraftVersion = '1.21.4'
-    mappings = 'net.fabricmc:yarn:1.21.4+build.10:v2'
 }
 
 dependencies {
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings 'net.fabricmc:yarn:1.21.4+build.10:v2'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.101.0+1.21.4'
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
 }
