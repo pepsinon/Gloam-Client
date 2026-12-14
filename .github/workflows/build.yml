@@ -3,7 +3,6 @@ name: Build
 on:
   push:
     branches: [ main ]
-  push:
     tags: [ 'v*' ]
   workflow_dispatch:
     inputs:
@@ -38,7 +37,7 @@ jobs:
       - name: Get jar path
         id: jar
         run: |
-          JAR=$(ls build/libs/*.jar | head -n 1)
+          JAR=$(ls build/libs/GloamClient-*.jar | head -n 1)
           echo "jar=$JAR" >> $GITHUB_OUTPUT
 
       - name: Upload build artifact
