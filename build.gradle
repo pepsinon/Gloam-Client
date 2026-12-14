@@ -13,6 +13,7 @@ base {
 repositories {
     maven { url 'https://maven.modrinth.com/' }
     mavenCentral()
+    gradlePluginPortal()
 }
 
 loom {
