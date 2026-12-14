@@ -9,8 +9,11 @@ buildscript {
     }
 }
 
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+}
+
 apply plugin: 'net.fabricmc.fabric-loom'
-apply plugin: 'org.jetbrains.kotlin.jvm'
 
 group = 'com.gloam'
 version = '1.0.0'
