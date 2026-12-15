@@ -9,6 +9,7 @@ import name.modid.client.clear.BloodCamp;
 import name.modid.client.clear.DoorHighlight;
 import name.modid.client.clear.SecretWaypoints;
 import name.modid.client.dungeons.BossBar;
+import name.modid.client.dungeons.DungeonHighlights;
 import name.modid.client.dungeons.LividSolver;
 import name.modid.client.dungeons.TerracottaTimer;
 import name.modid.client.qol.EtherwarpOutline;
@@ -32,7 +33,7 @@ import java.util.Set;
 import net.minecraft.network.chat.Component;
 
 /** Shared saved layout and rendering for the first HUD element. */
-final class GloamHud {
+public final class GloamHud {
 	private static final long POSITION_SAVE_INTERVAL_NANOS = 250_000_000L;
 	private static final String X_KEY = "hud.fps.x";
 	private static final String Y_KEY = "hud.fps.y";
@@ -44,12 +45,25 @@ final class GloamHud {
 	private static long dungeonRunStarted;
 	private static long lastDungeonSeen;
 	private static long previousRunMillis;
+	private static long tpsWindowStart;
+	private static int tpsTicks;
+	private static double tps = 20.0;
+	private static final List<String> splitLabels = new ArrayList<>();
 	private static final Set<String> collectedBlessings = new LinkedHashSet<>();
 
 	private GloamHud() {}
 
 	static void tick(Minecraft minecraft) {
 		if (minecraft.level == null) return;
+		long nanos = System.nanoTime();
+		tpsTicks++;
+		if (tpsWindowStart == 0) tpsWindowStart = nanos;
+		else if (nanos - tpsWindowStart >= 1_000_000_000L) {
+			tps = tpsTicks * 1_000_000_000.0 / (nanos - tpsWindowStart);
+			tpsTicks = 0;
+			tpsWindowStart = nanos;
+		}
+		TerracottaTimer.tick(minecraft);
 		long now = System.currentTimeMillis();
 		boolean inDungeon = false;
 		var scoreboard = minecraft.level.getScoreboard();
@@ -132,6 +146,10 @@ final class GloamHud {
 			labels.add("Ping: " + ping(minecraft) + " ms");
 			colors.add(newHud ? textColor : color("performance.show_ping.text_color"));
 		}
+		if (showTps()) {
+			labels.add("TPS: " + String.format(java.util.Locale.ROOT, "%.1f", tps));
+			colors.add(textColor);
+		}
 		if (newHud && GloamSettings.getString("performance.stats_hud.layout", "Separate lines").equals("Combined line")
 				&& labels.size() > 1) {
 			String combined = String.join("  ", labels);
@@ -171,6 +189,7 @@ final class GloamHud {
 		}
 		if (minecraft.level != null && minecraft.player != null) drawScoreboardInfo(graphics, minecraft);
 		if (GloamSettings.isEnabled("dungeons.splits", false)) drawSplits(graphics, minecraft);
+		if (GloamSettings.isEnabled("dungeons.highlights", false)) DungeonHighlights.render(graphics);
 		if (GloamSettings.isEnabled("clear.blessing_display", false)) drawBlessings(graphics, minecraft);
 		if (GloamSettings.isEnabled("dungeons.boss_bar", false)) BossBar.render(graphics);
 		if (GloamSettings.isEnabled("dungeons.livid_solver", false)) LividSolver.render(graphics);
@@ -191,9 +210,21 @@ final class GloamHud {
 	}
 
 	static void handleGameMessage(String text) {
-		if (text.toLowerCase(java.util.Locale.ROOT).contains("team score:")) collectedBlessings.clear();
+		String lower = text.toLowerCase(java.util.Locale.ROOT);
+		if (lower.contains("team score:")) {
+			collectedBlessings.clear();
+			splitLabels.clear();
+			return;
+		}
 		java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(?i)blessing of ([a-z][a-z -]{1,24})").matcher(text);
 		if (matcher.find()) collectedBlessings.add(matcher.group(1).replaceAll("[.!].*$", "").trim());
+		if (!GloamSettings.isEnabled("dungeons.splits", false) || dungeonRunStarted == 0) return;
+		String split = null;
+		if (lower.contains("room completed")) split = "Room";
+		else if (lower.contains("blood room")) split = "Blood";
+		else if (lower.contains("entering boss") || lower.contains("boss room")) split = "Boss";
+		else if (lower.contains("puzzle") && (lower.contains("completed") || lower.contains("solved"))) split = "Puzzle";
+		if (split != null) splitLabels.add(split + " " + formatRunTime(System.currentTimeMillis() - dungeonRunStarted));
 	}
 
 	private static void drawBlessings(GuiGraphicsExtractor graphics, Minecraft minecraft) {
@@ -261,9 +292,23 @@ final class GloamHud {
 	private static void drawSplits(GuiGraphicsExtractor graphics, Minecraft minecraft) {
 		long elapsed = dungeonRunStarted != 0 ? System.currentTimeMillis() - dungeonRunStarted : previousRunMillis;
 		if (elapsed <= 0) return;
-		long seconds = elapsed / 1000;
-		String label = String.format(java.util.Locale.ROOT, "Run %02d:%02d", seconds / 60, seconds % 60);
-		graphics.text(minecraft.font, label, 8, minecraft.getWindow().getGuiScaledHeight() - 14, 0xFFF4EFF5);
+		int screenHeight = minecraft.getWindow().getGuiScaledHeight();
+		int row = 0;
+		for (String split : splitLabels) {
+			graphics.text(minecraft.font, split, 8, screenHeight - 14 - row * (minecraft.font.lineHeight + 2), 0xFFB8B1BC);
+			row++;
+		}
+		graphics.text(minecraft.font, "Run " + formatRunTime(elapsed), 8, screenHeight - 14 - row * (minecraft.font.lineHeight + 2), 0xFFF4EFF5);
+	}
+
+	private static String formatRunTime(long millis) {
+		long seconds = millis / 1000;
+		return String.format(java.util.Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
+	}
+
+	private static boolean showTps() {
+		return GloamSettings.isEnabled("performance.stats_hud", false)
+				&& GloamSettings.isEnabled("performance.stats_hud.show_tps", false);
 	}
 
 	private static void drawDungeonMap(GuiGraphicsExtractor graphics, Minecraft minecraft) {
@@ -327,7 +372,7 @@ final class GloamHud {
 		return alpha << 24 | color & 0x00FFFFFF;
 	}
 
-	static void showAlert(String text, int color) {
+	public static void showAlert(String text, int color) {
 		alertText = text;
 		alertColor = color;
 		alertUntilNanos = System.nanoTime() + 1_000_000_000L;
@@ -347,8 +392,12 @@ final class GloamHud {
 		if (showPing) {
 			width = Math.max(width, font.width("Ping: " + ping(minecraft) + " ms"));
 		}
+		if (showTps()) {
+			width = Math.max(width, font.width("TPS: " + String.format(java.util.Locale.ROOT, "%.1f", tps)));
+		}
 		if (newHud && GloamSettings.getString("performance.stats_hud.layout", "Separate lines").equals("Combined line")
-				&& showFps && showPing) width = font.width("FPS: " + minecraft.getFps() + "  Ping: " + ping(minecraft) + " ms");
+				&& showFps && showPing) width = font.width("FPS: " + minecraft.getFps() + "  Ping: " + ping(minecraft) + " ms"
+					+ (showTps() ? "  TPS: " + String.format(java.util.Locale.ROOT, "%.1f", tps) : ""));
 		return width + 2;
 	}
 
@@ -357,7 +406,8 @@ final class GloamHud {
 		int lines = ((newHud ? GloamSettings.isEnabled("performance.stats_hud.show_fps", true)
 				: GloamSettings.isEnabled("performance.show_fps", false)) ? 1 : 0)
 				+ ((newHud ? GloamSettings.isEnabled("performance.stats_hud.show_ping", true)
-				: GloamSettings.isEnabled("performance.show_ping", false)) ? 1 : 0);
+				: GloamSettings.isEnabled("performance.show_ping", false)) ? 1 : 0)
+				+ (showTps() ? 1 : 0);
 		if (newHud && GloamSettings.getString("performance.stats_hud.layout", "Separate lines").equals("Combined line") && lines > 0) lines = 1;
 		return Math.max(1, lines) * (font.lineHeight + 2);
 	}

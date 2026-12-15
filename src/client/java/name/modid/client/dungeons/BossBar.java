@@ -1,44 +1,43 @@
 package name.modid.client.dungeons;
 
+import name.modid.client.GloamConfigScreen;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 
-public class BossBar {
-    private static boolean enabled = false;
-    private static int x = 100;
-    private static int y = 50;
-    private static float scale = 1.0f;
-    private static int barColor = 0xFF51205E;
-    private static int healthColor = 0xFF00FF00;
-    private static boolean hideDefault = false;
-    private static boolean showPercentage = true;
-    private static boolean showName = true;
+/** Reads the actual wither boss entity and draws a custom health bar. */
+public final class BossBar {
+	private BossBar() {}
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getBarColor() { return barColor; }
-    public static void setBarColor(int v) { barColor = v; }
-    public static int getHealthColor() { return healthColor; }
-    public static void setHealthColor(int v) { healthColor = v; }
-    public static boolean isHideDefault() { return hideDefault; }
-    public static void setHideDefault(boolean v) { hideDefault = v; }
-    public static boolean isShowPercentage() { return showPercentage; }
-    public static void setShowPercentage(boolean v) { showPercentage = v; }
-    public static boolean isShowName() { return showName; }
-    public static void setShowName(boolean v) { showName = v; }
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("dungeons.boss_bar", false)) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		var bosses = mc.level.getEntitiesOfClass(WitherBoss.class, mc.player.getBoundingBox().inflate(48.0));
+		if (bosses.isEmpty()) return;
+		WitherBoss boss = bosses.get(0);
+		float max = Math.max(1.0f, boss.getMaxHealth());
+		float health = Math.max(0.0f, boss.getHealth());
+		float fraction = Math.min(1.0f, health / max);
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("dungeons.boss_bar.bar_color", "#51205E"));
+		int healthColor = GloamConfigScreen.parseColor(GloamSettings.getString("dungeons.boss_bar.health_color", "#00FF00"));
+		boolean showName = GloamSettings.isEnabled("dungeons.boss_bar.show_name", true);
+		boolean showPercent = GloamSettings.isEnabled("dungeons.boss_bar.show_percentage", true);
+		int x = integer("dungeons.boss_bar.position_x", 100, 0, 2000);
+		int y = integer("dungeons.boss_bar.position_y", 50, 0, 2000);
+		int width = 180;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		if (showName) graphics.text(mc.font, "Wither Boss", 0, -12, color);
+		graphics.fill(0, 0, width, 10, 0x99000000);
+		graphics.fill(0, 0, (int) (width * fraction), 10, healthColor);
+		if (showPercent) graphics.text(mc.font, (int) (fraction * 100) + "%", width + 6, 0, color);
+		graphics.pose().popMatrix();
+	}
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Boss Bar", 0, 0, barColor);
-        graphics.pose().popMatrix();
-    }
+	private static int integer(String key, int fallback, int min, int max) {
+		try { return Math.max(min, Math.min(max, Integer.parseInt(GloamSettings.getString(key, Integer.toString(fallback))))); }
+		catch (NumberFormatException ignored) { return fallback; }
+	}
 }

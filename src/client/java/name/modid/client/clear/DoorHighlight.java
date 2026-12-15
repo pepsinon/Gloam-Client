@@ -1,35 +1,50 @@
 package name.modid.client.clear;
 
+import name.modid.client.GloamHud;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-public class DoorHighlight {
-    private static boolean enabled = false;
-    private static int x = 10;
-    private static int y = 110;
-    private static float scale = 1.0f;
-    private static int doorColor = 0xFFFF0000;
-    private static boolean highlightLocked = true;
+import java.util.Locale;
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getDoorColor() { return doorColor; }
-    public static void setDoorColor(int v) { doorColor = v; }
-    public static boolean isHighlightLocked() { return highlightLocked; }
-    public static void setHighlightLocked(boolean v) { highlightLocked = v; }
+/** Chat-driven wither/blood key alerts and a live "last key seen" indicator. */
+public final class DoorHighlight {
+	private static String lastKey;
+	private static long lastKeyAt;
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Door Highlight: Active", 0, 0, doorColor);
-        graphics.pose().popMatrix();
-    }
+	private DoorHighlight() {}
+
+	public static void handleMessage(String text) {
+		if (!GloamSettings.isEnabled("clear.door_highlight", false)) return;
+		String lower = text.toLowerCase(Locale.ROOT);
+		String key = null;
+		int color = 0xFFFF5555;
+		if (lower.contains("wither key")) {
+			key = "Wither key";
+			color = lower.contains("pick") ? 0xFF55FF55 : 0xFFFF5555;
+		} else if (lower.contains("blood key")) {
+			key = "Blood key";
+			color = lower.contains("pick") ? 0xFF55FF55 : 0xFFFF5555;
+		}
+		if (key == null) return;
+		lastKey = key;
+		lastKeyAt = System.currentTimeMillis();
+		if (lower.contains("spawn")) GloamHud.showAlert(key.toUpperCase(Locale.ROOT) + " SPAWNED", color);
+	}
+
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("clear.door_highlight", false)) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null || lastKey == null) return;
+		long secondsAgo = (System.currentTimeMillis() - lastKeyAt) / 1000;
+		int color = GloamSettings.isEnabled("clear.door_highlight.highlight_locked_doors", true) ? 0xFFFF5555 : 0xFF55FF55;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(10, 200);
+		graphics.text(mc.font, lastKey + " seen " + secondsAgo + "s ago", 0, 0, color);
+		graphics.pose().popMatrix();
+	}
+
+	public static void clear() {
+		lastKey = null;
+	}
 }

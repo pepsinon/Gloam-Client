@@ -39,9 +39,13 @@ public final class GloamConfigScreen extends Screen {
 	private static final int PLANNED = 0xFF302D34;
 	private static final Set<String> IMPLEMENTED_FEATURES = Set.of(
 			"dungeons.dungeon_map", "dungeons.splits", "clear.dungeon_map", "clear.map_info", "clear.secret_display",
-			"clear.blessing_display", "clear.score_alerts", "bosses.boss_dead", "inventory.item_binds",
-			"performance.stats_hud", "performance.optimizations", "rendering.particles",
-			"rendering.camera", "rendering.sounds");
+			"clear.blessing_display", "clear.score_alerts", "clear.secret_waypoints", "bosses.boss_dead",
+			"inventory.item_binds", "performance.stats_hud", "performance.optimizations", "rendering.particles",
+			"rendering.camera", "rendering.sounds", "dungeons.leap_menu", "dungeons.boss_bar",
+			"dungeons.terracotta_timer", "dungeons.highlights", "dungeons.livid_solver",
+			"clear.door_highlight", "clear.blood_camp", "bosses.terminals", "bosses.devices",
+			"bosses.melody_message", "bosses.spring_boots", "bosses.timers",
+			"qol.etherwarp_outline", "qol.gyro_outline", "rendering.block_overlay", "qol.auto_sprint");
 	private static final List<Group> GROUPS = List.of(
 			new Group("Dungeons", List.of(
 				module("dungeons.dungeon_map", "Dungeon Map", "Top-down map of the current dungeon room.",
@@ -91,8 +95,8 @@ public final class GloamConfigScreen extends Screen {
 					color("Text color"), choice("Display mode", "Compact", "Detailed"))
 			)),
 			new Group("Bosses", List.of(
-				module("bosses.terminals", "Terminals", "Tracks terminal progress during boss fights.",
-						color("Next terminal highlight"), toggle("Sound on complete")),
+				module("bosses.terminals", "Terminals", "Reads the live terminal GUI and highlights the next click.",
+						color("Next terminal highlight"), toggle("Sound on complete"), toggle("Auto-solve")),
 				module("bosses.devices", "Devices", "Device cooldowns and remaining uses.",
 						toggle("Cooldown timer"), toggle("Show remaining uses")),
 				module("bosses.melody_message", "Melody Message", "Chat and action bar melody cues.",
@@ -107,6 +111,7 @@ public final class GloamConfigScreen extends Screen {
 					toggle("Show magical power", true), toggle("Show armor on hover", true))
 			)),
 			new Group("QoL", List.of(
+				module("qol.auto_sprint", "Auto Sprint", "Sprints automatically while holding forward."),
 				module("qol.etherwarp_outline", "Etherwarp Outline", "Outline while holding an Etherwarp item.",
 					color("Outline color"), toggle("Only when holding")),
 				module("qol.gyro_outline", "Gyro Outline", "Range indicator for gyro mechanics.",
@@ -125,7 +130,8 @@ public final class GloamConfigScreen extends Screen {
 			new Group("Performance", List.of(
 				module("performance.stats_hud", "FPS/Ping HUD", "Displays FPS and Hypixel ping.",
 					color("Text color"), slider("Background opacity", 0, 100, 5, 0),
-					toggle("Show FPS", true), toggle("Show Ping", true), choice("Layout", "Separate lines", "Combined line")),
+					toggle("Show FPS", true), toggle("Show Ping", true), toggle("Show TPS", false),
+					choice("Layout", "Separate lines", "Combined line")),
 				module("performance.optimizations", "Performance Optimizations", "Client rendering and particle controls.",
 					slider("Entity cull distance", 8, 256, 8, 64), choice("Particle level", "Decreased", "Minimal", "All"),
 					slider("Chunk render distance", 2, 32, 1, 12), slider("FPS cap", 30, 360, 10, 120))
@@ -523,7 +529,7 @@ public final class GloamConfigScreen extends Screen {
 		return setting.key;
 	}
 
-	static int parseColor(String hex) {
+	public static int parseColor(String hex) {
 		try {
 			return 0xFF000000 | Integer.parseInt(hex.replace("#", ""), 16);
 		} catch (NumberFormatException ignored) {

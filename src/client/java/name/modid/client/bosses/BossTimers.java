@@ -1,38 +1,46 @@
 package name.modid.client.bosses;
 
+import name.modid.client.GloamConfigScreen;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 
-public class BossTimers {
-    private static boolean enabled = false;
-    private static int x = 10;
-    private static int y = 200;
-    private static float scale = 1.0f;
-    private static int timerColor = 0xFFFFFF;
-    private static boolean phaseSound = true;
-    private static boolean autoReset = true;
+import java.util.Locale;
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getTimerColor() { return timerColor; }
-    public static void setTimerColor(int v) { timerColor = v; }
-    public static boolean isPhaseSound() { return phaseSound; }
-    public static void setPhaseSound(boolean v) { phaseSound = v; }
-    public static boolean isAutoReset() { return autoReset; }
-    public static void setAutoReset(boolean v) { autoReset = v; }
+/** Starts a real fight timer whenever a wither boss is present. */
+public final class BossTimers {
+	private static long startedAt;
+	private static boolean active;
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Boss Timers: Active", 0, 0, timerColor);
-        graphics.pose().popMatrix();
-    }
+	private BossTimers() {}
+
+	public static void tick(Minecraft mc) {
+		if (!GloamSettings.isEnabled("bosses.timers", false) || mc.player == null || mc.level == null) {
+			active = false;
+			return;
+		}
+		boolean boss = !mc.level.getEntitiesOfClass(WitherBoss.class, mc.player.getBoundingBox().inflate(48.0)).isEmpty();
+		if (boss && !active) {
+			active = true;
+			startedAt = System.currentTimeMillis();
+		} else if (!boss && active && GloamSettings.isEnabled("bosses.timers.auto_reset", true)) {
+			active = false;
+		}
+	}
+
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("bosses.timers", false) || !active) return;
+		Minecraft mc = Minecraft.getInstance();
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("bosses.timers.timer_color", "#FFFFFF"));
+		long seconds = (System.currentTimeMillis() - startedAt) / 1000;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(10, 200);
+		graphics.text(mc.font, String.format(Locale.ROOT, "Boss fight %02d:%02d", seconds / 60, seconds % 60), 0, 0, color);
+		graphics.pose().popMatrix();
+	}
+
+	public static void reset() {
+		active = false;
+	}
 }

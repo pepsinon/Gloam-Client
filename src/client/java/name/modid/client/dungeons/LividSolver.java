@@ -1,45 +1,51 @@
 package name.modid.client.dungeons;
 
+import name.modid.client.GloamConfigScreen;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
-public class LividSolver {
-    private static boolean enabled = false;
-    private static int x = 10;
-    private static int y = 80;
-    private static float scale = 1.0f;
-    private static int safeZoneColor = 0xFF00FF00;
-    private static int phaseIndicatorColor = 0xFFFFFF;
-    private static boolean arrowToggle = true;
-    private static int nextPhaseWarning = 3;
-    private static boolean soundOnPhaseChange = true;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getSafeZoneColor() { return safeZoneColor; }
-    public static void setSafeZoneColor(int v) { safeZoneColor = v; }
-    public static int getPhaseIndicatorColor() { return phaseIndicatorColor; }
-    public static void setPhaseIndicatorColor(int v) { phaseIndicatorColor = v; }
-    public static boolean isArrowToggle() { return arrowToggle; }
-    public static void setArrowToggle(boolean v) { arrowToggle = v; }
-    public static int getNextPhaseWarning() { return nextPhaseWarning; }
-    public static void setNextPhaseWarning(int v) { nextPhaseWarning = v; }
-    public static boolean isSoundOnPhaseChange() { return soundOnPhaseChange; }
-    public static void setSoundOnPhaseChange(boolean v) { soundOnPhaseChange = v; }
+/** Finds Livid entities in the world and marks the closest one as the target. */
+public final class LividSolver {
+	private LividSolver() {}
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Livid Phase: 1", 0, 0, phaseIndicatorColor);
-        graphics.text(mc.font, "Safe Zone: " + safeZoneColor, 0, 10, safeZoneColor);
-        graphics.pose().popMatrix();
-    }
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("dungeons.livid_solver", false)) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("dungeons.livid_solver.safe_zone_color", "#55FF55"));
+		List<LivingEntity> livids = new ArrayList<>();
+		for (Entity entity : mc.level.getEntitiesOfClass(Entity.class, mc.player.getBoundingBox().inflate(32.0))) {
+			if (!(entity instanceof LivingEntity living)) continue;
+			if (!entity.getName().getString().toLowerCase(Locale.ROOT).contains("livid")) continue;
+			livids.add(living);
+		}
+		if (livids.isEmpty()) return;
+		livids.sort((a, b) -> Double.compare(a.distanceToSqr(mc.player), b.distanceToSqr(mc.player)));
+		int x = integer("dungeons.livid_solver.position_x", 10, 0, 2000);
+		int y = integer("dungeons.livid_solver.position_y", 140, 0, 2000);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.text(mc.font, "Livids: " + livids.size(), 0, 0, color);
+		for (int i = 0; i < Math.min(4, livids.size()); i++) {
+			LivingEntity livid = livids.get(i);
+			int distance = (int) Math.round(mc.player.distanceTo(livid));
+			String label = (i == 0 ? "> " : "  ") + "Livid " + distance + "m"
+					+ (GloamSettings.isEnabled("dungeons.livid_solver.phase_indicator", true)
+						? "  HP " + Math.round(livid.getHealth()) : "");
+			graphics.text(mc.font, label, 0, (i + 1) * (mc.font.lineHeight + 2), i == 0 ? color : 0xFFB8B1BC);
+		}
+		graphics.pose().popMatrix();
+	}
+
+	private static int integer(String key, int fallback, int min, int max) {
+		try { return Math.max(min, Math.min(max, Integer.parseInt(GloamSettings.getString(key, Integer.toString(fallback))))); }
+		catch (NumberFormatException ignored) { return fallback; }
+	}
 }

@@ -1,56 +1,56 @@
 package name.modid.client.dungeons;
 
+import name.modid.client.GloamConfigScreen;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class TerracottaTimer {
-    private static boolean enabled = false;
-    private static int x = 10;
-    private static int y = 110;
-    private static float scale = 1.0f;
-    private static int timerColor = 0xFFFFFF;
-    private static boolean soundAlert = true;
-    private static boolean autoStart = true;
-    private static int warningThreshold = 3;
-    private static long endTime = 0;
+/** Detects when the player is standing on terracotta and runs a real countdown. */
+public final class TerracottaTimer {
+	private static boolean active;
+	private static long endTime;
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getTimerColor() { return timerColor; }
-    public static void setTimerColor(int v) { timerColor = v; }
-    public static boolean isSoundAlert() { return soundAlert; }
-    public static void setSoundAlert(boolean v) { soundAlert = v; }
-    public static boolean isAutoStart() { return autoStart; }
-    public static void setAutoStart(boolean v) { autoStart = v; }
-    public static int getWarningThreshold() { return warningThreshold; }
-    public static void setWarningThreshold(int v) { warningThreshold = v; }
+	private TerracottaTimer() {}
 
-    public static long getEndTime() { return endTime; }
-    public static void setEndTime(long v) { endTime = v; }
+	public static void tick(Minecraft mc) {
+		if (!GloamSettings.isEnabled("dungeons.terracotta_timer", false) || mc.player == null || mc.level == null) {
+			active = false;
+			return;
+		}
+		BlockState below = mc.level.getBlockState(mc.player.blockPosition().below());
+		String block = BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath();
+		boolean onTerracotta = block.contains("terracotta");
+		if (onTerracotta && !active) {
+			active = true;
+			endTime = System.currentTimeMillis() + 8000L;
+		} else if (!onTerracotta && active) {
+			active = false;
+		}
+	}
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        long remaining = endTime - System.currentTimeMillis();
-        if (remaining <= 0) {
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(x, y);
-            graphics.pose().scale(scale, scale);
-            graphics.text(mc.font, "Terracotta Ready", 0, 0, timerColor);
-            graphics.pose().popMatrix();
-            return;
-        }
-        int seconds = (int)(remaining / 1000);
-        int color = seconds <= warningThreshold ? 0xFFFF0000 : timerColor;
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Terracotta: " + seconds + "s", 0, 0, color);
-        graphics.pose().popMatrix();
-    }
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("dungeons.terracotta_timer", false)) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		long remaining = active ? endTime - System.currentTimeMillis() : 0;
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("dungeons.terracotta_timer.timer_color", "#FFFFFF"));
+		int warning = integer("dungeons.terracotta_timer.warning_threshold", 3, 0, 10);
+		String label = active && remaining > 0
+				? "Terracotta: " + (remaining / 1000 + 1) + "s"
+				: "Terracotta Ready";
+		if (active && remaining > 0 && remaining / 1000 <= warning) color = 0xFFFF5555;
+		int x = integer("dungeons.terracotta_timer.position_x", 10, 0, 2000);
+		int y = integer("dungeons.terracotta_timer.position_y", 110, 0, 2000);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.text(mc.font, label, 0, 0, color);
+		graphics.pose().popMatrix();
+	}
+
+	private static int integer(String key, int fallback, int min, int max) {
+		try { return Math.max(min, Math.min(max, Integer.parseInt(GloamSettings.getString(key, Integer.toString(fallback))))); }
+		catch (NumberFormatException ignored) { return fallback; }
+	}
 }

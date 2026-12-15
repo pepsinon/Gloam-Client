@@ -1,44 +1,62 @@
 package name.modid.client.clear;
 
+import name.modid.client.GloamConfigScreen;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.PlayerScoreEntry;
 
-public class BloodCamp {
-    private static boolean enabled = false;
-    private static int x = 10;
-    private static int y = 140;
-    private static float scale = 1.0f;
-    private static int eventColor = 0xFFFF5500;
-    private static boolean alertSound = true;
-    private static boolean timeRemaining = true;
-    private static boolean hideCompleted = true;
-    private static boolean showBossHP = true;
+import java.util.Locale;
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getEventColor() { return eventColor; }
-    public static void setEventColor(int v) { eventColor = v; }
-    public static boolean isAlertSound() { return alertSound; }
-    public static void setAlertSound(boolean v) { alertSound = v; }
-    public static boolean isTimeRemaining() { return timeRemaining; }
-    public static void setTimeRemaining(boolean v) { timeRemaining = v; }
-    public static boolean isHideCompleted() { return hideCompleted; }
-    public static void setHideCompleted(boolean v) { hideCompleted = v; }
-    public static boolean isShowBossHP() { return showBossHP; }
-    public static void setShowBossHP(boolean v) { showBossHP = v; }
+/** Tracks the blood room from the live scoreboard and shows an elapsed timer. */
+public final class BloodCamp {
+	private static long startedAt;
+	private static boolean active;
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Blood Camp: Active", 0, 0, eventColor);
-        graphics.pose().popMatrix();
-    }
+	private BloodCamp() {}
+
+	public static void tick(Minecraft mc) {
+		if (!GloamSettings.isEnabled("clear.blood_camp", false) || mc.level == null) {
+			active = false;
+			return;
+		}
+		var objective = mc.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+		if (objective == null) {
+			active = false;
+			return;
+		}
+		boolean blood = false;
+		for (PlayerScoreEntry entry : mc.level.getScoreboard().listPlayerScores(objective)) {
+			var team = mc.level.getScoreboard().getPlayersTeam(entry.owner());
+			String line = (team == null ? entry.ownerName() : Component.literal(team.getFormattedName(Component.literal(entry.owner())).getString()))
+					.getString().toLowerCase(Locale.ROOT);
+			if (line.contains("blood")) {
+				blood = true;
+				break;
+			}
+		}
+		if (blood && !active) {
+			active = true;
+			startedAt = System.currentTimeMillis();
+		} else if (!blood) {
+			active = false;
+		}
+	}
+
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("clear.blood_camp", false) || !active) return;
+		Minecraft mc = Minecraft.getInstance();
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("clear.blood_camp.event_color", "#FF5555"));
+		long seconds = (System.currentTimeMillis() - startedAt) / 1000;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(10, 230);
+		graphics.text(mc.font, "Blood Room " + String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60), 0, 0, color);
+		graphics.pose().popMatrix();
+	}
+
+	public static void reset() {
+		active = false;
+	}
 }

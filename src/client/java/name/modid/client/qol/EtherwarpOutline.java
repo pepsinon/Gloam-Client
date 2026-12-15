@@ -1,35 +1,29 @@
 package name.modid.client.qol;
 
+import name.modid.client.GloamConfigScreen;
+import name.modid.client.GloamSettings;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.item.ItemStack;
 
-public class EtherwarpOutline {
-    private static boolean enabled = false;
-    private static int x = 10;
-    private static int y = 80;
-    private static float scale = 1.0f;
-    private static int outlineColor = 0xFFFFFF;
-    private static boolean onlyWhenHolding = true;
+import java.util.Locale;
 
-    public static boolean isEnabled() { return enabled; }
-    public static void setEnabled(boolean v) { enabled = v; }
-    public static int getX() { return x; }
-    public static void setX(int v) { x = v; }
-    public static int getY() { return y; }
-    public static void setY(int v) { y = v; }
-    public static float getScale() { return scale; }
-    public static void setScale(float v) { scale = v; }
-    public static int getOutlineColor() { return outlineColor; }
-    public static void setOutlineColor(int v) { outlineColor = v; }
-    public static boolean isOnlyWhenHolding() { return onlyWhenHolding; }
-    public static void setOnlyWhenHolding(boolean v) { onlyWhenHolding = v; }
+/** Shows when an Etherwarp item is actually held and ready. */
+public final class EtherwarpOutline {
+	private EtherwarpOutline() {}
 
-    public static void render(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (!enabled) return;
-        Minecraft mc = Minecraft.getInstance();
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(scale, scale);
-        graphics.text(mc.font, "Etherwarp Outline: Active", 0, 0, outlineColor);
-        graphics.pose().popMatrix();
-    }
+	public static void render(GuiGraphicsExtractor graphics) {
+		if (!GloamSettings.isEnabled("qol.etherwarp_outline", false)) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		ItemStack held = mc.player.getMainHandItem();
+		String name = held.getHoverName().getString().toLowerCase(Locale.ROOT);
+		boolean etherwarp = name.contains("etherwarp") || name.contains("warp");
+		if (GloamSettings.isEnabled("qol.etherwarp_outline.only_when_holding", true) && !etherwarp) return;
+		int color = GloamConfigScreen.parseColor(GloamSettings.getString("qol.etherwarp_outline.outline_color", "#FFFFFF"));
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(10, 80);
+		graphics.text(mc.font, etherwarp ? "Etherwarp ready" : "Etherwarp item not held", 0, 0, color);
+		graphics.pose().popMatrix();
+	}
 }

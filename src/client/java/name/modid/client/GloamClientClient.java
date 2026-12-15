@@ -9,6 +9,7 @@ import name.modid.client.clear.BloodCamp;
 import name.modid.client.clear.DoorHighlight;
 import name.modid.client.clear.SecretWaypoints;
 import name.modid.client.dungeons.BossBar;
+import name.modid.client.dungeons.LeapMenu;
 import name.modid.client.dungeons.LividSolver;
 import name.modid.client.dungeons.TerracottaTimer;
 import name.modid.client.inventory.ItemBinds;
@@ -41,6 +42,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class GloamClientClient implements ClientModInitializer {
+	// GLFW key codes (LWJGL's GLFW class is not on Loom's compile classpath here).
+	private static final int GLFW_KEY_RIGHT_SHIFT = 344;
+	private static final int GLFW_KEY_LEFT_SHIFT = 340;
+	private static final InputConstants.Key SPRINT_KEY = InputConstants.Type.KEYBOARD.getOrCreate(GLFW_KEY_LEFT_SHIFT);
 	private static KeyMapping openMenuKey;
 	private static boolean optimizationSnapshot;
 	private static int oldRenderDistance;
@@ -56,6 +61,7 @@ public class GloamClientClient implements ClientModInitializer {
 	private static double oldMasterVolume;
 	private static boolean oldSubtitles;
 	private static boolean itemBindWasDown;
+	private static boolean autoSprintActive;
 	private static final Pattern DUNGEON_SCORE = Pattern.compile("(?i)Team\\s+Score\\s*:\\s*(\\d+)");
 	private static final Pattern BOSS_DEATH = Pattern.compile("(?i)\\b(Maxor|Storm|Goldor|Necron)\\b.*\\b(defeated|killed|slain|dead)\\b|\\b(defeated|killed|slain|dead)\\b.*\\b(Maxor|Storm|Goldor|Necron)\\b");
 
@@ -68,12 +74,18 @@ public class GloamClientClient implements ClientModInitializer {
 		openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.gloam-client.open_menu",
 				InputConstants.Type.KEYBOARD,
-				344,
+				GLFW_KEY_RIGHT_SHIFT,
 				category
 		));
+		// Right Shift is the intended default; restore it if a stale options.txt bound something else.
+		openMenuKey.setKey(InputConstants.Type.KEYBOARD.getOrCreate(GLFW_KEY_RIGHT_SHIFT));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			GloamHud.tick(client);
+			LeapMenu.tick(client);
+			BloodCamp.tick(client);
+			BossTimers.tick(client);
+			updateAutoSprint(client);
 			updatePerformanceOptimizations(client);
 			updateParticleOptions(client);
 			updateCameraTweaks(client);
@@ -83,6 +95,21 @@ public class GloamClientClient implements ClientModInitializer {
 				client.gui.setScreen(new GloamConfigScreen(client.gui.screen()));
 			}
 		});
+	}
+
+	private static void updateAutoSprint(net.minecraft.client.Minecraft client) {
+		boolean enabled = GloamSettings.isEnabled("qol.auto_sprint", false);
+		if (!enabled) {
+			if (autoSprintActive) {
+				KeyMapping.set(SPRINT_KEY, false);
+				autoSprintActive = false;
+			}
+			return;
+		}
+		if (client.player == null) return;
+		boolean moving = client.player.input.keyPresses.forward();
+		KeyMapping.set(SPRINT_KEY, moving);
+		autoSprintActive = moving;
 	}
 
 	private static void updatePerformanceOptimizations(net.minecraft.client.Minecraft client) {
@@ -217,6 +244,16 @@ public class GloamClientClient implements ClientModInitializer {
 
 	private static void handleGameMessage(String text) {
 		GloamHud.handleGameMessage(text);
+		SecretWaypoints.handleMessage(text);
+		DoorHighlight.handleMessage(text);
+		MelodyMessage.handleMessage(text);
+		if (text.toLowerCase(java.util.Locale.ROOT).contains("team score:")) {
+			SecretWaypoints.clear();
+			DoorHighlight.clear();
+			BloodCamp.reset();
+			MelodyMessage.clear();
+			BossTimers.reset();
+		}
 		if (GloamSettings.isEnabled("clear.score_alerts", false)) {
 			Matcher scoreMatch = DUNGEON_SCORE.matcher(text);
 			if (scoreMatch.find()) {
