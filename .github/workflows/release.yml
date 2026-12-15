@@ -11,7 +11,7 @@ on:
         required: false
         type: string
       notes:
-        description: Optional summary of changes in this release
+        description: "What's New text for the release (leave blank to use CHANGELOG.md)"
         required: false
         type: string
 
@@ -75,6 +75,11 @@ jobs:
             exit 1
           fi
 
+          # Manual "notes" input wins; otherwise fall back to the repo's CHANGELOG.md.
+          if [ -z "$RELEASE_NOTES" ] && [ -f CHANGELOG.md ]; then
+            RELEASE_NOTES=$(cat CHANGELOG.md)
+          fi
+
           ASSET="Gloam-Client-${MC_VERSION}.jar"
           cp "$JAR" "$ASSET"
           {
@@ -82,7 +87,7 @@ jobs:
             printf 'Dependencies:\n- Minecraft %s\n- Fabric Loader %s or newer\n- Fabric API %s\n- Java 25 or newer\n\n' "$MC_VERSION" "$LOADER_VERSION" "$FABRIC_API_VERSION"
             printf 'Install Fabric Loader and Fabric API, then place the jar in your Minecraft mods folder.\n'
             if [ -n "$RELEASE_NOTES" ]; then
-              printf '\nChanges:\n%s\n' "$RELEASE_NOTES"
+              printf '\n%s\n' "$RELEASE_NOTES"
             fi
           } > release-notes.md
 
