@@ -16,7 +16,6 @@
       "name.modid.GloamClient"
     ],
     "client": [
-      "name.modid.client.GloamClientClient",
       { "adapter": "kotlin", "value": "com.adm.AdmMod" },
       { "adapter": "kotlin", "value": "com.engineerclient.EngineerClient" },
       { "adapter": "kotlin", "value": "com.devgineerclient.DevgineerClient" }
