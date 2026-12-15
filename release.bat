@@ -39,9 +39,11 @@ if errorlevel 1 (
 REM Version input
 echo.
 echo [2/4] Version
-set /p VERSION="Enter version (e.g. 26.3): "
-if "!VERSION!"=="" set "VERSION=26.3"
-echo Using version: %VERSION%
+set /p VERSION="Enter version (e.g. 1.0.1), blank = next patch: "
+if "!VERSION!"=="" (
+    for /f "delims=" %%V in ('powershell -NoProfile -Command "$v=(Select-String -Path gradle.properties -Pattern '^version=').Line.Split('=')[1]; $last=(git tag --list 'v1.0.*' ^| ForEach-Object { [int]($_ -replace '^v1\.0\.','') } ^| Measure-Object -Maximum).Maximum; if(-not $last){$last=[int]($v.Split('.')[2])}; '1.0.' + ($last+1)"') do set "VERSION=%%V"
+)
+echo Using version: !VERSION!
 
 REM What's new
 echo.

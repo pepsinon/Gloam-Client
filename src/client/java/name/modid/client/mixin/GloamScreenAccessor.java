@@ -11,4 +11,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface GloamScreenAccessor {
 	@Invoker("addRenderableWidget")
 	<T extends GuiEventListener & Renderable & NarratableEntry> T gloam$addRenderableWidget(T widget);
+
+	@Invoker("removeWidget")
+	void gloam$removeWidget(GuiEventListener widget);
 }

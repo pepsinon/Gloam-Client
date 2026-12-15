@@ -16,7 +16,7 @@ apply(plugin = "net.fabricmc.fabric-loom")
 
 group = "com.gloam"
 // VC_VERSION from release workflow (2026.10.8+abc1234); local builds (vc-build) use GITHUB_REF_NAME.
-version = "1.0.0"
+version = findProperty("modVersion")?.toString() ?: "1.0.0"
 
 base {
     archivesName.set("GloamClient")
