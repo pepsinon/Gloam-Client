@@ -1,35 +1,50 @@
 {
-	"schemaVersion": 1,
-	"id": "gloam-client",
-	"version": "${version}",
-	"name": "Gloam Client",
-	"description": "Dungeon-focused SkyBlock quality of life and client performance tools.",
-	"authors": [
-		"Gloam Client contributors",
-		"stonbe"
-	],
-	"license": "CC0-1.0",
-	"icon": "assets/gloam-client/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"name.modid.GloamClient"
-		],
-		"client": [
-			"name.modid.client.GloamClientClient"
-		]
-	},
-	"mixins": [
-		"gloam-client.mixins.json",
-		{
-			"config": "gloam-client.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*"
-	}
+  "schemaVersion": 1,
+  "id": "gloam-client",
+  "version": "${version}",
+  "name": "Gloam Client",
+  "description": "Dungeon-focused SkyBlock quality of life and client performance tools, including the Void Client dungeon feature set.",
+  "authors": [
+    "Gloam Client contributors",
+    "stonbe"
+  ],
+  "license": "CC0-1.0",
+  "icon": "assets/gloam-client/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "name.modid.GloamClient"
+    ],
+    "client": [
+      "name.modid.client.GloamClientClient",
+      { "adapter": "kotlin", "value": "com.adm.AdmMod" },
+      { "adapter": "kotlin", "value": "com.engineerclient.EngineerClient" },
+      { "adapter": "kotlin", "value": "com.devgineerclient.DevgineerClient" }
+    ],
+    "preLaunch": [
+      { "adapter": "kotlin", "value": "com.engineerclient.ModTakeover" }
+    ],
+    "modmenu": [
+      "com.adm.clickgui.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "gloam-client.mixins.json",
+    { "config": "gloam-client.client.mixins.json", "environment": "client" },
+    "adm.mixins.json",
+    "engineerclient.mixins.json",
+    "engineerclient.core.mixins.json",
+    "engineerclient.sodium.mixins.json",
+    "aeterna.mixins.json",
+    "devgineerclient.mixins.json",
+    "devgineerclient.core.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+    "hypixel-mod-api": ">=1.0.2"
+  }
 }

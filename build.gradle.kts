@@ -210,9 +210,9 @@ val generateLines = tasks.register("generateLines") {
 }
 
 sourceSets.main {
-    java.setSrcDirs(listOf("src/main/java", "src/client/java"))
-    kotlin.setSrcDirs(listOf("src/main/java", "src/client/java"))
-    resources.setSrcDirs(listOf("src/main/resources", "src/client/resources"))
+    java.setSrcDirs(listOf("src/main/java", "src/client/java", "voidsrc"))
+    kotlin.setSrcDirs(listOf("src/main/java", "src/client/java", "voidsrc", genLinesDir))
+    resources.setSrcDirs(listOf("src/main/resources", "src/client/resources", "voidsrc/resources"))
 }
 
 // Headless tests (wire formats other players' games read, config migration, update check); CI only (release.yml), never local build.
@@ -293,11 +293,12 @@ configurations.named("include") {
 }
 
 extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
-    accessWidenerPath.set(file("src/resources/adm.accesswidener"))
+    accessWidenerPath.set(file("voidsrc/resources/adm.accesswidener"))
 }
 
 tasks {
     processResources {
+        from("catalogue") { into("catalogue") }
         // Version expanded into fabric.mod.json; without it as input a version bump alone leaves resources up-to-date -> stale version.
         val v = version.toString()
         inputs.property("version", v)
@@ -307,6 +308,7 @@ tasks {
     }
 
     compileKotlin {
+        dependsOn(generateLines)
         compilerOptions {
             jvmTarget = JvmTarget.JVM_25
             // Commodore reads command lambdas as classes.
