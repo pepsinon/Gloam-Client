@@ -15,8 +15,6 @@ import name.modid.client.dungeons.TerracottaTimer;
 import name.modid.client.qol.EtherwarpOutline;
 import name.modid.client.qol.GyroOutline;
 import name.modid.client.rendering.BlockOverlay;
-import name.modid.client.rendering.ItemAnimations;
-import name.modid.client.rendering.PackDisabler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.MapItem;
@@ -205,8 +203,7 @@ public final class GloamHud {
 		if (GloamSettings.isEnabled("qol.etherwarp_outline", false)) EtherwarpOutline.render(graphics);
 		if (GloamSettings.isEnabled("qol.gyro_outline", false)) GyroOutline.render(graphics);
 		if (GloamSettings.isEnabled("rendering.block_overlay", false)) BlockOverlay.render(graphics);
-		if (GloamSettings.isEnabled("rendering.item_animations", false)) ItemAnimations.render(graphics);
-		if (GloamSettings.isEnabled("rendering.pack_disabler", false)) PackDisabler.render(graphics);
+		// Item Animations / Pack Disabler are not wired to real behavior yet; no fake overlay.
 	}
 
 	static void handleGameMessage(String text) {
