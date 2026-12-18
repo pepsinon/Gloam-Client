@@ -49,7 +49,12 @@ object AdmMod : ClientModInitializer {
 
     const val MOD_ID = "engineerclient"
 
-    val version: Version by lazy { FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().metadata.version }
+    val version: Version by lazy {
+        // Source mod id was "engineerclient"; this jar is published as "gloam-client".
+        FabricLoader.getInstance().getModContainer("gloam-client")
+            .map { it.metadata.version }
+            .orElse(Version.parse("1.0.0"))
+    }
     val scope = CoroutineScope(SupervisorJob() + EmptyCoroutineContext)
 
     // Pre-adm-config.json settings; Odin's imported once by ModTakeover.

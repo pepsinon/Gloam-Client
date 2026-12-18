@@ -62,7 +62,7 @@ object ModTakeover : PreLaunchEntrypoint {
 
         // Only on new install/version: a module re-enabled by hand stays on.
         val stamp = File(config, "engineerclient/takeover-version")
-        val version = FabricLoader.getInstance().getModContainer("engineerclient").map { it.metadata.version.friendlyString }.orElse("?")
+        val version = FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("?")
         if (stamp.isFile && stamp.readText().trim() == version) return
 
         (read(odin) as? JsonArray)?.let { list ->

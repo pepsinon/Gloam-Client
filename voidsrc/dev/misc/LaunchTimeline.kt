@@ -88,7 +88,7 @@ object LaunchTimeline {
         DevgineerClient.logger.info("[dc] launch timeline: {}", line)
         // Chat shows build so restart onto new jar is visible.
         if (FastLaunch.buildChat) runCatching {
-            val build = FabricLoader.getInstance().getModContainer("engineerclient").map { it.metadata.version.friendlyString }.orElse("?")
+            val build = FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("?")
             val total = marks["sb-world"]?.let { end -> end }
             val took = total?.let { " §8· §7%.1f s to Skyblock".format(it / 1000.0) } ?: ""
             DevgineerClient.chat("§8[dc] §7build §f$build$took")

@@ -1,5 +1,8 @@
 # What's New
 
+- Fixed the startup/login crash and render crash caused by looking up the old `engineerclient` mod id; version lookups now use `gloam-client`.
+- Fixed the `/adm` command alias registration crash (was looking up the old `void` root command).
+
 - Added **Send Score To Party** toggle so 270/300 score alerts also go to party chat.
 - Player Size now has an **Apply To** selector (Only You / Other Players / Everyone).
 - **Slot Binds** now defaults to **L** as the binding key.

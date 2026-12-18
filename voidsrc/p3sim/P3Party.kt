@@ -39,7 +39,7 @@ object P3Party {
 
     // EC version minus build/channel; relay matches host+joiner on it: 2026.10.12-beta+44b18f5, 2026.10.12+44b18f5.local, 2026.10.12 all join each other.
     private val version: String by lazy {
-        FabricLoader.getInstance().getModContainer("engineerclient").map { it.metadata.version.friendlyString }.orElse("?").substringBefore('+').substringBefore('-')
+        FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("?").substringBefore('+').substringBefore('-')
     }
 
     private val http: HttpClient by lazy { HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(10)).build() }

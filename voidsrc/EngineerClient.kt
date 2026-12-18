@@ -250,7 +250,7 @@ object EngineerClient : ClientModInitializer {
         com.engineerclient.misc.Zpew.register()
         com.engineerclient.misc.I4Complete.register()
         EcLog.open(mc.gameDirectory.toPath(), listOf(
-            "void ${FabricLoader.getInstance().getModContainer("engineerclient").map { it.metadata.version.friendlyString }.orElse("?")}",
+            "void ${FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("?")}",
         ))
         // player unknown until login
         ClientTickEvents.END_CLIENT_TICK.register(object : ClientTickEvents.EndTick {
@@ -348,7 +348,7 @@ object EngineerClient : ClientModInitializer {
             dispatcher.register(termsim)
             // tree built fresh per alias (Brigadier literals case-sensitive): bare redirect skips root executes on alias
             val core = com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>()
-                .also { com.adm.commands.mainCommand.register(it) }.root.getChild("void").children
+                .also { com.adm.commands.mainCommand.register(it) }.root.getChild("adm")?.children ?: emptyList()
             for (name in COMMANDS) dispatcher.register(
                 literal(name).apply { core.forEach { then(it) } }
                     .executes { mc.schedule { mc.setScreenAndShow(com.engineerclient.gui.AdmClickGui) }; 1 }

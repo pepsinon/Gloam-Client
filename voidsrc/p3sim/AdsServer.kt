@@ -72,7 +72,7 @@ object AdsServer {
     }.getOrNull() ?: DEFAULT_PROXY
 
     private val version: String by lazy {
-        FabricLoader.getInstance().getModContainer("engineerclient").map { it.metadata.version.friendlyString }.orElse("?")
+        FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("?")
     }
 
     fun start() {

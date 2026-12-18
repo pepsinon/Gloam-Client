@@ -34,7 +34,7 @@ object UpdateCheck {
     private const val REPO = "https://github.com/pepsinon/Void-Client"
     private val devgineer get() = EngineerClient.devgineer
     private val mc by lazy { FabricLoader.getInstance().getModContainer("minecraft").map { it.metadata.version.friendlyString }.orElse("") }
-    private val mine by lazy { FabricLoader.getInstance().getModContainer("voidclient").map { it.metadata.version.friendlyString }.orElse("") }
+    private val mine by lazy { FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("") }
     private val jarUrl get() = "$REPO/releases/latest/download/VoidClient-$mc.jar"
     private val seenFile by lazy { FabricLoader.getInstance().configDir.resolve("voidclient").resolve("update-seen.txt") }
 
@@ -161,7 +161,7 @@ object UpdateCheck {
 
     private fun download() {
         val u = found
-        val current = FabricLoader.getInstance().getModContainer("voidclient").map { it.origin }.orElse(null)
+        val current = FabricLoader.getInstance().getModContainer("gloam-client").map { it.origin }.orElse(null)
             ?.takeIf { it.kind == ModOrigin.Kind.PATH }?.paths?.singleOrNull()?.takeIf { it.toString().endsWith(".jar") }
         when {
             !VERSION.matches(mine) || current == null -> return EngineerClient.msg("§7A dev build updates itself.")

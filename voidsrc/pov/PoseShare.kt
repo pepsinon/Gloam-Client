@@ -458,7 +458,7 @@ object PoseShare {
         PoseWire.relay(kind, index, age, seq, x, y, z, yaw, pitch, flags, rttMs, if (held.isEmpty) 0 else BuiltInRegistries.ITEM.getId(held.item))
 
     private val version by lazy {
-        net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("engineerclient").map { it.metadata.version.friendlyString }.orElse("dev")
+        net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("dev")
             .replace(Regex("[^\\w.+-]"), "").take(64).ifEmpty { "dev" }
     }
 

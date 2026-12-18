@@ -97,7 +97,7 @@ object LeapOrder {
         ClientCommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, afterCore)
         ClientCommandRegistrationCallback.EVENT.register(afterCore) { dispatcher, _ ->
             EngineerClient.safely("leap order /void") {
-                val nodes = listOfNotNull(dispatcher.root.getChild("void")?.getChild("leaporder"))
+                val nodes = listOfNotNull(dispatcher.root.getChild("adm")?.getChild("leaporder"))
                 for (node in nodes) COMMAND.set(node, com.mojang.brigadier.Command<FabricClientCommandSource> { open(); 1 })
                 if (nodes.isEmpty()) EngineerClient.logger.info("[ec] leap order: no /void leaporder here, /lo only")
             }

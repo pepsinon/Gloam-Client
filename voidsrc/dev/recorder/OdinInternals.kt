@@ -309,7 +309,7 @@ object OdinInternals {
         val session = Rec.session ?: return
         Thread({
             DevgineerClient.safely("recorder odin roomdb") {
-                val path = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("engineerclient").flatMap { it.findPath("assets/engineerclient/rooms.json") }.orElse(null)
+                val path = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("gloam-client").flatMap { it.findPath("assets/engineerclient/rooms.json") }.orElse(null)
                 val bytes = path?.let { runCatching { java.nio.file.Files.readAllBytes(it) }.getOrNull() }
                 val count = bytes?.let { runCatching { com.google.gson.JsonParser.parseString(String(it, Charsets.UTF_8)).let { j -> if (j.isJsonArray) j.asJsonArray.size() else if (j.isJsonObject) j.asJsonObject.size() else null } }.getOrNull() }
                 if (Rec.session === session) Rec.emit("odin.roomdb", "\"sha1\":${RecorderFiles.q(bytes?.let { sha1(it) })},\"bytes\":${bytes?.size},\"count\":$count,\"cores\":$cores")
