@@ -68,6 +68,7 @@ object DungeonMap : Module(
     val unknownDoorColor by ColorSetting("Unknown Door", Color(40, 40, 40).darker(), true, desc = "Color of doors with no discovered room on the other side.").withDependency { doorDropdown }
 
     val disablePred by BooleanSetting("Disable Prediction", false, desc = "Disables special-column room type prediction.")
+    val fullMapOnLoad by BooleanSetting("Full Map On Load", false, desc = "Shows the predicted full dungeon map the moment you load in, instead of waiting for the run to start.")
     private val allowWebsocket by BooleanSetting("Parse map websocket", true, desc = "Parses the websocket data from your teammates update dungeon secrets in real time.")
 
     private val exampleRooms by lazy { buildExampleRooms() }
@@ -89,6 +90,7 @@ object DungeonMap : Module(
         h = com.engineerclient.hud.EngineerHudCache.mix(h, com.engineerclient.mapicons.MapSizes.door())
         h = com.engineerclient.hud.EngineerHudCache.mix(h, roomText.ordinal)
         h = com.engineerclient.hud.EngineerHudCache.mix(h, if (disablePred) 1 else 0)
+        h = com.engineerclient.hud.EngineerHudCache.mix(h, if (fullMapOnLoad) 1 else 0)
         h = com.engineerclient.hud.EngineerHudCache.mix(h, backgroundColor.rgba)
         h = com.engineerclient.hud.EngineerHudCache.mix(h, backgroundOutline.rgba)
         h = com.engineerclient.hud.EngineerHudCache.mix(h, java.lang.Float.floatToRawIntBits(textScaling))

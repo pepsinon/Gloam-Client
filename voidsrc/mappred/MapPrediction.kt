@@ -215,7 +215,9 @@ object MapPrediction {
 
     private var startAt = 0L
     private fun started(): Boolean =
-        (startAt != 0L && System.currentTimeMillis() >= startAt) ||
+        // "Full Map On Load": reveal as soon as the player is in the dungeon, no start countdown.
+        (DungeonMap.fullMapOnLoad && DungeonUtils.inDungeons) ||
+            (startAt != 0L && System.currentTimeMillis() >= startAt) ||
             // joined mid-run: room past entrance already open
             DungeonScan.rooms.any { it.isViewable && it.type != RoomType.ENTRANCE }
 
@@ -226,7 +228,8 @@ object MapPrediction {
     // discovered rooms only; null if map unreadable yet
     private fun view(): MapView? {
         val rules = rules() ?: return null
-        val puzzles = DungeonUtils.puzzleCount
+        // With Full Map On Load, tab may not have reported puzzles yet; guess at least one so the net can predict immediately.
+        val puzzles = if (DungeonMap.fullMapOnLoad) DungeonUtils.puzzleCount.coerceAtLeast(1) else DungeonUtils.puzzleCount
         if (puzzles <= 0) return null
         // ADM tiles count from dungeon NW corner on all floors; floor grid sits within 6x6
         val v = MapView(W, W, puzzles, rules)
