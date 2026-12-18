@@ -2,9 +2,13 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "gloam-client:font/lato_regular.ttf",
+      "file": "gloam-client:Montserrat-ExtraBold.ttf",
       "size": 11,
       "oversample": 2
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
     }
   ]
 }
