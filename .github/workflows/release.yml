@@ -111,6 +111,7 @@ jobs:
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub release
+        id: publish
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.package.outputs.release_tag }}
@@ -119,3 +120,15 @@ jobs:
           files: ${{ steps.package.outputs.asset }}
           fail_on_unmatched_files: true
           make_latest: true
+
+      - name: Notify Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          TAG: ${{ steps.package.outputs.release_tag }}
+          MC: ${{ steps.package.outputs.mc_version }}
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          curl -sS -H "Content-Type: application/json" \
+            -d "$(jq -n --arg tag "$TAG" --arg mc "$MC" --arg url "$URL" \
+            '{content: ("**Gloam Client " + $tag + "** is out for Minecraft " + $mc + "\n" + $url)}')" \
+            "$WEBHOOK"
