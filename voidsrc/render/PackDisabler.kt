@@ -28,7 +28,7 @@ import java.util.zip.GZIPInputStream
 object PackDisabler : Module(
     name = "Pack Disabler",
     category = Category.RENDER,
-    description = "Vanilla item textures, tooltips and text colors on Hypixel.",
+    description = "Uses the bundled Catharsis 'SB Legacy' item table to restore vanilla/legacy textures, tooltips and text colors on Hypixel. No external pack needed.",
     key = null,
 ) {
     private const val HYPIXEL = "hypixel_skyblock"
