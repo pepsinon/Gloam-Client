@@ -24,7 +24,7 @@ object SlotBinds : Module(
     description = "Bind any number of slots to a hotbar slot for quick access.",
     key = null
 ) {
-    private val setNewSlotbind by KeybindSetting("Bind set key", InputConstants.UNKNOWN, desc = "Key to set new bindings.")
+    private val setNewSlotbind by KeybindSetting("Bind set key", InputConstants.KEY_L, desc = "Key to set new bindings.")
     private val lineColor by ColorSetting("Bind Color", Colors.MINECRAFT_GREEN, desc = "Color of the line drawn between slots (used in hover modes).")
     private val lineWidth by NumberSetting("Line Width", 0.5f, 0.1..2.0, 0.1, desc = "Width of the line drawn between slots.")
     private val lineDisplayMode by SelectorSetting("Line Display", LineDisplay.HOVER, desc = "When to show lines between bound slots.")

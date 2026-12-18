@@ -22,6 +22,12 @@ object PlayerSize : Module(
     private val sizeZ by NumberSetting("Size Z", 1f, -1.0..3.0, 0.1, desc = "Z scale of your client side size.")
     private val customSizes by BooleanSetting("Show Custom Sizes", true, desc = "Other players' custom sizes.")
 
+    private enum class SizeTarget(private val label: String) {
+        YOU("Only You"), OTHERS("Other Players"), ALL("Everyone");
+        override fun toString() = label
+    }
+    private val target by SelectorSetting("Apply To", SizeTarget.YOU, desc = "Scale only you, other players, or everyone.")
+
     private const val COSMETICS_URL = "https://api.noamm.org/cosmeticPeople.json"
 
     private data class CustomSize(val sizeX: Float, val sizeY: Float, val sizeZ: Float)
@@ -31,10 +37,16 @@ object PlayerSize : Module(
     fun preRenderCallbackScaleHook(state: AvatarRenderState, matrix: PoseStack) {
         if (!enabled) return
         val id = state.getData(GAME_PROFILE_KEY)?.id ?: return
+        val self = id == mc.player?.gameProfile?.id
+        when (target) {
+            SizeTarget.YOU -> if (!self) return
+            SizeTarget.OTHERS -> if (self) return
+            SizeTarget.ALL -> {}
+        }
         val x: Float
         val y: Float
         val z: Float
-        if (id == mc.player?.gameProfile?.id) {
+        if (self) {
             x = sizeX; y = sizeY; z = sizeZ
         } else {
             if (!customSizes) return

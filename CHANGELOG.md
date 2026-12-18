@@ -1,5 +1,9 @@
 # What's New
 
+- Added **Send Score To Party** toggle so 270/300 score alerts also go to party chat.
+- Player Size now has an **Apply To** selector (Only You / Other Players / Everyone).
+- **Slot Binds** now defaults to **L** as the binding key.
+
 - Added a **Full Map On Load** toggle to the Dungeon Map: reveals the predicted full dungeon map immediately when you load into a dungeon, instead of waiting for the run to start.
 
 - Replaced the mod icon with the purple crescent moon logo.

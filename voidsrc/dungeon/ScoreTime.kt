@@ -46,6 +46,7 @@ object ScoreTime {
         val shown = if (seconds < 0) time else "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
         val text = "$what &breached at &a$shown &7(${DungeonUtils.floor?.name ?: "?"})"
         EngineerClient.chat(text.replace('&', '§'))
+        if (ClearInfo.scoreParty) com.engineerclient.party.PartyChat.say(text.replace('&', '\u00A7'))
         if (ClearInfo.scoreTitle) showTitle(text, 1.5)
         ClearInfo.scoreSound.play()
     }
