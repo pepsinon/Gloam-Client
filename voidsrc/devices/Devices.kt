@@ -18,7 +18,7 @@ import com.adm.utils.render.BoxStyle
 object Devices : Module(
     name = "Devices",
     key = null,
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Floor 7 devices: P3 Start Countdown, Simon Says (and SS Practice), Arrow Align and the Arrows Device (i4).",
     toggled = true,
 ) {

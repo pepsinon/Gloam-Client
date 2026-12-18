@@ -68,11 +68,11 @@ object LosslessUploader {
         upkeep = Thread.ofPlatform().name("ec-lossless-upkeep").daemon(true).priority(Thread.MIN_PRIORITY).start {
             try {
                 val saved = adm.line.Log.salvage(dir, launched)
-                if (saved > 0) EngineerClient.logger.info("[ec] lossless: saved $saved log(s) the last game left unfinished")
+                if (saved > 0) EngineerClient.logger.info("[gc] lossless: saved $saved log(s) the last game left unfinished")
                 val deleted = pruneOldLogs(dir)
-                if (deleted > 0) EngineerClient.logger.info("[ec] lossless: pruned $deleted old file(s)")
+                if (deleted > 0) EngineerClient.logger.info("[gc] lossless: pruned $deleted old file(s)")
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] lossless upkeep failed: ${t.javaClass.simpleName}: ${t.message}")
+                EngineerClient.logger.warn("[gc] lossless upkeep failed: ${t.javaClass.simpleName}: ${t.message}")
             }
         }
     }
@@ -185,10 +185,10 @@ object LosslessUploader {
                     if (uploadOne(xz, quiet = true) == Result.DONE) uploaded++
                 }
                 if (uploaded > 0) {
-                    EngineerClient.logger.info("[ec] lossless catch-up: uploaded $uploaded/${missing.size} missing run(s)")
+                    EngineerClient.logger.info("[gc] lossless catch-up: uploaded $uploaded/${missing.size} missing run(s)")
                 }
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] lossless catch-up failed: ${t.javaClass.simpleName}: ${t.message}")
+                EngineerClient.logger.warn("[gc] lossless catch-up failed: ${t.javaClass.simpleName}: ${t.message}")
             }
         }
     }
@@ -200,7 +200,7 @@ object LosslessUploader {
             if (!Files.isRegularFile(mPath)) return Result.FAILED
             val size = Files.size(xzPath)
             if (size !in 32L..MAX_PACKED_BYTES) {
-                if (!quiet) EngineerClient.logger.warn("[ec] lossless upload skipped (${xzPath.fileName}): size $size out of range")
+                if (!quiet) EngineerClient.logger.warn("[gc] lossless upload skipped (${xzPath.fileName}): size $size out of range")
                 return Result.FAILED
             }
             val manifestStr = Files.readString(mPath, StandardCharsets.UTF_8)
@@ -211,7 +211,7 @@ object LosslessUploader {
             val selfName = runCatching { EngineerClient.mc.user.name }.getOrNull()?.takeIf { it.isNotBlank() } ?: ""
             val auth = selfName.takeIf { it.isNotBlank() }?.let(ADRAuth::headerFor)
             if (auth == null) {
-                if (!quiet) EngineerClient.logger.warn("[ec] lossless upload skipped (${xzPath.fileName}): Mojang auth token (X-ADR-Auth) unavailable")
+                if (!quiet) EngineerClient.logger.warn("[gc] lossless upload skipped (${xzPath.fileName}): Mojang auth token (X-ADR-Auth) unavailable")
                 return Result.RETRY
             }
             val manifestB64 = Base64.getEncoder().encodeToString(mObj.toString().toByteArray(StandardCharsets.UTF_8))
@@ -234,33 +234,33 @@ object LosslessUploader {
                     val body = runCatching { JsonParser.parseString(res.body()).asJsonObject }.getOrNull()
                     val id = body?.get("id")?.asString ?: "?"
                     val verified = body?.get("verified")?.asBoolean ?: false
-                    EngineerClient.logger.info("[ec] lossless: uploaded ${xzPath.fileName} -> https://${ADR.SITE}/lossless?run=$id (verified=$verified)")
+                    EngineerClient.logger.info("[gc] lossless: uploaded ${xzPath.fileName} -> https://${ADR.SITE}/lossless?run=$id (verified=$verified)")
                     Result.DONE
                 }
                 409 -> {
-                    if (!quiet) EngineerClient.logger.info("[ec] lossless: ${xzPath.fileName} already uploaded (409)")
+                    if (!quiet) EngineerClient.logger.info("[gc] lossless: ${xzPath.fileName} already uploaded (409)")
                     Result.FAILED
                 }
                 403 -> {
                     sessionBlocked = true
-                    EngineerClient.logger.warn("[ec] lossless upload refused (403): ${res.body().trim().take(120)}")
+                    EngineerClient.logger.warn("[gc] lossless upload refused (403): ${res.body().trim().take(120)}")
                     Result.FAILED
                 }
                 429 -> {
                     backoffUntil = System.currentTimeMillis() + RATE_BACKOFF_MS
-                    EngineerClient.logger.warn("[ec] lossless upload rate-limited (429): ${res.body().trim().take(120)}")
+                    EngineerClient.logger.warn("[gc] lossless upload rate-limited (429): ${res.body().trim().take(120)}")
                     Result.FAILED
                 }
                 else -> {
-                    EngineerClient.logger.warn("[ec] lossless upload failed (${res.statusCode()}): ${res.body().trim().take(120)}")
+                    EngineerClient.logger.warn("[gc] lossless upload failed (${res.statusCode()}): ${res.body().trim().take(120)}")
                     if (res.statusCode() >= 500) Result.RETRY else Result.FAILED
                 }
             }
         } catch (t: java.io.IOException) {
-            EngineerClient.logger.warn("[ec] lossless upload error (${xzPath.fileName}): ${t.javaClass.simpleName}: ${t.message}")
+            EngineerClient.logger.warn("[gc] lossless upload error (${xzPath.fileName}): ${t.javaClass.simpleName}: ${t.message}")
             Result.RETRY
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] lossless upload error (${xzPath.fileName}): ${t.javaClass.simpleName}: ${t.message}")
+            EngineerClient.logger.warn("[gc] lossless upload error (${xzPath.fileName}): ${t.javaClass.simpleName}: ${t.message}")
             Result.FAILED
         }
     }

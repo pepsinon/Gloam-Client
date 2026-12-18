@@ -355,7 +355,7 @@ class RunRecorder(
         flushMouse()
         // Unresolvable clear = not a clear; run saved either way.
         val (verdict, clear) = runCatching { com.engineerclient.cleargallery.ClearCapture.verdict() to com.engineerclient.cleargallery.ClearCapture.take() }
-            .getOrElse { EngineerClient.logger.warn("[ec] clears: $it"); (false to 0) to null }
+            .getOrElse { EngineerClient.logger.warn("[gc] clears: $it"); (false to 0) to null }
         val (isClear, players) = verdict
         emit("""{"k":"end","t":$tick,"ms":${System.currentTimeMillis()},"clear":$isClear,"players":$players}""")
         flushPending()
@@ -372,7 +372,7 @@ class RunRecorder(
                 com.engineerclient.cleargallery.ClearCapture.saved(target, clear)
                 onSaved(target)
             } catch (t: Throwable) {
-                EngineerClient.logger.error("[ec] adr: failed to finish run file", t)
+                EngineerClient.logger.error("[gc] adr: failed to finish run file", t)
             }
         }
         io.shutdown()
@@ -387,7 +387,7 @@ class RunRecorder(
                 Files.createDirectories(dir)
                 writer = BufferedWriter(OutputStreamWriter(GZIPOutputStream(Files.newOutputStream(temp)), Charsets.UTF_8), 1 shl 16)
             } catch (t: Throwable) {
-                EngineerClient.logger.error("[ec] adr failed to open recording file", t)
+                EngineerClient.logger.error("[gc] adr failed to open recording file", t)
             }
         }
         val self = EngineerClient.mc.player?.name?.string ?: "?"
@@ -412,9 +412,9 @@ class RunRecorder(
                 io.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS)
                 writer?.close()
                 temp?.let(Files::deleteIfExists)
-                EngineerClient.logger.info("[ec] adr: the dungeon never started (left from the start room), not saved: ${temp?.fileName}")
+                EngineerClient.logger.info("[gc] adr: the dungeon never started (left from the start room), not saved: ${temp?.fileName}")
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] adr: couldn't remove an unstarted run's file", t)
+                EngineerClient.logger.warn("[gc] adr: couldn't remove an unstarted run's file", t)
             }
         }
     }
@@ -453,7 +453,7 @@ class RunRecorder(
         linesWritten++
         io.execute {
             val w = writer ?: return@execute
-            try { w.write(line() + "\n") } catch (t: Throwable) { EngineerClient.logger.error("[ec] adr write failed", t) }
+            try { w.write(line() + "\n") } catch (t: Throwable) { EngineerClient.logger.error("[gc] adr write failed", t) }
         }
     }
 
@@ -473,7 +473,7 @@ class RunRecorder(
             pending.setLength(0)
             io.execute {
                 val w = writer ?: return@execute
-                try { w.write(chunk) } catch (t: Throwable) { EngineerClient.logger.error("[ec] adr write failed", t) }
+                try { w.write(chunk) } catch (t: Throwable) { EngineerClient.logger.error("[gc] adr write failed", t) }
             }
             return
         }
@@ -487,7 +487,7 @@ class RunRecorder(
                     if (item is String) w.write(item)
                     else { val sb = writerSb; sb.setLength(0); (item as Deferred).format(sb); sb.append('\n'); w.append(sb) }
                 }
-            } catch (t: Throwable) { EngineerClient.logger.error("[ec] adr write failed", t) }
+            } catch (t: Throwable) { EngineerClient.logger.error("[gc] adr write failed", t) }
         }
     }
 

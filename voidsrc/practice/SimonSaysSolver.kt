@@ -1,6 +1,6 @@
 package com.engineerclient.practice
 
-// SS answer from ~200 recorded F7 runs (beats ADM's solver on replay). Pure: fed lamp + button block packets and presses with server ticks; C = cell id (BlockPos in game).
+// SS answer from ~200 recorded F7 runs (beats Gloam's solver on replay). Pure: fed lamp + button block packets and presses with server ticks; C = cell id (BlockPos in game).
 // Device: start task clears lamps, starts chain lighting pattern lamp j at +8j (pattern read as it lights, redrawn by each start press); each off 8t later;
 // chains never cancelled. Skip (several starts) -> several chains; buttons return on FIRST chain's timer while LAST (the round to enter) still lights -> answer = last chain.
 // Lamp packet kinds: ON, OFF, AGAIN (lit while lit = cleared+relit same tick), FLASH (unlit while unlit = lit+cleared same tick); last two invisible to block-update events.

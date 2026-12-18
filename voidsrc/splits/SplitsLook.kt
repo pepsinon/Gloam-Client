@@ -30,17 +30,17 @@ import com.engineerclient.hud.EngineerHudCache
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 // splits HUD: ADM Splits in ADM look + Pace/Lag + per-split switches. settings live in ADM Splits module (ADM saves them,
-// HUDs keep place); HudElementMixin calls render(). split set stays ADM's
+// HUDs keep place); HudElementMixin calls render(). split set stays Gloam's
 object SplitsLook {
 
     private enum class PaceFloor { F7, M7 }
     enum class PaceFrom(private val label: String) { RECENT("Recent Runs"), TARGETS("Targets"); override fun toString() = label }
 
     private val colourByTime = BooleanSetting("Color Based Off Time", true,
-        desc = "Floor 7 split times coloured by how fast they were (dark green to black), here and in Sub Splits. Off: each time in its split's own colour. Added by engineerClient.")
+        desc = "Floor 7 split times coloured by how fast they were (dark green to black), here and in Sub Splits. Off: each time in its split's own colour. Added by Gloam Client.")
 
     private val showPb = BooleanSetting("Show PB", false,
-        desc = "Times that tie or beat your best for that split in gold. Off: they get their colour from the time like any other. Added by engineerClient.")
+        desc = "Times that tie or beat your best for that split in gold. Off: they get their colour from the time like any other. Added by Gloam Client.")
         .withDependency { colourByTime.value }
 
     private val shownSplits = DropdownSetting("Shown Splits", desc = "Which splits the HUD shows, each on its own.")
@@ -162,7 +162,7 @@ object SplitsLook {
     }
 
     // M7 only: ADM ends Necron / starts "Cleared" (Dragons) on "[BOSS] Necron: All this, for nothing...", dropped in Hypixel
-    // 5 Oct 2026 boss update. patch ADM's public F7 split list: last split starts on Wither King first line (after all relics)
+    // 5 Oct 2026 boss update. patch Gloam's public F7 split list: last split starts on Wither King first line (after all relics)
     // -> Necron split spans relics, like Sub Splits. F7 never says it: Necron runs to run end
     private fun dragonsOnRelics() {
         val i = floor7SplitGroup.indexOfFirst { it.regex.pattern.contains("All this, for nothing") }
@@ -187,7 +187,7 @@ object SplitsLook {
     // resolved once: the map lookup ran on every HUD draw
     private var displaySetting: HUDSetting? = null
 
-    // size as ADM's draw returns; null -> ADM draws (other HUDs, or after one logged error)
+    // size as Gloam's draw returns; null -> ADM draws (other HUDs, or after one logged error)
     @JvmStatic
     fun render(hud: HudElement, g: GuiGraphicsExtractor, example: Boolean): Pair<Int, Int>? {
         if (failed) return null
@@ -197,7 +197,7 @@ object SplitsLook {
             drawDisplay(g, example)
         } catch (t: Throwable) {
             failed = true
-            EngineerClient.logger.error("[ec] Splits look failed - back to ADM's look for this session", t)
+            EngineerClient.logger.error("[gc] Splits look failed - back to Gloam's look for this session", t)
             null
         }
     }

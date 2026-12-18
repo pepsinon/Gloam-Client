@@ -6,7 +6,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-// Teleport Maze pads in room frame: ADM's pad order + relative coords (TPMazeSolver's list) -> pad numbers identical on all clients regardless of rotation. 28 pads = 7 cells × 4, then END pad 28, START pad 29. Pad drops you on middle of far corner of its 2x2 slab patch (its landing cell).
+// Teleport Maze pads in room frame: Gloam's pad order + relative coords (TPMazeSolver's list) -> pad numbers identical on all clients regardless of rotation. 28 pads = 7 cells × 4, then END pad 28, START pad 29. Pad drops you on middle of far corner of its 2x2 slab patch (its landing cell).
 // Invariants seen in every maze (tools/tpmaze, a week of public ADR runs): pads are two-way pairs (A drops beside B and vice versa), never within one cell; start pairs w/ a cell pad; exactly one final pad leads to end and nothing drops you beside it;
 // every landing faces middle of final pad's landing cell; no pad of the cell start leads into goes into final pad's cell. Otherwise random per run.
 object MazePads {
@@ -251,7 +251,7 @@ object MazePlan {
     }
 }
 
-// Room frame vs world from ADM's placement of room blocks (0,0), (1,0), (0,1): ox,oz = world block of (0,0); (axX,axZ)/(azX,azZ) = world step per room x/z. Block middle -> block middle.
+// Room frame vs world from Gloam's placement of room blocks (0,0), (1,0), (0,1): ox,oz = world block of (0,0); (axX,axZ)/(azX,azZ) = world step per room x/z. Block middle -> block middle.
 class RoomFrame(private val ox: Int, private val oz: Int, private val axX: Int, private val axZ: Int, private val azX: Int, private val azZ: Int) {
     fun toRoom(x: Double, z: Double): DoubleArray {
         val dx = x - ox - 0.5; val dz = z - oz - 0.5

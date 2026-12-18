@@ -7,7 +7,7 @@ import net.minecraft.world.level.GameType
 import java.util.IdentityHashMap
 
 // tab list puzzle section in tab draw order: "Puzzles: (3)" then " Ice Fill: [✦]" / " ???: [✦]" per puzzle.
-// unlike ADM's list (named only, learn order) every line keeps place incl "???", so a later-found puzzle doesn't move down
+// unlike Gloam's list (named only, learn order) every line keeps place incl "???", so a later-found puzzle doesn't move down
 object TabPuzzles {
     enum class Status { INCOMPLETE, COMPLETED, FAILED }
 

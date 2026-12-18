@@ -212,7 +212,7 @@ object P3Plan {
 
     fun cycleSlot(slot: Int, back: Boolean = false) {
         synchronized(leapLock) {
-            // from ADM's order to your own, starting from what it showed
+            // from Gloam's order to your own, starting from what it showed
             val order = botOrder().toMutableList()
             coreSort = false
             val i = slot - 1

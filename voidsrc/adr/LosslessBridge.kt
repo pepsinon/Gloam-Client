@@ -24,7 +24,7 @@ object LosslessBridge {
         adm.line.RunManifest.settingsSupplier = ::collectEnabledSettings
         adm.line.Log.onSaved = { path, rawBytes, packedBytes ->
             EngineerClient.logger.info(
-                "[ec] lossless: saved ${path.fileName} (${packedBytes / 1024} KB packed, ${rawBytes / 1024} KB raw)"
+                "[gc] lossless: saved ${path.fileName} (${packedBytes / 1024} KB packed, ${rawBytes / 1024} KB raw)"
             )
             if (ADR.enabled && ADR.sendLosslessLogs) {
                 LosslessUploader.uploadAsync(path)

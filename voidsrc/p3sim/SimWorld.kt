@@ -106,13 +106,13 @@ object SimWorld {
         WorldEnv.installPack(mc.levelSource.baseDir.resolve(NAME), vanilla, format.major(), format.minor())
         true
     } catch (t: Throwable) {
-        EngineerClient.logger.warn("[ec] ADS world data pack not written; the world keeps the vanilla sky", t)
+        EngineerClient.logger.warn("[gc] ADS world data pack not written; the world keeps the vanilla sky", t)
         false
     }
 
     // Open/rebuild failed (folder locked...): back to title, not stuck on message screen.
     private fun failed(what: String, t: Throwable) {
-        EngineerClient.logger.error("[ec] p3sim $what failed", t)
+        EngineerClient.logger.error("[gc] p3sim $what failed", t)
         opening = false
         mc.gui.setScreen(TitleScreen())
     }

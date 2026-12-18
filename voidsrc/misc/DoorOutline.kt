@@ -6,7 +6,7 @@ import com.adm.utils.render.BoxStyle
 
 object DoorOutline {
 
-    private val outlineOnly = BooleanSetting("Outline Only", false, desc = "Doors are drawn as an outline with no fill. Added by ADM.")
+    private val outlineOnly = BooleanSetting("Outline Only", false, desc = "Doors are drawn as an outline with no fill. Added by Gloam Client.")
 
     @JvmStatic
     fun style(original: BoxStyle): BoxStyle = if (outlineOnly.value) BoxStyle.OUTLINE else original

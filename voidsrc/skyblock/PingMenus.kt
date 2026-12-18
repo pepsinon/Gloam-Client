@@ -241,7 +241,7 @@ object PingMenus : Module(
                     val delay = nextClickDelayMs(p.kind)
                     val delta = if (p.prevClickSentAt > 0L && p.lastClickSentAt > 0L) p.lastClickSentAt - p.prevClickSentAt else -1L
                     EngineerClient.logger.info(
-                        "[ec] 50 ping menus throttled: kind={} clickDeltaMs={} configuredDelayMs={} queuedRemaining={}",
+                        "[gc] 50 ping menus throttled: kind={} clickDeltaMs={} configuredDelayMs={} queuedRemaining={}",
                         p.kind, delta, delay, p.clicks.size,
                     )
                     p.throttleUntil = maxOf(p.throttleUntil, now + maxOf(delay, THROTTLE_BACKOFF_MS))

@@ -32,7 +32,7 @@ object ADRAuth {
         val name = EngineerClient.mc.user.name
         if (!name.equals(self, ignoreCase = true)) null else current(name)
     } catch (t: Throwable) {
-        EngineerClient.logger.warn("[ec] adr: sign-in failed: ${t.javaClass.simpleName}")
+        EngineerClient.logger.warn("[gc] adr: sign-in failed: ${t.javaClass.simpleName}")
         failedAt = System.currentTimeMillis()
         null
     }
@@ -60,7 +60,7 @@ object ADRAuth {
         val res = http.send(HttpRequest.newBuilder(URI.create(AUTH_URL)).header("Content-Type", "application/json").timeout(Duration.ofSeconds(30))
             .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(), HttpResponse.BodyHandlers.ofString())
         if (res.statusCode() != 200) {
-            EngineerClient.logger.warn("[ec] adr: sign-in refused: ${res.statusCode()} ${res.body().trim().take(80)}")
+            EngineerClient.logger.warn("[gc] adr: sign-in refused: ${res.statusCode()} ${res.body().trim().take(80)}")
             return null
         }
         val o = JsonParser.parseString(res.body()).asJsonObject
@@ -85,6 +85,6 @@ object ADRAuth {
             val tmp = file.resolveSibling("auth.json.tmp")
             Files.writeString(tmp, o.toString())
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-        }.onFailure { EngineerClient.logger.warn("[ec] adr: couldn't save auth.json: ${it.javaClass.simpleName}") }
+        }.onFailure { EngineerClient.logger.warn("[gc] adr: couldn't save auth.json: ${it.javaClass.simpleName}") }
     }
 }

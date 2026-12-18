@@ -60,7 +60,7 @@ import java.util.zip.GZIPInputStream
 // Session starts every world load; RunRecorder keeps it only if world is a dungeon.
 object ADR : Module(
     name = "ADR",
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Records everything about each dungeon run (players, mobs, blocks, chat, rooms) and uploads it to the ADR viewer (undonecoffee.com/adr), where it can be replayed in the browser. Runs here older than 30 days that the viewer has are deleted from this computer.",
     key = null,
 ) {
@@ -326,7 +326,7 @@ object ADR : Module(
                             id = sendPacked(packed, scan.summary); break
                         } catch (e: java.io.IOException) {
                             if (i == 2) throw e
-                            EngineerClient.logger.warn("[ec] adr upload try ${i + 1} failed, trying again: $e")
+                            EngineerClient.logger.warn("[gc] adr upload try ${i + 1} failed, trying again: $e")
                         } catch (e: Refused) {
                             if (!e.message.orEmpty().startsWith("409") || i == 0 && then == null) throw e
                             id = ""; break
@@ -341,8 +341,8 @@ object ADR : Module(
                 if (uploadedMessage) EngineerClient.msg("§7ADR: uploaded${if (privateRuns) " unlisted" else ""}${if (id.isNullOrEmpty()) "" else " - §f$SITE/adr/$id"}")
             } catch (t: Throwable) {
                 then?.let { cb -> EngineerClient.mc.execute { cb(null) } }
-                if (t !is Refused) EngineerClient.logger.error("[ec] adr upload failed", t)
-                else EngineerClient.logger.warn("[ec] adr upload refused: ${t.message}")
+                if (t !is Refused) EngineerClient.logger.error("[gc] adr upload failed", t)
+                else EngineerClient.logger.warn("[gc] adr upload refused: ${t.message}")
                 // Said once until an upload succeeds; Upload Missing Runs resends later.
                 if (!uploadFailSaid) {
                     uploadFailSaid = true
@@ -386,7 +386,7 @@ object ADR : Module(
         val id = o["id"]?.takeIf { !it.isJsonNull }?.asString?.takeIf { RUN_ID.matches(it) }
         val uploaders = o["uploaders"]?.takeIf { it.isJsonArray }?.asJsonArray?.take(16)?.mapNotNull { runCatching { it.asString }.getOrNull() }
         id to uploaders
-    }.onFailure { EngineerClient.logger.warn("[ec] adr: sibling lookup failed", it) }.getOrNull()
+    }.onFailure { EngineerClient.logger.warn("[gc] adr: sibling lookup failed", it) }.getOrNull()
 
     private fun siblingBytes(id: String): ByteArray? {
         // Untrusted upload: size-capped; UploadPacker trusts nothing in it.
@@ -397,16 +397,16 @@ object ADR : Module(
                 // request timeout covers headers only; slow-drip body not covered
                 val bytes = java.util.concurrent.CompletableFuture.supplyAsync({ s.readNBytes(SIBLING_MAX + 1) }, { Thread.ofVirtual().start(it) })
                     .get(2, java.util.concurrent.TimeUnit.MINUTES)
-                if (bytes.size > SIBLING_MAX) { EngineerClient.logger.warn("[ec] adr: a party member's upload is over ${SIBLING_MAX shr 20} MB, nothing left out"); return null }
+                if (bytes.size > SIBLING_MAX) { EngineerClient.logger.warn("[gc] adr: a party member's upload is over ${SIBLING_MAX shr 20} MB, nothing left out"); return null }
                 bytes
             }
-        }.onFailure { EngineerClient.logger.warn("[ec] adr: sibling download failed", it) }.getOrNull()
+        }.onFailure { EngineerClient.logger.warn("[gc] adr: sibling download failed", it) }.getOrNull()
     }
 
     private fun catalogueBytes(name: String): ByteArray? = runCatching {
         val got = http.send(HttpRequest.newBuilder(URI.create("https://$SITE/adr/cat/$name")).timeout(Duration.ofMinutes(2)).GET().build(), HttpResponse.BodyHandlers.ofInputStream())
         got.body().use { s -> if (got.statusCode() != 200) null else s.readNBytes(16 shl 20) }
-    }.onFailure { EngineerClient.logger.warn("[ec] adr: catalogue download failed", it) }.getOrNull()
+    }.onFailure { EngineerClient.logger.warn("[gc] adr: catalogue download failed", it) }.getOrNull()
 
     // Real ones ~few MB.
     private const val SIBLING_MAX = 16 shl 20
@@ -423,12 +423,12 @@ object ADR : Module(
 
     // xz; mobs already in sibling upload dropped (UploadPacker); catalogue numbers replace known entries (Catalogue). -> temp file
     private fun pack(file: Path, scan: UploadPacker.Scan, siblingId: String?): Path {
-        val cat = runCatching { Catalogue.load(catDir, ::catalogueBytes) }.onFailure { EngineerClient.logger.warn("[ec] adr: no catalogue", it) }.getOrNull()
+        val cat = runCatching { Catalogue.load(catDir, ::catalogueBytes) }.onFailure { EngineerClient.logger.warn("[gc] adr: no catalogue", it) }.getOrNull()
         val t0 = System.nanoTime()
         val (packed, left) = UploadPacker.pack(file, scan, siblingId?.let(::siblingBytes), hideParty = hidePartyChat, cat = cat)
         packs++
         EngineerClient.logger.info("[TickWave][AdrPack] {} packed in {} ms -> {} KB (packs this game {})", file.fileName, (System.nanoTime() - t0) / 1_000_000, Files.size(packed) shr 10, packs)
-        if (left > 0) EngineerClient.logger.info("[ec] adr: $left mobs left out, already uploaded by a party member")
+        if (left > 0) EngineerClient.logger.info("[gc] adr: $left mobs left out, already uploaded by a party member")
         return packed
     }
 
@@ -476,9 +476,9 @@ object ADR : Module(
                 if (have.statusCode() != 200) return@start
                 val onSite = JsonParser.parseString(have.body()).asJsonArray.mapTo(HashSet()) { it.asString }
                 val gone = old.filter { f -> keys[f]?.let { it in onSite } == true && Files.deleteIfExists(f) }
-                if (gone.isNotEmpty()) EngineerClient.logger.info("[ec] adr: deleted ${gone.size} runs over $KEEP_DAYS days old that the viewer has")
+                if (gone.isNotEmpty()) EngineerClient.logger.info("[gc] adr: deleted ${gone.size} runs over $KEEP_DAYS days old that the viewer has")
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] adr: tidying the runs folder failed", t)
+                EngineerClient.logger.warn("[gc] adr: tidying the runs folder failed", t)
             }
         }
     }
@@ -508,7 +508,7 @@ object ADR : Module(
         if (Files.exists(target)) { Files.deleteIfExists(temp); return }
         Files.move(temp, target)
         Files.deleteIfExists(part)
-        EngineerClient.logger.info("[ec] adr: saved $lines lines of an unfinished recording as ${target.fileName}")
+        EngineerClient.logger.info("[gc] adr: saved $lines lines of an unfinished recording as ${target.fileName}")
     }
 
     fun myRunsLink() {
@@ -541,7 +541,7 @@ object ADR : Module(
                 unlistedChecked = true
                 com.adm.features.ModuleManager.saveConfigurations()
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] adr: unlisted check failed", t)
+                EngineerClient.logger.warn("[gc] adr: unlisted check failed", t)
             }
         }
     }
@@ -588,14 +588,14 @@ object ADR : Module(
                             EngineerClient.msg("§eADR: $done uploaded - that's the hourly limit. Use Upload Missing Runs again later for the other ${missing.size - done}.")
                             return@start
                         }
-                        if (auto) { EngineerClient.logger.warn("[ec] adr catch-up: ${f.fileName}: $t"); continue }
+                        if (auto) { EngineerClient.logger.warn("[gc] adr catch-up: ${f.fileName}: $t"); continue }
                         EngineerClient.msg("§cADR: ${f.fileName} ${if (t is Refused) "refused (${t.message})" else "failed (${t.javaClass.simpleName})"}")
                     }
                 }
                 if (!auto) EngineerClient.msg("§aADR: done - $done of ${missing.size} uploaded.")
                 else if (done > 0) EngineerClient.msg("§7ADR: uploaded $done run${if (done == 1) "" else "s"} that didn't finish uploading last time.")
             } catch (t: Throwable) {
-                EngineerClient.logger.error("[ec] adr catch-up failed", t)
+                EngineerClient.logger.error("[gc] adr catch-up failed", t)
                 if (!auto) EngineerClient.msg("§cADR: couldn't check which runs are missing (${t.message ?: t.javaClass.simpleName}).")
             } finally {
                 catchingUp = false

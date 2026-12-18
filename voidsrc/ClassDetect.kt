@@ -53,7 +53,7 @@ object ClassDetect {
     private fun set(clazz: DungeonClass, from: String) {
         if (clazz == detected) return
         detected = clazz
-        EngineerClient.logger.info("[ec] own class from $from: ${clazz.name}")
+        EngineerClient.logger.info("[gc] own class from $from: ${clazz.name}")
         if (EcConfig.data.lastKnownClass != clazz.name) {
             EcConfig.data.lastKnownClass = clazz.name
             EcConfig.save()

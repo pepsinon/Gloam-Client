@@ -900,14 +900,14 @@ object SimonSaysPractice {
                     val next = device.next
                     for (i in next until shown.size) {
                         val colour = when (i) { next -> FIRST; next + 1 -> SECOND; else -> THIRD }
-                        // ADM's box: grid face where button sits, real device frame.
+                        // Gloam's box: grid face where button sits, real device frame.
                         val lamp = lampAt(shown[i])
                         batch.styled(v.box(solverBox(p, lamp)), colour, BoxStyle.FILLED_OUTLINE, true)
                     }
                 }
             }
         }
-        // priority -1 = after ADM's listener; also receives cancelled presses (this bus: ignoreCancelled=true would skip them) so Block Wrong Clicks presses still sound wrong.
+        // priority -1 = after Gloam's listener; also receives cancelled presses (this bus: ignoreCancelled=true would skip them) so Block Wrong Clicks presses still sound wrong.
         on<BlockInteractEvent>(priority = -1) { if (Devices.ssPracticeOn) EngineerClient.safely("ss real sounds") { realClick(pos, isCancelled) } }
         on<BlockUpdateEvent> {
             if (!Devices.ssPracticeOn || placed != null || DungeonUtils.getF7Phase() != M7Phases.P3) return@on

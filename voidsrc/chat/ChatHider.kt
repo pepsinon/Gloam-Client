@@ -26,7 +26,7 @@ object ChatHider {
             custom.add(JsonObject().apply { addProperty("regex", regex); addProperty("action", "block") })
             write(root)
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] chat hider rule not saved", t)
+            EngineerClient.logger.warn("[gc] chat hider rule not saved", t)
             return EngineerClient.msg("§cCould not save the rule to ${userFile.fileName}.")
         }
         EngineerClient.msg("§7clean chat: added §f$regex")
@@ -47,12 +47,12 @@ object ChatHider {
         try {
             val root = if (Files.exists(userFile)) JsonParser.parseString(Files.readString(userFile)).asJsonObject else JsonObject()
             val own = ownEntries(root)
-            val (array, entry) = own.getOrNull(index - 1) ?: return EngineerClient.msg("§cNo rule #$index; /void chathide list shows them.")
+            val (array, entry) = own.getOrNull(index - 1) ?: return EngineerClient.msg("§cNo rule #$index; /gloam chathide list shows them.")
             array.remove(entry)
             write(root)
             EngineerClient.msg("§7clean chat: removed §f${entry.get("regex")?.asString}")
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] chat hider rule not removed", t)
+            EngineerClient.logger.warn("[gc] chat hider rule not removed", t)
             return EngineerClient.msg("§cCould not save ${userFile.fileName}.")
         }
         reload()
@@ -102,11 +102,11 @@ object ChatHider {
                 ChatRules.merged(own, bundled) to "built-in + ${own.custom.size + own.block.size} of yours"
             } else bundled to "built-in"
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] chat hider rules failed to load", t)
+            EngineerClient.logger.warn("[gc] chat hider rules failed to load", t)
             ChatRules.bundled() to "built-in (${userFile.fileName} failed to load)"
         }
         rules = set
-        EngineerClient.logger.info("[ec] chat hider: ${set.size} rules from $from" + if (set.invalid.isNotEmpty()) ", ${set.invalid.size} invalid" else "")
+        EngineerClient.logger.info("[gc] chat hider: ${set.size} rules from $from" + if (set.invalid.isNotEmpty()) ", ${set.invalid.size} invalid" else "")
         if (announce) EngineerClient.msg("§7clean chat: §f${set.size}§7 rules from §f$from" + if (set.invalid.isNotEmpty()) " §c(${set.invalid.size} invalid regex)" else "")
     }
 

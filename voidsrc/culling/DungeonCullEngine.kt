@@ -302,7 +302,7 @@ object DungeonCullEngine {
             CullTripwire.maybeSample(level, CullState.viewMask, tiles, start)
         } catch (t: Throwable) {
             brokenIn = level
-            EngineerClient.logger.warn("[ec] dungeon culling: off for this world", t)
+            EngineerClient.logger.warn("[gc] dungeon culling: off for this world", t)
             if (CullState.viewMask != null) CullState.vanillaDirty = true
             CullState.clear()
             CullHealth.validated()

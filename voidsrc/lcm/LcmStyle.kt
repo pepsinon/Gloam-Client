@@ -120,7 +120,7 @@ object LcmStyle {
                 io.github.aeterna.gui.RetainedHudCache.discardCapture()
             } else {
                 failed = true
-                EngineerClient.logger.error("[ec] LCM Style failed, ADM draws the map", t)
+                EngineerClient.logger.error("[gc] LCM Style failed, ADM draws the map", t)
             }
             return width to height
         } finally {

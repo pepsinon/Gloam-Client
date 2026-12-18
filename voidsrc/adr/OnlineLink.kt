@@ -167,7 +167,7 @@ object OnlineLink {
                 browse("https://$SITE/adr/online#k=$key")
                 EngineerClient.msg("§aADR Online opened in your browser§7 - signed in there (any older sign-in is signed out).")
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] adr: online sign-in failed", t)
+                EngineerClient.logger.warn("[gc] adr: online sign-in failed", t)
                 EngineerClient.msg("§cADR: couldn't reach the site.")
             }
         }

@@ -1,5 +1,7 @@
 package com.adm.clickgui.ui
 
+import com.adm.clickgui.GloamFonts
+
 import androidx.compose.runtime.*
 import com.mojang.blaze3d.platform.InputConstants
 import com.adm.AdmMod.mc
@@ -17,7 +19,7 @@ import com.adm.utils.ui.compose.*
 @Composable
 fun Panel(category: Category, onPress: () -> Unit) {
     val place = remember { ClickGUIModule.panelSetting.getOrPut(category.name) { ClickGUIModule.PanelData(0, 0) } }
-    val members = remember { ModuleManager.modulesByCategory[category]?.sortedByDescending { mc.font.width(it.name) }.orEmpty() }
+    val members = remember { ModuleManager.modulesByCategory[category]?.sortedByDescending { GloamFonts.get().width(it.name) }.orEmpty() }
     val scroll = remember(ClickGUI.searchString) { ScrollState() }
 
     val panel = Column {

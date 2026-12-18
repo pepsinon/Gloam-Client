@@ -115,7 +115,7 @@ object RunsLogger {
                 Files.createDirectories(path.parent)
                 Files.writeString(path, gson.toJson(all))
             } catch (t: Throwable) {
-                EngineerClient.logger.warn("[ec] runs log save failed", t)
+                EngineerClient.logger.warn("[gc] runs log save failed", t)
             }
         }
     }
@@ -124,7 +124,7 @@ object RunsLogger {
         if (Files.exists(file)) gson.fromJson<MutableList<Run>>(Files.readString(file), object : TypeToken<MutableList<Run>>() {}.type) ?: mutableListOf()
         else mutableListOf()
     } catch (t: Throwable) {
-        EngineerClient.logger.warn("[ec] runs log read failed", t)
+        EngineerClient.logger.warn("[gc] runs log read failed", t)
         mutableListOf()
     }
 

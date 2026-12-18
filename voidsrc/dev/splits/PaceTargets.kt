@@ -7,7 +7,7 @@ import com.adm.utils.skyblock.dungeon.Floor
 import com.adm.utils.skyblock.floor7SplitGroup
 import java.util.Locale
 
-// Reads Engineer Client's Odin Splits settings (Pace target boxes, Color Based Off Time, Show PB) by name off Odin's Splits module -> no hard dep.
+// Reads Gloam Client's Odin Splits settings (Pace target boxes, Color Based Off Time, Show PB) by name off Odin's Splits module -> no hard dep.
 // Without EC: boxes blank (PBs used), colour by time, bests not gold. Mirrors EC's SplitsLook.paceTarget minus the boxes' own settings.
 object PaceTargets {
     private val LABELS = listOf("Open", "Blood", "Portal", "Maxor", "Storm", "Terms", "Goldor", "Necron", "Dragons")

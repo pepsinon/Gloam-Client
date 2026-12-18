@@ -13,7 +13,7 @@ object SimSplits {
     private fun group(): SplitsGroup? = groupField?.get(null) as? SplitsGroup
     private fun coreTicks(): Long = ticksField?.getLong(null) ?: 0L
 
-    // ADM's names for the F7 splits, and ours.
+    // Gloam's names for the F7 splits, and ours.
     const val BLOOD_OPEN = "§2Blood Open"
     const val BLOOD_CLEAR = "§bBlood Clear"
     const val PORTAL = "§dPortal Entry"
@@ -42,7 +42,7 @@ object SimSplits {
     private var needStart = false
     private var startTries = 0
 
-    // = ADM's "Starting in 1 second." trigger, but silent: Hypixel P3 has no such line.
+    // = Gloam's "Starting in 1 second." trigger, but silent: Hypixel P3 has no such line.
     private fun startCoreRun(): Boolean {
         runCatching { startRunMethod?.invoke(SplitsManager) }
         return group()?.splits?.isNotEmpty() == true

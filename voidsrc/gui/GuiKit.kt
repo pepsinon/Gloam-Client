@@ -1,5 +1,7 @@
 package com.engineerclient.gui
 
+import com.adm.clickgui.GloamFonts
+
 import com.engineerclient.EngineerClient.mc
 import com.mojang.blaze3d.platform.InputConstants
 import com.adm.features.impl.render.ClickGUIModule
@@ -80,7 +82,7 @@ class Hit(val rect: Rect, val owner: Any?, val onPress: (button: Int, x: Double,
 class Ui(val g: GuiGraphicsExtractor, val mouseX: Double, val mouseY: Double, val hits: MutableList<Hit>) {
     private val clips = ArrayDeque<Rect>()
     var hoverEnabled = true
-    val font get() = mc.font
+    val font get() = GloamFonts.get()
 
     val clip: Rect? get() = clips.lastOrNull()
 

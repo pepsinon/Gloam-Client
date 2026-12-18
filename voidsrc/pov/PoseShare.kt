@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 // Pose POV sharing via undonecoffee.com relay (adr/src/pose.js), one room per Hypixel server. Every game in a dungeon joins (Pose POV on
 // or not) but sends only while a linked member watches (leap menu open / leap in hand): own pose+look+held+swings, visible teammates
-// not sharing themselves, ADM's solution for open terminal. Relay pairs members only on mutual listing by name + this run's entity id
+// not sharing themselves, Gloam's solution for open terminal. Relay pairs members only on mutual listing by name + this run's entity id
 // (never on screen, only run's games know) -> stream/server knowledge can't impersonate. Frames per teammate via Cloudflare TURN
 // (TurnLink) when up, else relay. Incoming trusted only to what it can show: teammate names, items by id, terminal cells within
 // grid + cap; no sender text shown except muted teammate's auto msgs, plain, never a command (PartyChat).

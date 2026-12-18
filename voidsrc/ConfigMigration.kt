@@ -30,7 +30,7 @@ object ConfigMigration {
 
 
 
-    // Public build = ADM (ex-Engineer Client): first start moves EC settings json + config/<OLD>/ (ADR runs, P3 Sim saves, stats) to NAME, before anything reads them. No-op when NAME==OLD.
+    // Public build = ADM (ex-Gloam Client): first start moves EC settings json + config/<OLD>/ (ADR runs, P3 Sim saves, stats) to NAME, before anything reads them. No-op when NAME==OLD.
 
     fun rename(gameDir: Path) {
 
@@ -551,7 +551,7 @@ object ConfigMigration {
 
 
 
-        // Term Info removed: HUD -> ADM Terminals Status (on where ours was and ADM's wasn't), Section Time -> Timers HUD (on only if Section Times was), Core* -> Recore (minus "Core ").
+        // Term Info removed: HUD -> ADM Terminals Status (on where ours was and Gloam's wasn't), Section Time -> Timers HUD (on only if Section Times was), Core* -> Recore (minus "Core ").
 
         module(modules, "Term Info")?.let { ti ->
 
@@ -603,11 +603,11 @@ object ConfigMigration {
 
                 val ours = hud("Term Info")?.takeIf { on && it["enabled"]?.asBoolean != false }
 
-                if (!tss.has("Look")) tss.addProperty("Look", if (ours != null) "ADM" else "ODIN")
+                if (!tss.has("Look")) tss.addProperty("Look", if (ours != null) "Gloam" else "ODIN")
 
                 if (!tss.has("Simple Mode")) tss.addProperty("Simple Mode", bool("Simple Mode", false))
 
-                // Ours showing, ADM's not -> ADM's on at our position.
+                // Ours showing, Gloam's not -> Gloam's on at our position.
 
                 val coresShowing = ts["enabled"]?.asBoolean == true && tss["Term Info"]?.takeIf { it.isJsonObject }?.asJsonObject?.get("enabled")?.asBoolean == true
 
@@ -711,7 +711,7 @@ object ConfigMigration {
 
 
 
-        // EC Terminals Status removed (2026-11-06); ADM's own (core-config.json) is a different module.
+        // EC Terminals Status removed (2026-11-06); Gloam's own (core-config.json) is a different module.
 
         val gone = module(modules, "Terminals Status")
 
@@ -1849,7 +1849,7 @@ object ConfigMigration {
 
         }
 
-        // Secret waypoint colours still on old defaults -> ADM's.
+        // Secret waypoint colours still on old defaults -> Gloam's.
         if (Files.exists(coreFile)) run {
             val core = JsonParser.parseString(Files.readString(coreFile)).asJsonArray
             val s = module(core, "Secrets")?.let(::settings) ?: return@run

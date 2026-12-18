@@ -21,12 +21,12 @@ import net.minecraft.world.entity.Entity
 // Drawn only as part of the HUD, which every screen draws over -> shows behind terminals without covering/recolouring a slot.
 object Recore : Module(
     name = "Recore",
-    category = Category.custom("Engineer Client", 860, 10),
-    description = "The core after S4: the Core Leap Highlight (where the teammates already in the core are in ADM's Leap Menu, so you flick there as it opens) and Paste Last In Core.",
+    category = Category.custom("Gloam Client", 860, 10),
+    description = "The core after S4: the Core Leap Highlight (where the teammates already in the core are in Gloam's Leap Menu, so you flick there as it opens) and Paste Last In Core.",
     key = null,
 ) {
     val pasteLast by BooleanSetting("Paste Last In Core", true, desc = "Says in party chat who was last into the core after S4 and their time (e.g. \"Last in core: Name 1.35s\"), once all five are in. Only when every time is exact (each teammate in view just before they came in) and nobody has died.")
-    private val coreLeap by BooleanSetting("Core Leap Highlight", true, desc = "Once S3 is done, the side of the screen where the first teammate inside the core will be in ADM's Leap Menu, in gold, so you flick there as the menu opens. Shown behind terminals too, never over them.")
+    private val coreLeap by BooleanSetting("Core Leap Highlight", true, desc = "Once S3 is done, the side of the screen where the first teammate inside the core will be in Gloam's Leap Menu, in gold, so you flick there as the menu opens. Shown behind terminals too, never over them.")
     private val allInCore by BooleanSetting("Highlight All Players In Core", true, desc = "Highlights every teammate who made it to the core before you, each where they'll be in the leap menu, not just the first one. All of them go once you're in the core yourself (with Hide When In Core).").withDependency { coreLeap }
     private val look = LeapHighlightLook(this, "Core Leap Look", { coreLeap }, "someone is in the core",
         "Shows the highlight now, top right, as if someone were in the core (also over this menu), to try the looks below; with Highlight All Players In Core, bottom left too. Turn it off after.",

@@ -7,7 +7,7 @@ import java.nio.file.Files
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-// /void memreport: live LWJGL MemoryUtil (jemalloc) allocs by call site -> logs/engineerclient/memreport-*.txt. Needs
+// /gloam memreport: live LWJGL MemoryUtil (jemalloc) allocs by call site -> logs/engineerclient/memreport-*.txt. Needs
 // -Dorg.lwjgl.util.DebugAllocator=true (+ .internal=true for LWJGL's C libs); stack per alloc, costs frame time: diagnostics only
 object MemReport {
 

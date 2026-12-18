@@ -68,7 +68,7 @@ import java.util.concurrent.Executors
 // Mixin entry points: onDrop/onAttack/blocksContinueAttack/onUse/onScroll forward to wandUser.
 object BrWaypoints2 : Module(
     name = "BR Roles",
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Boxes that group a room's starred mobs, shown while any of them is alive. Made on undonecoffee.com/brroles.",
     key = null,
 ) {
@@ -104,7 +104,7 @@ object BrWaypoints2 : Module(
     private val tracer by BooleanSetting("Next Box Tracer", false, desc = "A line to the next of your boxes in the room you're in; once it's dead, to the one after.")
     private val tracerColor by ColorSetting("Tracer Color", Color(85, 255, 85, 1f), true, desc = "Colour of the Next Box Tracer.").withDependency { tracer }
 
-    private val spawnMarkers by BooleanSetting("Starred Mobs Spawn", false, desc = "Marks where each starred mob was first seen, flat on the floor in ADM's Highlight colour.")
+    private val spawnMarkers by BooleanSetting("Starred Mobs Spawn", false, desc = "Marks where each starred mob was first seen, flat on the floor in Gloam's Highlight colour.")
 
     private val allRooms by BooleanSetting("All Rooms", false, desc = "Shows boxes in every room. Off, only in rooms the blood rush went through.")
 
@@ -146,7 +146,7 @@ object BrWaypoints2 : Module(
     private val byTag = HashMap<Int, Mob>()
     private var ticks = 0
 
-    // ADM's Highlight: which name tags are starred mobs, and how a tag finds its mob.
+    // Gloam's Highlight: which name tags are starred mobs, and how a tag finds its mob.
     private val MOB_NAMES = listOf("Lurker", "Dreadlord", "Souleater", "Zombie", "Skeleton", "Skeletor", "Sniper", "Super Archer", "Spider", "Fels", "Withermancer", "Lost Adventurer", "Angry Archaeologist", "Frozen Adventurer")
     private val starredTag = NameMemo({ n -> val s = n.string; MOB_NAMES.any { it in s } && STARRED.matches(s) }, 4096)
     private val BOSS_NAMES = listOf("Lost Adventurer", "Angry Archaeologist", "Frozen Adventurer")
@@ -592,7 +592,7 @@ object BrWaypoints2 : Module(
         tracedRoom = key
         val name = cur?.name
         EngineerClient.logger.info(
-            "[ec] br trace: room=$name checkmark=${cur?.checkmark} rushing=$rushing rushRoom=$rushRoom onRush=${onRush(name)} " +
+            "[gc] br trace: room=$name checkmark=${cur?.checkmark} rushing=$rushing rushRoom=$rushRoom onRush=${onRush(name)} " +
                 "placed=${name?.let { placed(it) != null }} scanRooms=${DungeonScan.rooms.size} path=${path.size} boxes=${boxes.size} " +
                 "inRoom=${boxes.count { it.room == name }} shownRooms=${shownRooms().map { it.name }} shown=${shown().size} drawn=${drawn().size} " +
                 "roles=${BrRoles.describe(late(name))} active=${BrRoles.active} lateRoom=${late(name)}"
@@ -907,7 +907,7 @@ object BrWaypoints2 : Module(
 
     private fun read(): MutableMap<String, MutableList<IntArray>> = runCatching {
         rooms(JsonParser.parseString(file.readText())).mapValues { it.value.orEmpty().filterNotNull().toMutableList() }.toMutableMap()
-    }.onFailure { if (file.exists()) EngineerClient.logger.info("[ec] brboxes: file unreadable: $it") }.getOrNull() ?: mutableMapOf()
+    }.onFailure { if (file.exists()) EngineerClient.logger.info("[gc] brboxes: file unreadable: $it") }.getOrNull() ?: mutableMapOf()
 
     // manual parse: Gson reflective can't build int[] in generic List (26.3 Gson: "abstract class")
     private fun rooms(json: JsonElement?): Map<String, List<IntArray?>?> {
@@ -942,25 +942,25 @@ object BrWaypoints2 : Module(
         val now = System.currentTimeMillis()
         if (pulledAt != 0L && now - pulledAt < PULL_EVERY) return
         pulledAt = now
-        EngineerClient.logger.info("[ec] brboxes: pulling")
+        EngineerClient.logger.info("[gc] brboxes: pulling")
         BoxSync.pull { body -> parse(body)?.let { (at, rooms) -> mc.execute { adopt(at, rooms) } } }
     }
 
     private fun parse(body: String): Pair<Long, MutableMap<String, MutableList<IntArray>>?>? {
         val log = EngineerClient.logger
-        val site = runCatching { JsonParser.parseString(body).asJsonObject }.onFailure { log.info("[ec] brboxes: not JSON: ${it.message}") }.getOrNull() ?: return null
+        val site = runCatching { JsonParser.parseString(body).asJsonObject }.onFailure { log.info("[gc] brboxes: not JSON: ${it.message}") }.getOrNull() ?: return null
         val at = runCatching { site["updatedAt"]?.asLong }.getOrNull() ?: 0L
-        val rooms = if (at == 0L) null else runCatching { siteBoxes(rooms(site["rooms"])) }.onFailure { log.info("[ec] brboxes: rooms unreadable: $it") }.getOrNull()
+        val rooms = if (at == 0L) null else runCatching { siteBoxes(rooms(site["rooms"])) }.onFailure { log.info("[gc] brboxes: rooms unreadable: $it") }.getOrNull()
         return at to rooms
     }
 
     private fun adopt(at: Long, rooms: MutableMap<String, MutableList<IntArray>>?) {
         val log = EngineerClient.logger
-        if (at != 0L && at <= siteVersion) return log.info("[ec] brboxes: already have $at")
+        if (at != 0L && at <= siteVersion) return log.info("[gc] brboxes: already have $at")
         savedFile.value // load local boxes before comparing age w/ site's
-        if (at == 0L) return log.info("[ec] brboxes: the site's copy has no date")
+        if (at == 0L) return log.info("[gc] brboxes: the site's copy has no date")
         rooms ?: return
-        log.info("[ec] brboxes: took the site's ${rooms.size} rooms, ${rooms.values.sumOf { it.size }} boxes")
+        log.info("[gc] brboxes: took the site's ${rooms.size} rooms, ${rooms.values.sumOf { it.size }} boxes")
         siteVersion = at
         saved.clear(); saved.putAll(rooms)
         val f = file

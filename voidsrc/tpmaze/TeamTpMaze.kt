@@ -48,9 +48,9 @@ import net.minecraft.world.phys.Vec3
 // MazePlan: final pad once in its cell; known path to it; else unused pad of your cell split by name among participating teammates;
 // else known pads to nearest cell w/ unused. ADM TP Maze solver disabled (TpMazeRenderMixin), settings replaced in place
 object TeamTpMaze {
-    private val dropdown = DropdownSetting("Team TP Maze", desc = "Settings for the shared TP Maze map. Added by engineerClient.")
+    private val dropdown = DropdownSetting("Team TP Maze", desc = "Settings for the shared TP Maze map. Added by Gloam Client.")
     private val on = BooleanSetting("Team Maze Solver", true,
-        desc = "One TP Maze map for the whole party: every pad pair anyone learns is shared with the party, teammates in the same cell are given different unused pads, and you're shown yours. Replaces ADM's TP Maze solver. Added by engineerClient.").withDependency { dropdown.value }
+        desc = "One TP Maze map for the whole party: every pad pair anyone learns is shared with the party, teammates in the same cell are given different unused pads, and you're shown yours. Replaces Gloam's TP Maze solver. Added by Gloam Client.").withDependency { dropdown.value }
     private val tracer = BooleanSetting("Team Maze Tracer", true, desc = "A line to the pad you should take next.").withDependency { dropdown.value && on.value }
     private val labels = BooleanSetting("Team Maze Labels", true,
         desc = "Over each used pad, where it leads; over a teammate's next pad in your cell, their name.").withDependency { dropdown.value && on.value }

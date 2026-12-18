@@ -52,7 +52,7 @@ object PartySkill {
             if (at != readAt) {
                 readAt = at
                 table = if (at == 0L) null else JsonParser.parseString(Files.readString(file)).asJsonObject.takeIf { it["format"]?.asInt == 1 }
-                if (table != null) EngineerClient.logger.info("[ec] party skill: ${table!!.getAsJsonObject("players")?.size() ?: 0} players from ${table!!["runs"]} runs")
+                if (table != null) EngineerClient.logger.info("[gc] party skill: ${table!!.getAsJsonObject("players")?.size() ?: 0} players from ${table!!["runs"]} runs")
             }
         }
         return table

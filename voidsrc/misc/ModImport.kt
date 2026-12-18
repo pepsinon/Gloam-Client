@@ -20,11 +20,11 @@ object ModImport {
         if (!pending.isFile) return
         var on = 0
         for (step in ImportTables.plan(dir)) {
-            try { if (apply(step)) on++ } catch (t: Throwable) { EngineerClient.logger.warn("[ec] importing ${step.to} failed", t) }
+            try { if (apply(step)) on++ } catch (t: Throwable) { EngineerClient.logger.warn("[gc] importing ${step.to} failed", t) }
         }
         ModuleManager.saveConfigurations()
         DiskWrites.write { pending.delete() }
-        EngineerClient.logger.info("[ec] took $on settings from other mods' configs")
+        EngineerClient.logger.info("[gc] took $on settings from other mods' configs")
     }
 
     private fun apply(step: ImportTables.Step): Boolean {

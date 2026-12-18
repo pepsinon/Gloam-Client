@@ -211,7 +211,7 @@ class SimRestartScreen : Screen(Component.literal(P3Sim.FULL_NAME)) {
         }
         val side = LinearLayout.vertical().spacing(2)
         side.addChild(change("Leap Sort: " + if (P3Plan.coreSort) "§aADM" else "Custom", 100,
-            "The leap menu's order. ADM (green): as ADM's Leap Menu sorts it (by class). Custom: your own, set with the slots.") { P3Plan.coreSort = !P3Plan.coreSort; P3Plan.save() })
+            "The leap menu's order. ADM (green): as Gloam's Leap Menu sorts it (by class). Custom: your own, set with the slots.") { P3Plan.coreSort = !P3Plan.coreSort; P3Plan.save() })
         val gap = LinearLayout.horizontal().spacing(2)
         gap.addChild(change("-", 16, "Bots leap 0.25 s closer together.") { P3Plan.leapGap = (P3Plan.leapGap - 0.25).coerceAtLeast(0.05); P3Plan.save() })
         gap.addChild(label("§f${"%.2f".format(Locale.ROOT, P3Plan.leapGap)}s apart", 64, "How far apart the bots' leaps onto an early enterer come."))
@@ -622,7 +622,7 @@ class SimRestartScreen : Screen(Component.literal(P3Sim.FULL_NAME)) {
         override fun isValidClickButton(info: MouseButtonInfo) =
             info.button() == InputConstants.MOUSE_BUTTON_LEFT || info.button() == InputConstants.MOUSE_BUTTON_RIGHT
         override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) {
-            EngineerClient.logger.info("[ec] p3sim menu click: button ${event.button()} on ${message.string}")
+            EngineerClient.logger.info("[gc] p3sim menu click: button ${event.button()} on ${message.string}")
             if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) right() else left()
         }
         override fun extractContents(g: net.minecraft.client.gui.GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partial: Float) {

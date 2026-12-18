@@ -101,7 +101,7 @@ class ChatRules(val custom: List<Custom>, val block: List<Block>) {
 
         private fun space(c: Char) = c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r'
 
-        // compact-chat repeat counter, e.g. ADM's " (3)" sibling
+        // compact-chat repeat counter, e.g. Gloam's " (3)" sibling
         private fun dropCounter(t: String): String {
             // regex `$` also matches before one final line terminator; after trim only U+0085 can be there
             var end = t.length

@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.Slot
 object Terminals : Module(
     name = "Terminal GUIs",
     key = null,
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Floor 7 terminal GUIs: solver, research-backed speed aids, terminal open guard, sounds, and simulator.",
     toggled = true,
 ) {

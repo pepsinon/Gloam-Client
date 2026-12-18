@@ -42,7 +42,7 @@ import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.util.Util
 import net.minecraft.world.entity.player.PlayerSkin
 
-// Void custom leap order (`/void leaporder a b c d`, sorting Custom) is memory-only -> saved to leaporder.txt on any change, restored
+// Void custom leap order (`/gloam leaporder a b c d`, sorting Custom) is memory-only -> saved to leaporder.txt on any change, restored
 // at startup. No names (or /lo) opens LeapOrderScreen. Any change sets sorting Custom; reverts (to prior, or ADM Sorting if
 // already Custom) only when party clearly different (dropReason), per ADR's tracker with no doubt. leaporder-sorting.txt:
 // sorting to restore, party it was set for, out-of-party-since ("-" in one).
@@ -67,7 +67,7 @@ object LeapOrder {
                 if (names.isNotEmpty() && DungeonUtils.customLeapOrder.isEmpty()) DungeonUtils.customLeapOrder = names
                 saved = names
             }
-        }.onFailure { EngineerClient.logger.warn("[ec] leap order: couldn't read $file", it) }
+        }.onFailure { EngineerClient.logger.warn("[gc] leap order: couldn't read $file", it) }
         runCatching {
             if (Files.exists(autoFile)) {
                 val lines = Files.readAllLines(autoFile)
@@ -75,9 +75,9 @@ object LeapOrder {
                 orderParty = lines.getOrNull(1)?.takeIf { it.trim() != "?" }?.let { l -> l.split(' ').filter { it.isNotBlank() }.toSet() }
                 aloneSince = lines.getOrNull(2)?.trim()?.toLongOrNull()
             }
-        }.onFailure { EngineerClient.logger.warn("[ec] leap order: couldn't read $autoFile", it) }
+        }.onFailure { EngineerClient.logger.warn("[gc] leap order: couldn't read $autoFile", it) }
 
-        // Saved on any change, incl. via ADM's own command.
+        // Saved on any change, incl. via Gloam's own command.
         ClientTickEvents.END_CLIENT_TICK.register {
             val now = DungeonUtils.customLeapOrder
             if (now != saved) EngineerClient.safely("leap order save") { save(now); spots.fill(""); if (now.isNotEmpty()) useCustom() }
@@ -92,14 +92,14 @@ object LeapOrder {
         on<ScreenEvent.MouseClick>(EventPriority.HIGHEST + 50) { EngineerClient.safely("leap order spots") { keepSpots() } }
         on<ScreenEvent.KeyPress>(EventPriority.HIGHEST + 50) { EngineerClient.safely("leap order spots") { keepSpots() } }
 
-        // /void leaporder w/o names opens screen; all /void aliases share one node.
+        // /gloam leaporder w/o names opens screen; all /gloam aliases share one node.
         val afterCore = Identifier.fromNamespaceAndPath("engineerclient", "after_odin")
         ClientCommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, afterCore)
         ClientCommandRegistrationCallback.EVENT.register(afterCore) { dispatcher, _ ->
             EngineerClient.safely("leap order /void") {
-                val nodes = listOfNotNull(dispatcher.root.getChild("adm")?.getChild("leaporder"))
+                val nodes = listOfNotNull(dispatcher.root.getChild("gloam")?.getChild("leaporder"))
                 for (node in nodes) COMMAND.set(node, com.mojang.brigadier.Command<FabricClientCommandSource> { open(); 1 })
-                if (nodes.isEmpty()) EngineerClient.logger.info("[ec] leap order: no /void leaporder here, /lo only")
+                if (nodes.isEmpty()) EngineerClient.logger.info("[gc] leap order: no /gloam leaporder here, /lo only")
             }
             fun member(i: Int) = argument("member$i", StringArgumentType.word()).suggests { ctx, b ->
                 val used = (1 until i).map { StringArgumentType.getString(ctx, "member$it") }
@@ -130,7 +130,7 @@ object LeapOrder {
             CompletableFuture.supplyAsync({ mc.services().profileResolver().fetchByName(name) }, Util.nonCriticalIoPool())
                 .thenCompose { p -> p.map { mc.skinManager.get(it) }.orElse(CompletableFuture.completedFuture(Optional.empty())) }
                 .whenComplete { s, e ->
-                    if (e != null) EngineerClient.logger.warn("[ec] leap order: no skin for {} ({})", name, e.toString())
+                    if (e != null) EngineerClient.logger.warn("[gc] leap order: no skin for {} ({})", name, e.toString())
                     val skin = s?.orElse(null)
                     if (skin != null) skins[key] = skin
                     else looking[key] = System.currentTimeMillis() + 60_000L
@@ -142,7 +142,7 @@ object LeapOrder {
     // Next lookup allowed: not while running; 1 min after failure.
     private val looking = ConcurrentHashMap<String, Long>()
 
-    // No setter: ADM's node gets the bare run in place.
+    // No setter: Gloam's node gets the bare run in place.
     private val COMMAND by lazy { com.mojang.brigadier.tree.CommandNode::class.java.getDeclaredField("command").apply { isAccessible = true } }
 
     // Dungeon teammates (tab list) in a run, else party; includes self.
@@ -240,7 +240,7 @@ object LeapOrder {
         return null
     }
 
-    // Party minus self (lower case; empty = none), null if unsure. ADR tracker only: ADM's list is partial after Party Finder join -> fake leaves.
+    // Party minus self (lower case; empty = none), null if unsure. ADR tracker only: Gloam's list is partial after Party Finder join -> fake leaves.
     private fun party(): Set<String>? {
         val me = mc.user.name.lowercase(Locale.ROOT)
         val names = synchronized(PartyTracker.state) {
@@ -291,7 +291,7 @@ object LeapOrder {
             Files.createDirectories(autoFile.parent)
             Files.write(autoFile, listOf(back.name, orderParty?.sorted()?.joinToString(" ") ?: "?", aloneSince?.toString() ?: "-"))
         }
-    }.onFailure { EngineerClient.logger.warn("[ec] leap order: couldn't write $autoFile", it) }
+    }.onFailure { EngineerClient.logger.warn("[gc] leap order: couldn't write $autoFile", it) }
 
     private fun save(names: List<String>) {
         saved = names

@@ -12,10 +12,10 @@ import net.minecraft.resources.Identifier
 // ADM Dungeon Map reads these before drawing checkmarks/"?"; LCM Style checkmarks + Room Prediction "?" are drawn here w/ same settings.
 object MapIcons {
     private val checkmarks = BooleanSetting("Show Checkmarks", true,
-        desc = "The check marks on rooms (green, white, the red cross for a failed puzzle), in ADM's look and LCM Style. Added by engineerClient.")
+        desc = "The check marks on rooms (green, white, the red cross for a failed puzzle), in Gloam's look and LCM Style. Added by Gloam Client.")
     private val style = SelectorSetting("Checkmark Style", Style.ADM, desc = "DTM draws dtMap's own, a little bigger.").withDependency { checkmarks.value }
     private val questionMarks = BooleanSetting("Show Question Marks", true,
-        desc = "The \"?\" on guess tiles (ADM's path hints and Room Prediction's). Added by engineerClient.")
+        desc = "The \"?\" on guess tiles (Gloam's path hints and Room Prediction's). Added by Gloam Client.")
 
     private enum class Style(val size: Int, prefix: String) {
         ADM(10, ""), DTM(12, "dtm_");

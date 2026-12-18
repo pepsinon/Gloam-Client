@@ -24,7 +24,7 @@ object HealthMana {
     private val hideUnlessLow get() = hideUnlessLowSetting.value
     private val threshold get() = thresholdSetting.value
 
-    private val healthBar = PlayerDisplay.HUD("Health Bar HUD", "Your health as a filled bar, in ADM's Player Display Health Color.", true, 434, 501, 1.6f) { example ->
+    private val healthBar = PlayerDisplay.HUD("Health Bar HUD", "Your health as a filled bar, in Gloam's Player Display Health Color.", true, 434, 501, 1.6f) { example ->
         val (current, max) = when {
             example -> 3000 to 4000
             !LocationUtils.isInSkyblock || ActionBarListener.maxHealth == 0 -> return@HUD 0 to 0
@@ -44,7 +44,7 @@ object HealthMana {
     private val healthBarWidth = NumberSetting("Health Bar Width", 60, 20..200, 5, desc = "Width of the health bar.").withDependency { dropdown.value }
     private val healthBarHeight = NumberSetting("Health Bar Height", 8, 2..30, 1, desc = "Height of the health bar.").withDependency { dropdown.value }
 
-    private val manaBar = PlayerDisplay.HUD("Mana Bar HUD", "Your mana as a filled bar, in ADM's Player Display Mana Color.", true, 434, 480, 1.6f) { example ->
+    private val manaBar = PlayerDisplay.HUD("Mana Bar HUD", "Your mana as a filled bar, in Gloam's Player Display Mana Color.", true, 434, 480, 1.6f) { example ->
         val (current, max) = when {
             example -> 2000 to 20000
             !LocationUtils.isInSkyblock || ActionBarListener.maxMana == 0 -> return@HUD 0 to 0

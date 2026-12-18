@@ -82,11 +82,11 @@ import org.joml.Vector4f
 import java.util.Optional
 import java.util.OptionalDouble
 
-// each teammate's view in their quarter of ADM's leap menu, from only pos/look/held: own flat-coloured meshes (BlockMesh) from their eye + nearby entities. no world render
+// each teammate's view in their quarter of Gloam's leap menu, from only pos/look/held: own flat-coloured meshes (BlockMesh) from their eye + nearby entities. no world render
 object PosePov : Module(
     name = "POV Previews",
-    category = Category.custom("Engineer Client", 860, 10),
-    description = "Each teammate's view in their quarter of ADM's leap menu: their position, look and held item over flat-coloured blocks.",
+    category = Category.custom("Gloam Client", 860, 10),
+    description = "Each teammate's view in their quarter of Gloam's leap menu: their position, look and held item over flat-coloured blocks.",
     key = null,
 ) {
     private const val FEEDS = 4
@@ -136,7 +136,7 @@ object PosePov : Module(
     private val PLACES_BLOOD_RUSH = listOf(ShowIn.Place.BLOOD_RUSH)
     private val PLACES_GOLDOR = listOf(ShowIn.Place.GOLDOR)
     private enum class HudsOver { NONE, MOD_HUDS, ALL }
-    private val hudsOver by com.adm.clickgui.settings.impl.SelectorSetting("HUDs Over Views", HudsOver.MOD_HUDS, desc = "What's drawn over the views. None: just the views. Mod HUDs: every mod's HUD (the HUD editor's timers, Term Progress..., other mods' HUDs, and titles such as alerts), one that turns up while the menu is open too, but not ADM's Dungeon Map or the rest of vanilla's HUD (hotbar, health, chat, scoreboard...). All: everything, maps and vanilla's HUD too. The leap menu's own boxes and names stay on top either way.")
+    private val hudsOver by com.adm.clickgui.settings.impl.SelectorSetting("HUDs Over Views", HudsOver.MOD_HUDS, desc = "What's drawn over the views. None: just the views. Mod HUDs: every mod's HUD (the HUD editor's timers, Term Progress..., other mods' HUDs, and titles such as alerts), one that turns up while the menu is open too, but not Gloam's Dungeon Map or the rest of vanilla's HUD (hotbar, health, chat, scoreboard...). All: everything, maps and vanilla's HUD too. The leap menu's own boxes and names stay on top either way.")
     // All/Mod HUDs: views go under whole GUI (PosePovUnderGuiMixin) so every mod's HUD (incl ones appearing while open) draws over.
     // Mod HUDs: vanilla HUD (except titles) + ADM Dungeon Map hidden while views cover screen (hidesVanilla, hidesHud)
     private val showHuds get() = hudsOver != HudsOver.NONE

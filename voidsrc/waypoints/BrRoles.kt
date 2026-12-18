@@ -218,7 +218,7 @@ object BrRoles {
             val doorer = doc["doorer"]?.takeIf { it.isJsonObject }?.asJsonObject?.let { readDoorer(it) } ?: emptyMap()
             val doorerM7 = doc["doorerM7"]?.takeIf { it.isJsonObject }?.asJsonObject?.let { readDoorer(it) } ?: emptyMap()
             listOf(rooms, m7, mn, doorer, doorerM7)
-        }.onFailure { EngineerClient.logger.warn("[ec] brroles: the site's roles couldn't be read: ${it.message}") }.getOrNull() ?: return
+        }.onFailure { EngineerClient.logger.warn("[gc] brroles: the site's roles couldn't be read: ${it.message}") }.getOrNull() ?: return
         @Suppress("UNCHECKED_CAST")
         run {
             plans = got[0] as Map<String, Map<Pair<Int, Int>, Map<Int, Plan>>>

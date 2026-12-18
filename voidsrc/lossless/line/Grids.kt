@@ -893,7 +893,7 @@ object Grids {
         return true
     }
 
-    // Reconstructs every block state of chunk (cx, cz) from matched cells + variants + puzzles + doors + boss/void + live overlay.
+    // Reconstructs every block state of chunk (cx, cz) from matched cells + variants + puzzles + doors + boss/gloam + live overlay.
     fun reconstruct(cx: Int, cz: Int, numSections: Int): IntArray {
         load()
         val cKey = chunkKey(cx, cz)

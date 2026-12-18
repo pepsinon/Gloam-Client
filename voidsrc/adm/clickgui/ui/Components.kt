@@ -1,5 +1,7 @@
 package com.adm.clickgui.ui
 
+import com.adm.clickgui.GloamFonts
+
 import androidx.compose.runtime.*
 import com.adm.AdmMod.mc
 import com.adm.clickgui.ClickGUI
@@ -56,14 +58,14 @@ class WrappedLabel(private val text: String) {
         val shown = lines(room)
         var lineY = top + (height - shown.size * LINE_STEP + 1) / 2
         for (line in shown) {
-            graphics.text(mc.font, line, left, lineY, color, false)
+            graphics.text(GloamFonts.get(), line, left, lineY, color, false)
             lineY += LINE_STEP
         }
     }
 }
 
 fun wrapLabel(text: String, room: Int): List<String> {
-    val font = mc.font
+    val font = GloamFonts.get()
     if (room <= 0 || font.width(text) <= room) return listOf(text)
     val lines = ArrayList<String>(2)
     var line = ""
@@ -106,8 +108,8 @@ private const val LINE_STEP = 9
 fun Gap(height: Int): UiNode = Box().height(height)
 
 fun GuiGraphicsExtractor.textCentered(value: String, left: Int, top: Int, right: Int, bottom: Int, color: Int = Colors.WHITE.rgba) {
-    val textX = left + (right - left - mc.font.width(value)) / 2
-    text(mc.font, value, textX, top + (bottom - top - 8) / 2, color, false)
+    val textX = left + (right - left - GloamFonts.get().width(value)) / 2
+    text(GloamFonts.get(), value, textX, top + (bottom - top - 8) / 2, color, false)
 }
 
 @Composable
@@ -115,7 +117,7 @@ fun UiNode.tooltip(text: String): UiNode {
     if (text.isEmpty()) return this
     val pointer = remember { InteractionSource() }
     val dwell = animateProgress(600) { pointer.hovered }
-    val bubble = remember(text) { Bubble(mc.font.split(Component.literal(text), BUBBLE_WRAP)) }
+    val bubble = remember(text) { Bubble(GloamFonts.get().split(Component.literal(text), BUBBLE_WRAP)) }
     return hoverable(pointer).drawBehind {
         if (!pointer.hovered || dwell.value < 1f) return@drawBehind
         bubble.left = (right + 10).coerceIn(0, (ClickGUI.virtualWidth - bubble.width).coerceAtLeast(0))
@@ -125,15 +127,15 @@ fun UiNode.tooltip(text: String): UiNode {
 }
 
 private class Bubble(private val lines: List<FormattedCharSequence>) : (GuiGraphicsExtractor) -> Unit {
-    val width = (lines.maxOfOrNull { mc.font.width(it) } ?: 0) + BUBBLE_PAD * 2
-    val height = lines.size * mc.font.lineHeight + BUBBLE_PAD * 2
+    val width = (lines.maxOfOrNull { GloamFonts.get().width(it) } ?: 0) + BUBBLE_PAD * 2
+    val height = lines.size * GloamFonts.get().lineHeight + BUBBLE_PAD * 2
     var left = 0
     var top = 0
 
     override fun invoke(graphics: GuiGraphicsExtractor) {
         graphics.roundedRectOutlined(left, top, left + width, top + height, GuiTheme.surface.rgba, GuiTheme.accent.fullHue(), 1.5f, GuiTheme.RADIUS)
-        val step = mc.font.lineHeight
-        for (i in lines.indices) graphics.text(mc.font, lines[i], left + BUBBLE_PAD, top + BUBBLE_PAD + i * step, Colors.WHITE.rgba, false)
+        val step = GloamFonts.get().lineHeight
+        for (i in lines.indices) graphics.text(GloamFonts.get(), lines[i], left + BUBBLE_PAD, top + BUBBLE_PAD + i * step, Colors.WHITE.rgba, false)
     }
 }
 
@@ -185,8 +187,8 @@ fun Pill(
 ): UiNode {
     val pointer = remember { InteractionSource() }
     val hover = animateProgress { pointer.hovered }
-    val label = Canvas(size = { mc.font.width(text()) + GuiTheme.PADDING * 2 to PILL_HEIGHT }) { graphics ->
-        graphics.text(mc.font, text(), x + GuiTheme.PADDING, y + (height - 8) / 2, color(), false)
+    val label = Canvas(size = { GloamFonts.get().width(text()) + GuiTheme.PADDING * 2 to PILL_HEIGHT }) { graphics ->
+        graphics.text(GloamFonts.get(), text(), x + GuiTheme.PADDING, y + (height - 8) / 2, color(), false)
     }
     return label.clickable(onRightClick = onRightClick, onClick = onClick)
         .hoverable(pointer)
@@ -238,8 +240,8 @@ fun TextBox(
     val field = TextInput(value, onValueChange, maxLength, centered, filter, focusRequester, onFocusChanged = { typing = it })
     return field.outlined(radius).drawBehind { graphics ->
         if (placeholder.isEmpty() || value.isNotEmpty() || typing) return@drawBehind
-        val textX = if (centered) x + width / 2 - mc.font.width(placeholder) / 2 else x + 4
-        graphics.text(mc.font, placeholder, textX, y + (height - 8) / 2, Colors.MINECRAFT_GRAY.rgba, false)
+        val textX = if (centered) x + width / 2 - GloamFonts.get().width(placeholder) / 2 else x + 4
+        graphics.text(GloamFonts.get(), placeholder, textX, y + (height - 8) / 2, Colors.MINECRAFT_GRAY.rgba, false)
     }
 }
 

@@ -44,7 +44,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 object DungeonSplits : Module(
     name = "All Sub Splits",
     category = Category.custom("Devgineer Client", 860, 10),
-    description = "A sub-split HUD per section of the run (Engineer Client keeps only the blood rush one), and the Scorecard, on the real and server-tick clocks. The splits themselves are Odin's Splits (Look: Engineer Splits).",
+    description = "A sub-split HUD per section of the run (Gloam Client keeps only the blood rush one), and the Scorecard, on the real and server-tick clocks. The splits themselves are Odin's Splits (Look: Engineer Splits).",
     key = null,
 ) {
 
@@ -789,7 +789,7 @@ object DungeonSplits : Module(
 
     fun lag(now: Stamp = now()): Long? = tracker.splits().takeIf { it.isNotEmpty() }?.let { SplitPace.lag(it, now) }
 
-    // Shared with Engineer Client's bests when installed.
+    // Shared with Gloam Client's bests when installed.
     fun bestOf(floor: String, id: String): Long? = validBest(id, bests(floor)[id], floor)
 
     fun recordBest(floor: String, id: String, value: Long, finished: Boolean) {

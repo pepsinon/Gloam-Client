@@ -32,7 +32,7 @@ object EcConfig {
                 return false
             }
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] failed to load config, keeping defaults", t)
+            EngineerClient.logger.warn("[gc] failed to load config, keeping defaults", t)
             return false
         }
         save()
@@ -55,7 +55,7 @@ object EcConfig {
             Files.writeString(tmp, gson.toJson(data))
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] failed to save config", t)
+            EngineerClient.logger.warn("[gc] failed to save config", t)
         }
     }
 }

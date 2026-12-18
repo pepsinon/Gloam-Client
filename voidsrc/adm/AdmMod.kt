@@ -31,7 +31,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 
 object AdmMod : ClientModInitializer {
 
-    val logger: Logger = LogManager.getLogger("ADM")
+    val logger: Logger = LogManager.getLogger("Gloam")
 
     @JvmStatic
     val mc: Minecraft = Minecraft.getInstance()

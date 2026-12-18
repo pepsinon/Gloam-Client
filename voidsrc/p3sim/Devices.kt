@@ -135,7 +135,7 @@ class Devices(val phase: GoldorPhase) {
     }
 
     // Lights (S2): 20 levers x58-62 y133-136 z142 over lamps z143, all off at start. Lamp lit while any lever in its plus is on (OR, not toggle).
-    // Levers flick any time (pre-done in Maxor); a click in S2 with all 20 lit completes it, even one turning a lever off. right = ADM's 6-lever solution from all off.
+    // Levers flick any time (pre-done in Maxor); a click in S2 with all 20 lit completes it, even one turning a lever off. right = Gloam's 6-lever solution from all off.
     inner class Lights {
         private val right = setOf(58 to 133, 58 to 136, 60 to 134, 60 to 135, 62 to 133, 62 to 136)
         private val levers = (58..62).flatMap { x -> (133..136).map { y -> x to y } }
@@ -196,7 +196,7 @@ class Devices(val phase: GoldorPhase) {
         phase.leverAt(pos)?.let { st -> Fight.afterPing("lever") { phase.pullLever(st, Sim.me, left = true) }; return true }
         return lights.use(pos, left = true)
     }
-    // Arrow Align (S3): frames at x=-2 y120-124 z75-79 (index (y-120)+(z-75)*5), only on one of ADM's 9 layouts' arrow cells + its extra non-arrow frames.
+    // Arrow Align (S3): frames at x=-2 y120-124 z75-79 (index (y-120)+(z-75)*5), only on one of Gloam's 9 layouts' arrow cells + its extra non-arrow frames.
     // Starts solved except arrow nearest bottom-left; click = +1 rotation. Frames turn any time (pre-dev); device line comes in solving click's tick, even before S3.
     // even before S3.
     inner class Arrows {
@@ -254,7 +254,7 @@ class Devices(val phase: GoldorPhase) {
 
     // Target i4: stand on PLATE, shoot target of 3x3 at x64-68 y126-130 z50. Live from P3 start (early finish counts in S4 via GoldorPhase.complete). Random order of 9 cells per run. As Hypixel main:
     // next cell is target the instant last is hit (later arrow same tick can hit it; arrows tick in spawn order), but shows (emerald) only on per-attempt 10t grid while someone on plate, 1-10t after. Hit on shown -> blue at once.
-    // Hit before shown counts, changes no block -> board (and ADM's block-only solver) never lights it: 7-8 lights for 9 hits usual. Off plate on grid: lit -> blue, progress reset.
+    // Hit before shown counts, changes no block -> board (and Gloam's block-only solver) never lights it: 7-8 lights for 9 hits usual. Off plate on grid: lit -> blue, progress reset.
     // Done: board stays all blue terracotta (all emerald would read as 9 new targets to ADM).
     inner class Target {
         val PLATE = BlockPos(63, 127, 35)

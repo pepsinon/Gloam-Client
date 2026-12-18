@@ -70,7 +70,7 @@ class BossWaypointScreen(private val previous: Screen?) : Screen(Component.liter
             hx += cw + GAP
         }
 
-        if (list.isEmpty()) graphics.centeredText(font, "§7No boss waypoints. Place them with edit mode or /void waypoint add.", x + w / 2, listY + listH / 2 - 4, -1)
+        if (list.isEmpty()) graphics.centeredText(font, "§7No boss waypoints. Place them with edit mode or /gloam waypoint add.", x + w / 2, listY + listH / 2 - 4, -1)
         for (i in scroll until min(list.size, scroll + visible)) {
             val wp = list[i]
             val ry = listY + (i - scroll) * ROW_H
@@ -91,7 +91,7 @@ class BossWaypointScreen(private val previous: Screen?) : Screen(Component.liter
 
         button(graphics, "Export", exportX, bottomY, IO_W, mouseX, mouseY)
         button(graphics, "Import", importX, bottomY, IO_W, mouseX, mouseY)
-        graphics.text(font, "§8Clipboard · /void waypoint list, toggle, add, edit", listX, bottomY + 4, -1)
+        graphics.text(font, "§8Clipboard · /gloam waypoint list, toggle, add, edit", listX, bottomY + 4, -1)
 
         super.extractRenderState(graphics, mouseX, mouseY, a)
     }

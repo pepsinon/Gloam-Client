@@ -34,8 +34,8 @@ import net.minecraft.world.phys.Vec3
 // P3 end logs: frames out, max teammates reached over TURN, what came in, who highlighted where by which sources; + each source disagreement.
 object EeHighlight : Module(
     name = "EE Highlight",
-    category = Category.custom("Engineer Client", 860, 10),
-    description = "Like Recore's Core Leap Highlight, for the early enters: in S1-S3, where the teammates surely on the next section's early enter are in ADM's Leap Menu, so you flick there as it opens. Shared over Pose POV's party link.",
+    category = Category.custom("Gloam Client", 860, 10),
+    description = "Like Recore's Core Leap Highlight, for the early enters: in S1-S3, where the teammates surely on the next section's early enter are in Gloam's Leap Menu, so you flick there as it opens. Shared over Pose POV's party link.",
     key = null,
     toggled = true,
 ) {

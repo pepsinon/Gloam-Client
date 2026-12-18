@@ -1,5 +1,7 @@
 package com.engineerclient.gui
 
+import com.adm.clickgui.GloamFonts
+
 import com.engineerclient.EngineerClient.mc
 import com.mojang.blaze3d.platform.InputConstants
 import com.adm.clickgui.settings.RenderableSetting
@@ -90,9 +92,9 @@ class ModuleView(val module: Module) {
     private var headerColor = 0
 
     fun layout() {
-        nameX = (Theme.WIDTH - mc.font.width(module.name)) / 2
-        minusX = Theme.WIDTH - Theme.PAD - mc.font.width("-")
-        plusX = Theme.WIDTH - Theme.PAD - mc.font.width("+")
+        nameX = (Theme.WIDTH - GloamFonts.get().width(module.name)) / 2
+        minusX = Theme.WIDTH - Theme.PAD - GloamFonts.get().width("-")
+        plusX = Theme.WIDTH - Theme.PAD - GloamFonts.get().width("+")
     }
 
     private var matchQuery: String? = null
@@ -181,7 +183,7 @@ class Panel(val name: String, val modules: List<ModuleView>, defaultX: Int, defa
     private val heights = IntArray(modules.size)
 
     fun layout() {
-        titleX = (Theme.WIDTH - mc.font.width(title)) / 2
+        titleX = (Theme.WIDTH - GloamFonts.get().width(title)) / 2
         for (m in modules) m.layout()
     }
 
@@ -267,7 +269,7 @@ class Panel(val name: String, val modules: List<ModuleView>, defaultX: Int, defa
             for (m in ModuleManager.modules.values) if (m.name !in Placement.HIDDEN) grouped.getOrPut(Placement.of(m)) { mutableListOf() }.add(m)
             return grouped.filterValues { it.isNotEmpty() }.map { (name, list) ->
                 val (x, y) = Placement.home(name)
-                Panel(name, list.sortedWith(compareBy<Module> { Placement.rank(it) }.thenByDescending { mc.font.width(it.name) }).map(views), x, y)
+                Panel(name, list.sortedWith(compareBy<Module> { Placement.rank(it) }.thenByDescending { GloamFonts.get().width(it.name) }).map(views), x, y)
             }
         }
     }

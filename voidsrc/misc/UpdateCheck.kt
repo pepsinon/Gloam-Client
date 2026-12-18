@@ -23,7 +23,7 @@ import java.time.Duration
 
 // Release publishes update.json beside jar (releases/download/release-<mc>/update.json): {version, note, hard, now, sha256, sha256Dev}. Read at launch + every 15 min; failed read silent.
 // soft (< version): one chat line on server join, once per version. hard (< hard, or any other release commit): red block every launch until updated. now (< now): immediately mid-game (red line, title, ping) + every join.
-// Off in dev builds (version = date+commit, self-updating). /void update: jar link; /void update install: download, verify sha256, swap on exit.
+// Off in dev builds (version = date+commit, self-updating). /gloam update: jar link; /gloam update install: download, verify sha256, swap on exit.
 object UpdateCheck {
     enum class Level { NONE, SOFT, HARD, NOW }
 
@@ -31,12 +31,12 @@ object UpdateCheck {
         constructor(version: String, note: String, hard: String, now: String) : this(version, note, hard, now, "")
     }
 
-    private const val REPO = "https://github.com/pepsinon/Void-Client"
+    private const val REPO = "https://github.com/pepsinon/Gloam-Client"
     private val devgineer get() = EngineerClient.devgineer
     private val mc by lazy { FabricLoader.getInstance().getModContainer("minecraft").map { it.metadata.version.friendlyString }.orElse("") }
     private val mine by lazy { FabricLoader.getInstance().getModContainer("gloam-client").map { it.metadata.version.friendlyString }.orElse("") }
-    private val jarUrl get() = "$REPO/releases/latest/download/VoidClient-$mc.jar"
-    private val seenFile by lazy { FabricLoader.getInstance().configDir.resolve("voidclient").resolve("update-seen.txt") }
+    private val jarUrl get() = "$REPO/releases/latest/download/Gloam-Client-$mc.jar"
+    private val seenFile by lazy { FabricLoader.getInstance().configDir.resolve("gloam-client").resolve("update-seen.txt") }
 
     @Volatile private var found: Update? = null
     private var toldThisLaunch = false
@@ -77,8 +77,8 @@ object UpdateCheck {
             for (name in EngineerClient.COMMANDS) dispatcher.register(literal(name).then(literal("update").executes { sendLink(); 1 }
                 .then(literal("install").executes { download(); 1 })))
         }
-        EngineerClient.HELP += "§f /void update§7 — the link to the newest Void Client jar"
-        EngineerClient.HELP += "§f /void update install§7 — downloads it and swaps it in when the game closes"
+        EngineerClient.HELP += "§f /gloam update§7 — the link to the newest Gloam Client jar"
+        EngineerClient.HELP += "§f /gloam update install§7 — downloads it and swaps it in when the game closes"
         if (!VERSION.matches(mine) || mc.isEmpty()) return
         ClientPlayConnectionEvents.JOIN.register { _, _, client -> client.execute { EngineerClient.safely("update check") { onJoin() } } }
         Thread.ofVirtual().name("adm-update").start {
@@ -111,17 +111,17 @@ object UpdateCheck {
         if (alerted == u.version) return
         alerted = u.version
         tell(u, "§c§l")
-        com.adm.utils.alert("§c§lUpdate Void Client")
+        com.adm.utils.alert("§c§lUpdate Gloam Client")
     }
 
     private fun tell(u: Update, colour: String) {
-        val line = Component.literal("$colour Void Client ${u.version} is out §7(you have $mine)$colour" + if (u.note.isNotEmpty()) ": §f${u.note} " else " ")
+        val line = Component.literal("$colour Gloam Client ${u.version} is out §7(you have $mine)$colour" + if (u.note.isNotEmpty()) ": §f${u.note} " else " ")
         EngineerClient.msg(line.append(link()))
     }
 
     // Lines before centring; download button goes under.
     fun block(mine: String, u: Update): List<String> = buildList {
-        add("§c§lVoid Client is out of date!")
+        add("§c§lGloam Client is out of date!")
         add("§7You have §c$mine§7, the newest is §a${u.version}")
         if (u.note.isNotEmpty()) add("§f${u.note}")
     }
@@ -153,7 +153,7 @@ object UpdateCheck {
             level(mine, u) == Level.NONE -> "§a(you have the newest, $mine)"
             else -> "§e(${u.version} is out, you have $mine)"
         }
-        EngineerClient.msg(Component.literal("§7Void Client jar: ").append(link()).append(Component.literal(" $state")))
+        EngineerClient.msg(Component.literal("§7Gloam Client jar: ").append(link()).append(Component.literal(" $state")))
         EngineerClient.msg(Component.literal("§8 $jarUrl"))
     }
 
@@ -172,7 +172,7 @@ object UpdateCheck {
         }
         val jar = current ?: return
         val up = u ?: return
-        EngineerClient.msg("§7Downloading Void Client ${up.version}...")
+        EngineerClient.msg("§7Downloading Gloam Client ${up.version}...")
         Thread.ofVirtual().name("adm-update-download").start {
             val result = runCatching {
                 val http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build()
@@ -181,7 +181,7 @@ object UpdateCheck {
                 val bytes = res.body()
                 val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
                 check(hash == if (devgineer) up.sha256Dev else up.sha256) { "checksum does not match" }
-                val dir = FabricLoader.getInstance().configDir.resolve("voidclient")
+                val dir = FabricLoader.getInstance().configDir.resolve("gloam-client")
                 Files.createDirectories(dir)
                 val file = dir.resolve("update.jar")
                 val tmp = dir.resolve("update.jar.tmp")
@@ -197,7 +197,7 @@ object UpdateCheck {
                 result.onSuccess { file ->
                     if (staged == null) Runtime.getRuntime().addShutdownHook(Thread({ swap(jar) }, "adm-update-swap"))
                     staged = file
-                    EngineerClient.msg("§aVoid Client ${up.version} downloaded; it goes in when the game closes.")
+                    EngineerClient.msg("§aGloam Client ${up.version} downloaded; it goes in when the game closes.")
                 }.onFailure { EngineerClient.msg("§cUpdate failed: ${it.message}") }
             }
         }

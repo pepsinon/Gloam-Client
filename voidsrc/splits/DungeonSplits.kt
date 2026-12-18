@@ -44,7 +44,7 @@ import net.minecraft.world.level.block.Blocks
 // world. Detail: Compact (row per room), Detailed (labelled lines), Debug (+extra moments).
 object DungeonSplits : Module(
     name = "Sub Splits",
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "The blood rush sub splits, room by room; Storm's: his steps with the lightning, every pad read and how late each crush came (and his crush hitbox with Show Crush Info); and Goldor's: each leap into the core after S4 and Goldor starting to move. The splits themselves are in Splits; every other section's sub splits and the Scorecard are in Devgineer Client.",
     key = null,
 ) {
@@ -189,7 +189,7 @@ object DungeonSplits : Module(
         }
         val head = (1..termsDone).mapNotNull { SplitPace.subRef("terms.s$it") }
         val headClock = SplitTracker.Clock(head.sumOf { it.ms }, head.sumOf { it.ticks }.toInt())
-        // P3/S1 start plays Storm's end first (StormEnd.LEAD 3s; game's 3.1s since boss update) and ADM's Storm row spans it ->
+        // P3/S1 start plays Storm's end first (StormEnd.LEAD 3s; game's 3.1s since boss update) and Gloam's Storm row spans it ->
         // ADM starts that far into Storm (Storm Pace target or dark green 41.3s, minus lead) so "Storm took" is real.
         if (label == SplitTracker.TERMS && termsDone == 0) {
             val storm = SimSplits.coreName(SplitTracker.STORM)
@@ -291,7 +291,7 @@ object DungeonSplits : Module(
     private fun Stamp.minus(ticks: Int) = Stamp(realMs - ticks * 50L, tick - ticks)
 
     init {
-        // 3 HUDs default off; ADM's HUD flag would also remove their toggle.
+        // 3 HUDs default off; Gloam's HUD flag would also remove their toggle.
         bloodHud.value.enabled = false; stormHud.value.enabled = false; goldorHud.value.enabled = false
         on<LevelEvent.Load> { resetRun() }
 
@@ -501,7 +501,7 @@ object DungeonSplits : Module(
         necronDead(first)
     }
 
-    // F7: no end animation -> split runs to run end. M7: kill ends, relics begin; split (+ADM's) runs to Wither King's first line
+    // F7: no end animation -> split runs to run end. M7: kill ends, relics begin; split (+Gloam's) runs to Wither King's first line
     // (Dragons start). Once/run; wither removal ~20t later recalls.
     private fun necronDead(at: Stamp) {
         if (necronDiedAt != null) return
@@ -725,7 +725,7 @@ object DungeonSplits : Module(
 
     fun bestOf(floor: String, id: String): Long? = validBest(id, SubSplitGrades.bestsView(bestsText(floor))[id], floor)
 
-    // Never in P3 Sim: earlier rows (ADM's too via SimSplits) are Pace targets.
+    // Never in P3 Sim: earlier rows (Gloam's too via SimSplits) are Pace targets.
     @JvmField var bestSaves = 0L
 
     fun recordBest(floor: String, id: String, value: Long, finished: Boolean) {

@@ -166,7 +166,7 @@ object RoomTracker {
         val entity = if (p.name == ClearBreakdown.me) mc.player else p.entity
         if (entity != null) return roomAt(entity.x, entity.z)?.let(::roomKey)
         relayed.roomOf(p.name, now)?.let { return it.ifEmpty { null } }
-        // ADM's map icon is 0 until placed.
+        // Gloam's map icon is 0 until placed.
         if (p.mapPos.data == 0L) return null
         val x = ((p.mapPos.x + 128) / 2.0 - DungeonScan.startX) * 32.0 / DungeonScan.roomGap - 200
         val z = ((p.mapPos.z + 128) / 2.0 - DungeonScan.startY) * 32.0 / DungeonScan.roomGap - 200

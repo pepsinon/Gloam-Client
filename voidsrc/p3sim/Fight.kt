@@ -306,7 +306,7 @@ object Fight {
         refreshPhase = if (kotlin.random.Random.nextInt(36) < 21) 18 else 17
         Stats.runStart = if (what == Start.P1) serverTick else -1
         previous = null
-        // Our splits: fresh run from this phase, earlier ones at Pace times. Queued on client before any fight line can arrive (also starts ADM's run).
+        // Our splits: fresh run from this phase, earlier ones at Pace times. Queued on client before any fight line can arrive (also starts Gloam's run).
         val (split, termsDone) = when (what) {
             Start.P1 -> com.engineerclient.splits.SplitTracker.MAXOR to 0
             Start.P2 -> com.engineerclient.splits.SplitTracker.STORM to 0
@@ -355,7 +355,7 @@ object Fight {
         Devices.showIdle()
         resetI4Solver()
         Party.clear()
-        // Splits stop too: ours + ADM's cleared as world load would, not left counting. Queued on client like start's to keep order.
+        // Splits stop too: ours + Gloam's cleared as world load would, not left counting. Queued on client like start's to keep order.
         PartyClient.send("splitsStop")
         PartyClient.send("termStart", 0)
     }

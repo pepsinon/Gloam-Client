@@ -507,13 +507,13 @@ object UploadPacker {
     fun pack(file: Path, scan: Scan, sibling: ByteArray?, hideParty: Boolean = false, cat: Catalogue? = null): Pair<Path, Int> {
         // any sibling problem -> upload whole
         val sib = sibling?.let { b ->
-            runCatching { readSibling(b.inputStream(), cat?.blocks, cat?.values, cat?.dict) }.onFailure { log.warn("[ec] adr: a party member's upload couldn't be read, nothing left out: {}", it.toString()) }.getOrNull()
+            runCatching { readSibling(b.inputStream(), cat?.blocks, cat?.values, cat?.dict) }.onFailure { log.warn("[gc] adr: a party member's upload couldn't be read, nothing left out: {}", it.toString()) }.getOrNull()
         }
         if (sib != null) {
             try {
                 return write(file, scan, sib, hideParty, cat)
             } catch (e: Exception) {
-                log.warn("[ec] adr: packing with a party member's upload failed, packing it whole", e)
+                log.warn("[gc] adr: packing with a party member's upload failed, packing it whole", e)
             }
         }
         return write(file, scan, null, hideParty, cat)
@@ -523,7 +523,7 @@ object UploadPacker {
         // omit nothing unless aligned by block changes: start-time-only (or merely claimed same run) too unsure
         val aligned = sibling?.let { lineUp(scan, it) }
         val sib = sibling?.takeIf { aligned?.second == ALIGNED_MARGIN }
-        if (sibling != null && sib == null) log.info("[ec] adr: a party member's upload doesn't line up with this one, nothing left out")
+        if (sibling != null && sib == null) log.info("[gc] adr: a party member's upload doesn't line up with this one, nothing left out")
         val plan = lines(Files.newInputStream(file)).use { r -> MobPlan.read(r.lineSequence()) { scan.fold(it) != null } }
         val ticks = scan.summary["ticks"]?.asInt ?: 0
         val left = sib?.let { s -> plan.lives.values.flatten().filter { covered(it, s, aligned!!.first, ticks) }.toHashSet() } ?: emptySet()
@@ -645,7 +645,7 @@ object UploadPacker {
         val all = b.toByteArray()
         val start = 12 + ((all[12].toInt() and 0xff) + 1) * 4
         all.copyOfRange(start, all.size).contentEquals(d.packed)
-    }.getOrDefault(false).also { d.usable = it; if (!it) log.warn("[ec] adr: the shared dictionary doesn't pack the same here, uploading without it") }
+    }.getOrDefault(false).also { d.usable = it; if (!it) log.warn("[gc] adr: the shared dictionary doesn't pack the same here, uploading without it") }
 
     // dict-packed upload: "ADRd" + version + xz stream minus dict bytes (stream+block headers, then continues). Input passes through to dict end (cut), then all
     private class DictCut(private val out: java.io.OutputStream, private val dict: Catalogue.Dict) : java.io.OutputStream() {
@@ -814,11 +814,11 @@ object UploadPacker {
         private fun writeBlocks() {
             val sorted = blocks.sortedWith(BLOCK_ORDER)
             val tpl = blockTpl
-            val res = tpl?.let { runCatching { it.encode(sorted) }.onFailure { e -> log.warn("[ec] adr: block templates failed, sent as they are", e) }.getOrNull() }
+            val res = tpl?.let { runCatching { it.encode(sorted) }.onFailure { e -> log.warn("[gc] adr: block templates failed, sent as they are", e) }.getOrNull() }
             if (tpl != null && res != null) {
                 val out = (if (res.streams.isEmpty()) emptyList() else lines(res.streams) { tpl.line(it) }) + (if (res.rest.isEmpty()) emptyList() else lines(res.rest) { blockLine(it) })
                 if (runCatching { tpl.check(out, res.all) }.getOrDefault(false)) { for (l in out) { w.write(l); w.write(NL) }; return }
-                log.warn("[ec] adr: block templates didn't read back the same, sent as they are")
+                log.warn("[gc] adr: block templates didn't read back the same, sent as they are")
             }
             write(sorted) { blockLine(it) }
         }

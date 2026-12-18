@@ -13,7 +13,7 @@ import com.adm.utils.*
 import com.adm.utils.skyblock.PartyUtils
 import com.adm.utils.skyblock.dungeon.DungeonUtils
 
-val mainCommand = Commodore("adm") {
+val mainCommand = Commodore("gloam") {
     literal("edithud").runs {
         mc.schedule { mc.setScreenAndShow(HudManager) }
     }

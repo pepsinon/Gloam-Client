@@ -87,7 +87,7 @@ object SubSplitGrades {
         // ARGH! -> run end (EXTRA STATS; no end animation): 140-155 on time; dies on 20t check: 161-169 one check late, 271-384 second trip
         "necron.kill" to stepped(Clock.TICKS, 140, 155, 20),
 
-        // run's own splits (ADM's), F7, all but terms in ticks. Open: Mort line -> blood door, 8/14/19/25/32 s; 5 s floor only blocks missed-moment bests
+        // run's own splits (Gloam's), F7, all but terms in ticks. Open: Mort line -> blood door, 8/14/19/25/32 s; 5 s floor only blocks missed-moment bests
         "split.open" to ticks(100, 160, 280, 380, 500, 640),
         // Blood (camp): Watcher 1st line -> "proven yourself", 907-1370
         // limits below hand-picked, not percentiles
@@ -131,7 +131,7 @@ object SubSplitGrades {
     val MAIN_SPLITS = mapOf(
         "Blood Open" to "split.open", "Blood Clear" to "split.blood", "Portal Entry" to "split.portal", "Boss Entry" to "split.enter", "Maxor" to "split.maxor", "Storm" to "split.storm",
         "Terminals" to "split.terms", "Goldor" to "split.goldor", "Necron" to "split.necron",
-        // M7 Dragons (ADM's last floor-7 split; F7 never starts it)
+        // M7 Dragons (Gloam's last floor-7 split; F7 never starts it)
         "Cleared" to "split.dragons",
     )
 

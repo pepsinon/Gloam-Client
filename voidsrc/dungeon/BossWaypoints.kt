@@ -134,7 +134,7 @@ object BossWaypoints {
                 .then(literal("edit").executes { toggleEdit(); 1 })
                 .then(literal("clear").executes { waypoints.clear(); version.bump(); save(); EngineerClient.msg("§7Boss waypoints cleared."); 1 })))
         }
-        EngineerClient.HELP += "§f /void waypoint§7 [gui], list, toggle <n>, add|remove <x y z> [dx dy dz | radius], label <x y z> [text], edit, export, import, clear — boss waypoints (Waypoints)"
+        EngineerClient.HELP += "§f /gloam waypoint§7 [gui], list, toggle <n>, add|remove <x y z> [dx dy dz | radius], label <x y z> [text], edit, export, import, clear — boss waypoints (Waypoints)"
     }
 
     private fun d(ctx: CommandContext<FabricClientCommandSource>, name: String) = DoubleArgumentType.getDouble(ctx, name)
@@ -224,7 +224,7 @@ object BossWaypoints {
             val tmp = file.resolveSibling("boss-waypoints.json.tmp")
             Files.writeString(tmp, gson.toJson(mapOf("waypoints" to waypoints)))
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
-        }.onFailure { EngineerClient.logger.warn("[ec] Couldn't save boss waypoints", it) }
+        }.onFailure { EngineerClient.logger.warn("[gc] Couldn't save boss waypoints", it) }
     }
 
     private fun load() {
@@ -246,7 +246,7 @@ object BossWaypoints {
             }
             save()
         }.onFailure {
-            EngineerClient.logger.error("[ec] Couldn't read boss waypoints", it)
+            EngineerClient.logger.error("[gc] Couldn't read boss waypoints", it)
             // Next save rewrites from what loaded: back up unreadable file.
             runCatching { if (Files.exists(file)) Files.copy(file, file.resolveSibling("boss-waypoints.json.bak"), StandardCopyOption.REPLACE_EXISTING) }
         }

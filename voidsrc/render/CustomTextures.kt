@@ -159,7 +159,7 @@ object CustomTextures : Module(
                     modMessage("§aEnable §f$outName §ain Resource Packs.")
                 }
             } catch (t: Throwable) {
-                logger.warn("[ec] pack conversion failed", t)
+                logger.warn("[gc] pack conversion failed", t)
                 mc.execute { modMessage("§cConversion failed: §f${t.message}") }
             }
         }

@@ -95,7 +95,7 @@ object Players {
         @Volatile var mine: Set<String>? = null
         @Volatile var mineFor: String? = null
         val spots = ConcurrentHashMap<String, Spots.Spot>()
-        // leap order (other 4 classes, slots 1-4); null = ADM's
+        // leap order (other 4 classes, slots 1-4); null = Gloam's
         @Volatile var order: List<DungeonClass>? = null
         @Volatile var stacks: Map<String, DungeonClass> = emptyMap()
     }
@@ -613,7 +613,7 @@ object PlayerFiles {
     fun setAside(f: java.io.File) {
         if (!f.exists() || !setAside.add(f.path)) return
         runCatching { f.copyTo(java.io.File(f.path + ".corrupt"), overwrite = true) }
-            .onSuccess { EngineerClient.logger.warn("[ec] p3sim: ${f.name} couldn't be read, kept as ${it.name}") }
+            .onSuccess { EngineerClient.logger.warn("[gc] p3sim: ${f.name} couldn't be read, kept as ${it.name}") }
     }
 
     // .tmp beside + move: crash mid-write never leaves half file

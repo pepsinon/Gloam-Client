@@ -1,5 +1,7 @@
 package com.engineerclient.gui
 
+import com.adm.clickgui.GloamFonts
+
 import com.engineerclient.EngineerClient.mc
 import com.mojang.blaze3d.platform.InputConstants
 import com.adm.clickgui.HudManager
@@ -81,7 +83,7 @@ fun Ui.switch(x: Int, y: Int, on: Boolean, anim: Anim, hoverAnim: Anim, onClick:
     click(x - 2, y - 2, x + w + 2, y + h + 2) { onClick() }
 }
 
-private fun pillWidth(text: String) = mc.font.width(text) + Theme.PAD * 2
+private fun pillWidth(text: String) = GloamFonts.get().width(text) + Theme.PAD * 2
 
 fun Ui.pill(text: String, right: Int, y: Int, h: Int, color: Int = Theme.WHITE, hoverAnim: Anim): Rect {
     val w = font.width(text) + Theme.PAD * 2
@@ -137,7 +139,7 @@ class NumberView(override val setting: NumberSetting<*>) : SettingView(setting) 
         }
     }
 
-    private val control get() = if (AdmClickGui.focus === field) FIELD_W else mc.font.width(setting.display)
+    private val control get() = if (AdmClickGui.focus === field) FIELD_W else GloamFonts.get().width(setting.display)
     private val head get() = rowHeight(control, HEAD)
 
     override fun height() = head + 13
@@ -225,7 +227,7 @@ class SelectorView(override val setting: SelectorSetting<*>) : SettingView(setti
         }
 
     private val longestWordWidth by lazy {
-        setting.name.split(' ').maxOfOrNull { mc.font.width(it) } ?: 0
+        setting.name.split(' ').maxOfOrNull { GloamFonts.get().width(it) } ?: 0
     }
 
     private fun isStacked(ctrl: Int): Boolean {

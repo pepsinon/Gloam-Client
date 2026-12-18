@@ -25,7 +25,7 @@ object FreezeReport {
     }
 
     private fun report(what: String, stalled: Long) {
-        val out = StringBuilder("[ec] $what for ${stalled / 1000}s, threads:\n")
+        val out = StringBuilder("[gc] $what for ${stalled / 1000}s, threads:\n")
         val all = Thread.getAllStackTraces().entries.sortedBy { (t, _) -> if (t.name == "Render thread") 0 else 1 }
         for ((t, stack) in all) {
             if (stack.isEmpty()) continue

@@ -53,7 +53,7 @@ object LcmMapInfo {
         } catch (t: Throwable) {
             if (!failed) {
                 failed = true
-                EngineerClient.logger.error("[ec] Map Info failed", t)
+                EngineerClient.logger.error("[gc] Map Info failed", t)
             }
             NONE
         }

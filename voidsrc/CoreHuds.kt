@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 
 // HudElementMixin wraps every ADM Module.HUD draw (Compose has no per-element hook): wrap(block) then made(setting), paired via pending.
 // Gates (non-example only): HudPhases, Random Stuff Hide Health/Mana Above % (HealthMana), POV Previews Mod HUDs (PosePov),
-// P3 Sim practice (PRACTICE_HIDDEN). ADM's 2 Splits HUDs -> SplitsLook.render. redraw: POV Previews redraws kept HUDs above views.
+// P3 Sim practice (PRACTICE_HIDDEN). Gloam's 2 Splits HUDs -> SplitsLook.render. redraw: POV Previews redraws kept HUDs above views.
 object CoreHuds {
 
     class Draw(private val block: (GuiGraphicsExtractor, Boolean) -> Pair<Int, Int>) : (GuiGraphicsExtractor, Boolean) -> Pair<Int, Int> {

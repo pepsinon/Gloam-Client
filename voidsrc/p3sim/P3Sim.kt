@@ -31,7 +31,7 @@ import com.mojang.blaze3d.platform.InputConstants
 // Hypixel coords; fight on integrated server (SimServer, Fight). Every piece gates on [inSim] (client) / [SimServer.isSim] (server).
 object P3Sim : Module(
     name = "ADS",
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Advanced Dungeon Simulator: F7's boss in a singleplayer world of its own. /ads (or the title screen button) opens it. Only ever active in that world.",
     key = null,
 ) {
@@ -51,7 +51,7 @@ object P3Sim : Module(
     enum class MaskOption { SPIRIT, BONZO }
 
     // objects not delegates: sim menu changes them
-    val classS = +SelectorSetting("Your Class", ClassOption.ARCHER, desc = "Your dungeon class (ADM's party list and leap menu). The four bots are the other classes. What you do in P3 is the menu's Plan tab.")
+    val classS = +SelectorSetting("Your Class", ClassOption.ARCHER, desc = "Your dungeon class (Gloam's party list and leap menu). The four bots are the other classes. What you do in P3 is the menu's Plan tab.")
     val speedS = +NumberSetting("Speed", 500, 100..750, 10, desc = "Your Skyblock speed without Black Cat. Black Cat adds 100 (and 100 to the speed cap), so 450 is 550 with it out, as in recorded P3 starts (1.55 blocks a tick sprinting); Phoenix out has no Black Cat bonus.")
     val botsS = +BooleanSetting("Party Bots", true, desc = "The rest of the party's terminals, levers, devices and gates are always done at the plan's times; on, four bots show it (a late one is put on its job). Off: nobody's shown, the plan still runs.")
     val deathTicksS = +SelectorSetting("Death Ticks", DeathTickOption.MASKS, desc = "Goldor's death tick (every 60 ticks, hits anyone in a section ahead): Warn only says so; Masks uses your Spirit Mask, Bonzo's Mask and Phoenix as Hypixel does, and with none left you die (back to the section's start).")

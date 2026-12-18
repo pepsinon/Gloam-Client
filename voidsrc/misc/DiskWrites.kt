@@ -29,11 +29,11 @@ object DiskWrites {
             executor.submit {}.get(5, TimeUnit.SECONDS)
         } catch (_: RejectedExecutionException) {
         } catch (t: Throwable) {
-            EngineerClient.logger.warn("[ec] disk write didn't finish", t)
+            EngineerClient.logger.warn("[gc] disk write didn't finish", t)
         }
     }
 
     private fun run(task: () -> Unit) {
-        try { task() } catch (t: Throwable) { EngineerClient.logger.warn("[ec] disk write failed", t) }
+        try { task() } catch (t: Throwable) { EngineerClient.logger.warn("[gc] disk write failed", t) }
     }
 }

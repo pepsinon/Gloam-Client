@@ -17,3 +17,5 @@ accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraf
 accessible field net/minecraft/client/gui/components/LerpingBossEvent targetPercent F
 accessible field net/minecraft/client/sounds/WeighedSoundEvents list Ljava/util/List;
 accessible method net/minecraft/client/multiplayer/ClientLevel getBlockStatePredictionHandler ()Lnet/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler;
+accessible field net/minecraft/client/Minecraft fontManager Lnet/minecraft/client/gui/font/FontManager;
+accessible method net/minecraft/client/gui/font/FontManager getFontSetRaw (Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/gui/font/FontSet;

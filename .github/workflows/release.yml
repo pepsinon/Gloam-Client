@@ -95,12 +95,15 @@ jobs:
           ASSET="Gloam-Client-${MC_VERSION}.jar"
           cp "$JAR" "$ASSET"
           {
+            if [ -n "$RELEASE_NOTES" ]; then
+              if [[ "$RELEASE_NOTES" != \#* ]]; then
+                printf "# What's New\n\n"
+              fi
+              printf '%s\n\n' "$RELEASE_NOTES"
+            fi
             printf 'Gloam Client for Minecraft %s\n\n' "$MC_VERSION"
             printf 'Dependencies:\n- Minecraft %s\n- Fabric Loader %s or newer\n- Fabric API %s\n- Java 25 or newer\n\n' "$MC_VERSION" "$LOADER_VERSION" "$FABRIC_API_VERSION"
             printf 'Install Fabric Loader and Fabric API, then place the jar in your Minecraft mods folder.\n'
-            if [ -n "$RELEASE_NOTES" ]; then
-              printf '\n%s\n' "$RELEASE_NOTES"
-            fi
           } > release-notes.md
 
           echo "asset=$ASSET" >> "$GITHUB_OUTPUT"

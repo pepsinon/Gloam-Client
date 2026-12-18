@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory
 
 object EngineerClient : ClientModInitializer {
 
-    val logger: Logger = LoggerFactory.getLogger("void")
+    val logger: Logger = LoggerFactory.getLogger("gloam")
     val mc: Minecraft get() = Minecraft.getInstance()
     // the Devgineer jar: debug checks (shadows, drift checks) default on there only
     val devgineer: Boolean by lazy { runCatching { Class.forName("com.devgineerclient.DevgineerClient", false, EngineerClient::class.java.classLoader) }.isSuccess }
@@ -71,7 +71,7 @@ object EngineerClient : ClientModInitializer {
         if (!o.exclusiveFullscreen().get()) return
         o.exclusiveFullscreen().set(false)
         o.save()
-        logger.info("[void] exclusive fullscreen off (it breaks on Wayland once the game loses focus)")
+        logger.info("[gloam] exclusive fullscreen off (it breaks on Wayland once the game loses focus)")
     }
 
     // KDE Wayland: FS window auto-minimized on focus loss returns blank (game never sees restore, skips frames).
@@ -126,12 +126,12 @@ object EngineerClient : ClientModInitializer {
     }
 
     override fun onInitializeClient() {
-        try { ConfigMigration.rename(mc.gameDirectory.toPath()) } catch (t: Throwable) { logger.warn("[void] moving Void Client's settings to ADM failed", t) }
-        try { ConfigMigration.run(com.adm.AdmMod.configFile.toPath()) } catch (t: Throwable) { logger.warn("[void] module settings migration failed", t) }
+        try { ConfigMigration.rename(mc.gameDirectory.toPath()) } catch (t: Throwable) { logger.warn("[gloam] moving Gloam Client's settings to ADM failed", t) }
+        try { ConfigMigration.run(com.adm.AdmMod.configFile.toPath()) } catch (t: Throwable) { logger.warn("[gloam] module settings migration failed", t) }
         val firstRun = EcConfig.load()
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register { _, _, _ -> EcConfig.migrateRoleBindings(); ModTakeover.announce(); warmDungeonAssets() }
 
-        // ADM addon path: own ClickGUI panel "Void Client", config config/core/addons/void.json
+        // ADM addon path: own ClickGUI panel "Gloam Client", config config/core/addons/void.json
         ModuleManager.registerModules(ModuleConfig("void.json"), *MODULES.toTypedArray())
         safely("subscribe enabled") { subscribeEnabled(MODULES) }
         safely("lossless logger") { com.engineerclient.adr.LosslessBridge.init() }
@@ -263,7 +263,7 @@ object EngineerClient : ClientModInitializer {
 
         registerCommand()
 
-        logger.info("[void] initialized — class stash=${EcConfig.data.lastKnownClass}")
+        logger.info("[gloam] initialized — class stash=${EcConfig.data.lastKnownClass}")
     }
 
     // ADM subscribes a module only on toggle (onEnable) or alwaysActive: toggled=true + saved "enabled" -> never subscribed,
@@ -271,7 +271,7 @@ object EngineerClient : ClientModInitializer {
     fun subscribeEnabled(modules: Iterable<com.adm.features.Module>) {
         val fixed = modules.filter { it.enabled && !it.alwaysActive && it !in EventBus.activeSubscribers }
         for (m in fixed) EventBus.subscribe(m)
-        if (fixed.isNotEmpty()) logger.info("[void] on but left off ADM's event bus, subscribed: ${fixed.joinToString { it.name }}")
+        if (fixed.isNotEmpty()) logger.info("[gloam] on but left off Gloam's event bus, subscribed: ${fixed.joinToString { it.name }}")
     }
 
     inline fun safely(what: String, block: () -> Unit) {
@@ -293,21 +293,21 @@ object EngineerClient : ClientModInitializer {
     // promote.sh flips to false for public ADM build -> hides unfinished ADS buttons (full run, GUI)
     const val BETA = true
 
-    const val PREFIX = "§8[§9Void§8] "
+    const val PREFIX = "§8[§9Gloam§8] "
 
     fun msg(text: String) = chat(PREFIX + text)
 
     fun msg(text: Component) = chat(Component.literal(PREFIX).append(text))
 
     // other files add subcommands under these
-    val COMMANDS = listOf("void", "VOID", "voidclient", "vc", "VC", "eclient", "ea", "eec", "em")
+    val COMMANDS = listOf("gloam", "GLOAM", "Gloam", "gc", "GC", "Gc")
 
     // other files append lines
     val HELP = mutableListOf(
         "${PREFIX}§7commands:",
-        "§f /void keybinds§7 — Command Keybinds",
-        "§f /void worth§7 — what the held item is worth, part by part",
-        "§f /void log§7 [mark <note>] — the session log; §f/void memreport",
+        "§f /gloam keybinds§7 — Command Keybinds",
+        "§f /gloam worth§7 — what the held item is worth, part by part",
+        "§f /gloam log§7 [mark <note>] — the session log; §f/gloam memreport",
     )
 
     private val OD = Regex("""^(?i)(od|odin)(\s+|$)""")
@@ -348,7 +348,7 @@ object EngineerClient : ClientModInitializer {
             dispatcher.register(termsim)
             // tree built fresh per alias (Brigadier literals case-sensitive): bare redirect skips root executes on alias
             val core = com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>()
-                .also { com.adm.commands.mainCommand.register(it) }.root.getChild("adm")?.children ?: emptyList()
+                .also { com.adm.commands.mainCommand.register(it) }.root.getChild("gloam")?.children ?: emptyList()
             for (name in COMMANDS) dispatcher.register(
                 literal(name).apply { core.forEach { then(it) } }
                     .executes { mc.schedule { mc.setScreenAndShow(com.engineerclient.gui.AdmClickGui) }; 1 }
@@ -373,7 +373,7 @@ object EngineerClient : ClientModInitializer {
                     .then(literal("log")
                         .executes { ctx ->
                             ctx.source.sendFeedback(Component.literal("${EngineerClient.PREFIX}§7log: §f${EcLog.path ?: "not open"}"))
-                            ctx.source.sendFeedback(Component.literal("§7 send that file to debug a run; §f/void log mark <note>§7 stamps a note into it"))
+                            ctx.source.sendFeedback(Component.literal("§7 send that file to debug a run; §f/gloam log mark <note>§7 stamps a note into it"))
                             1
                         }
                         .then(literal("mark")

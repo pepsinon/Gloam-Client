@@ -67,7 +67,7 @@ object AdrDayRuns {
         if (score < 0) null
         else RunsLogger.Run(date = day, at = start, floor = floor, seconds = seconds, score = score, rank = rank, deaths = deaths, secrets = secrets, pb = pb, party = party)
     }.getOrElse {
-        EngineerClient.logger.warn("[ec] runslog: couldn't read ${file.fileName}", it)
+        EngineerClient.logger.warn("[gc] runslog: couldn't read ${file.fileName}", it)
         null
     }
 }

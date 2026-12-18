@@ -41,7 +41,7 @@ object MapPrediction {
     private enum class Mode { ADM, BASIC, OFF }
 
     private val mode = SelectorSetting("Room Prediction", Mode.ADM,
-        desc = "ADM: unknown rooms coloured by their chances, from the rules every recorded map of the floor follows, updated as rooms open. Basic: a simple guess. Off: no guesses, every unknown tile in the unknown room colour (the blood room behind a blood door still shows). Added by engineerClient.")
+        desc = "ADM: unknown rooms coloured by their chances, from the rules every recorded map of the floor follows, updated as rooms open. Basic: a simple guess. Off: no guesses, every unknown tile in the unknown room colour (the blood room behind a blood door still shows). Added by Gloam Client.")
     private val on: Boolean get() = mode.value == Mode.ADM
     private val off: Boolean get() = mode.value == Mode.OFF
 
@@ -59,9 +59,9 @@ object MapPrediction {
     private val minChance = NumberSetting("Min Chance", 0.3f, 0.1..0.9, 0.05f,
         desc = "A room type shows on a \"?\" tile only from this chance up.").withDependency { on }
     private val deadEndDropdown = DropdownSetting("Dead End Prediction",
-        desc = "Tiles that are probably a puzzle, trap, yellow or rare room (a 1x1 dead end; blood and fairy have their own) drawn as ADM's guess tile: the types it can be, in their colours, with a \"?\".").withDependency { on }
+        desc = "Tiles that are probably a puzzle, trap, yellow or rare room (a 1x1 dead end; blood and fairy have their own) drawn as Gloam's guess tile: the types it can be, in their colours, with a \"?\".").withDependency { on }
     private val deadEndChance = NumberSetting("Dead End Chance", 60, 0..100, 1, unit = "%",
-        desc = "How sure the prediction has to be that a tile is a puzzle, trap, yellow or rare 1x1 before it gets ADM's guess tile. From $ALWAYS_DEAD_END% it always does, whatever this is set to.").withDependency { on && deadEndDropdown.value }
+        desc = "How sure the prediction has to be that a tile is a puzzle, trap, yellow or rare 1x1 before it gets Gloam's guess tile. From $ALWAYS_DEAD_END% it always does, whatever this is set to.").withDependency { on && deadEndDropdown.value }
     private val bloodFairyDropdown = DropdownSetting("Blood & Fairy Prediction",
         desc = "Tiles that are probably the blood room or the fairy room drawn as a guess tile in its colour (red, pink) with a \"?\".").withDependency { on }
     private val bloodFairyChance = NumberSetting("Blood & Fairy Chance", 60, 0..100, 1, unit = "%",
@@ -84,9 +84,9 @@ object MapPrediction {
         desc = "How solid the rooms Exact Last Rooms draws are (their names and secrets stay fully visible).").withDependency { on && exactRooms.value }
 
     private val colorsDropdown = DropdownSetting("Prediction Colors",
-        desc = "The colours predicted rooms are drawn in. Off, they follow the map's own room colours (ADM's, or LCM Colors in LCM Style), darkened.").withDependency { on }
+        desc = "The colours predicted rooms are drawn in. Off, they follow the map's own room colours (Gloam's, or LCM Colors in LCM Style), darkened.").withDependency { on }
     private val customColors = BooleanSetting("Custom Prediction Colors", false,
-        desc = "Draws predicted rooms in the colours below instead of the map's room colours, in ADM's look and LCM Style alike.").withDependency { on && colorsDropdown.value }
+        desc = "Draws predicted rooms in the colours below instead of the map's room colours, in Gloam's look and LCM Style alike.").withDependency { on && colorsDropdown.value }
     // defaults: dtMap room colours darkened as dtMap guesses; grey for sure big/1x1
     private val predPuzzle = predColor("Puzzle", LcmStyle.darker(0xFF750085.toInt()), "a predicted puzzle room")
     private val predTrap = predColor("Trap", LcmStyle.darker(0xFFD87F33.toInt()), "a predicted trap room")

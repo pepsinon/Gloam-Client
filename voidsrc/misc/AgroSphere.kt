@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player
 // Boss = nearest live WitherBoss, name match preferred: other withers sit in lower arenas.
 object AgroSphere : Module(
     name = "Agro Sphere",
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "F7 only: in P1/P2, a see-through sphere around Maxor/Storm through the closest player: the aggro boundary. If you're closest, it shows your margin to the 2nd closest.",
     key = null,
 ) {

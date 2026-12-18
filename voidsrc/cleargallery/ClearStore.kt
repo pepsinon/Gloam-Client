@@ -16,7 +16,7 @@ object ClearStore {
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "engineerclient-clears").apply { isDaemon = true; priority = Thread.MIN_PRIORITY } }
 
     private fun io(block: () -> Unit) {
-        worker.execute { runCatching(block).onFailure { EngineerClient.logger.warn("[ec] clears: $it") } }
+        worker.execute { runCatching(block).onFailure { EngineerClient.logger.warn("[gc] clears: $it") } }
     }
 
     // on ADR writer thread, before run upload can request this file
@@ -27,7 +27,7 @@ object ClearStore {
 
     // newest first; read off game thread, callback on it
     fun load(done: (List<Clear>) -> Unit) = worker.execute {
-        val list = runCatching { readAll() }.getOrElse { EngineerClient.logger.warn("[ec] clears: $it"); emptyList() }
+        val list = runCatching { readAll() }.getOrElse { EngineerClient.logger.warn("[gc] clears: $it"); emptyList() }
         EngineerClient.mc.execute { done(list) }
     }
 

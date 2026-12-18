@@ -16,7 +16,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
-object AdmClickGui : Screen(Component.literal("ADM")) {
+object AdmClickGui : Screen(Component.literal("GLOAM")) {
 
     private var scale = 1f
     private val vw get() = (mc.window.guiScaledWidth / scale).toInt()
@@ -125,7 +125,7 @@ object AdmClickGui : Screen(Component.literal("ADM")) {
         }
         ui.hoverEnabled = dragMove == null
         search.draw(ui, sx0, sy0, sx0 + SEARCH_W, sy0 + SEARCH_H, "Search...", centered = true, radius = 6f)
-        ui.text("§lADM", 6, vh - 14, ClickGUIModule.clickGUIColor.rgba)
+        ui.text("§lGLOAM", 6, vh - 14, ClickGUIModule.clickGUIColor.rgba)
         drawTooltip(ui)
         graphics.pose().popMatrix()
         hits = frameHits

@@ -99,7 +99,7 @@ class Catalogue(val blocks: Blocks?, val values: Values? = null, val skulls: Sku
                 return Files.newInputStream(file).use { read(if (raw) it.buffered() else XZInputStream(it.buffered(), 32768)) }
             } catch (e: Exception) {
                 // deleted -> refetched next time
-                log.warn("[ec] adr: catalogue $name couldn't be had, uploading without it: $e")
+                log.warn("[gc] adr: catalogue $name couldn't be had, uploading without it: $e")
                 runCatching { Files.deleteIfExists(file) }
                 return null
             }

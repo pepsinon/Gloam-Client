@@ -1,5 +1,10 @@
 # What's New
 
+- Fixed the Etherwarp and Leap Menu crashes: the access widener is now declared in fabric.mod.json so the game applies it.
+- Added a **Menu Font** selector (Click GUI module) with a bundled free Lato font, plus Minecraft's default as an option.
+- Renamed user-facing ADM / Engineer Client / EC / Void text to Gloam / GC; the command is now `/gloam` with `/gc` aliases.
+- Release notes now show **What's New** at the top, above the install details.
+
 - Fixed the startup/login crash and render crash caused by looking up the old `engineerclient` mod id; version lookups now use `gloam-client`.
 - Fixed the `/adm` command alias registration crash (was looking up the old `void` root command).
 

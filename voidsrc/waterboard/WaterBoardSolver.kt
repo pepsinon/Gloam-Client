@@ -202,7 +202,7 @@ object WaterBoardSolver {
             geo = read.first
             tracker = Tracker(read.first, read.second, nowMs())
             inbox.clear(); dirty = true
-            EngineerClient.logger.info("[ec] water board: board $layout, ${read.first.slotCell.size} lever blocks, gates closed ${Integer.toBinaryString(read.second.closed)}, ${if (read.second.cells.any { it >= 0 }) "water on it" else "dry"}")
+            EngineerClient.logger.info("[gc] water board: board $layout, ${read.first.slotCell.size} lever blocks, gates closed ${Integer.toBinaryString(read.second.closed)}, ${if (read.second.cells.any { it >= 0 }) "water on it" else "dry"}")
         }
         val tr = tracker!!
         while (true) {

@@ -33,12 +33,12 @@ object ModTakeover : PreLaunchEntrypoint {
 
     fun announce() {
         if (switched.isEmpty()) return
-        EngineerClient.msg("§7Switched off what Engineer Client also does: §f${switched.joinToString("§7, §f")}")
+        EngineerClient.msg("§7Switched off what Gloam Client also does: §f${switched.joinToString("§7, §f")}")
         switched.clear()
     }
 
     override fun onPreLaunch() {
-        try { run(File(FabricLoader.getInstance().gameDir.toFile(), "config")) } catch (t: Throwable) { logger.warn("[ec] taking over other mods' configs failed", t) }
+        try { run(File(FabricLoader.getInstance().gameDir.toFile(), "config")) } catch (t: Throwable) { logger.warn("[gc] taking over other mods' configs failed", t) }
     }
 
     private fun run(config: File) {
@@ -72,7 +72,7 @@ object ModTakeover : PreLaunchEntrypoint {
                 val name = o["name"]?.asString ?: continue
                 if (name in ODIN_TAKEN && o["enabled"]?.asBoolean == true) { o.addProperty("enabled", false); off++; switched += "Odin $name" }
             }
-            if (off > 0) { write(odin, list); logger.info("[ec] switched off $off Odin modules Engineer Client has") }
+            if (off > 0) { write(odin, list); logger.info("[gc] switched off $off Odin modules Gloam Client has") }
         }
         (read(devonian) as? JsonObject)?.let { root ->
             val c = root.getAsJsonObject("config") ?: return@let
@@ -95,7 +95,7 @@ object ModTakeover : PreLaunchEntrypoint {
             Files.move(tmp.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING)
             true
         } catch (t: Throwable) {
-            logger.warn("[ec] copying ${from.name} failed", t)
+            logger.warn("[gc] copying ${from.name} failed", t)
             false
         }
     }

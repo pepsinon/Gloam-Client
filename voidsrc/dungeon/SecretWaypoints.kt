@@ -373,7 +373,7 @@ object SecretWaypoints {
                 .onFailure { report.error(it.toString()) }.getOrNull()
             ownPack = pack
             if (pack == null) {
-                EngineerClient.logger.warn("[ec] Secret Waypoints couldn't load the rooms pack: ${report.errors().joinToString("; ")}")
+                EngineerClient.logger.warn("[gc] Secret Waypoints couldn't load the rooms pack: ${report.errors().joinToString("; ")}")
                 retryAt = System.currentTimeMillis() + 60_000L
                 loading = false
             }

@@ -117,7 +117,7 @@ object EngineerLook {
             (if (opts.bossEntry && rows.size > 3) listOf(label(BOSS_ENTRY, place, master)) else emptyList())
     }
 
-    // ADM's last row = run end. Drops F7 "Cleared": no end animation since 5 Oct 2026 boss update.
+    // Gloam's last row = run end. Drops F7 "Cleared": no end animation since 5 Oct 2026 boss update.
     private fun segments(rows: List<Row>, place: Place, master: Boolean) =
         rows.dropLast(1).filterNot { place == Place.FLOOR7 && !master && strip(it.name) == "Cleared" }
 

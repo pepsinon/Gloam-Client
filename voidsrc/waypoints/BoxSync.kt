@@ -21,9 +21,9 @@ object BoxSync {
             try {
                 runCatching {
                     val res = http.send(HttpRequest.newBuilder(URI.create(URL)).timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString())
-                    EngineerClient.logger.info("[ec] brboxes pull: HTTP ${res.statusCode()}, ${res.body().length} chars")
+                    EngineerClient.logger.info("[gc] brboxes pull: HTTP ${res.statusCode()}, ${res.body().length} chars")
                     if (res.statusCode() == 200) done(res.body())
-                }.onFailure { EngineerClient.logger.warn("[ec] brboxes pull failed: ${it.message}") }
+                }.onFailure { EngineerClient.logger.warn("[gc] brboxes pull failed: ${it.message}") }
             } finally {
                 pulling.set(false)
             }
@@ -42,7 +42,7 @@ object BoxSync {
                 runCatching {
                     val res = http.send(HttpRequest.newBuilder(URI.create(ROLES_URL)).timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofString())
                     if (res.statusCode() == 200) done(res.body())
-                }.onFailure { EngineerClient.logger.warn("[ec] brroles pull failed: ${it.message}") }
+                }.onFailure { EngineerClient.logger.warn("[gc] brroles pull failed: ${it.message}") }
             } finally {
                 pullingRoles.set(false)
             }

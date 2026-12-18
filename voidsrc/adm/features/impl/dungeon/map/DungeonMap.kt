@@ -43,7 +43,7 @@ object DungeonMap : Module(
     val lcmPointerColor by ColorSetting("LCM Pointer Color", Colors.WHITE, true, desc = "Colour of the LCM pointer.").withDependency { playerDropdown && !playerHead && pointerStyle == PointerStyle.LCM }
 
     enum class PointerStyle(private val label: String) {
-        ADM("ADM"), VANILLA("Vanilla"), LEGACY("1.8 Vanilla"), LCM("LCM");
+        ADM("Gloam"), VANILLA("Vanilla"), LEGACY("1.8 Vanilla"), LCM("LCM");
         override fun toString() = label
     }
 

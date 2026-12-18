@@ -7,7 +7,7 @@ import com.adm.features.impl.dungeon.InvincibilityTimer
 
 object MasksUsed {
 
-    private val onlyUsed = BooleanSetting("Only Used", false, desc = "Only show the masks and Phoenix that have saved you this run. Added by engineerClient.")
+    private val onlyUsed = BooleanSetting("Only Used", false, desc = "Only show the masks and Phoenix that have saved you this run. Added by Gloam Client.")
         .withDependency { (InvincibilityTimer.settings["Displayed Items"] as? DropdownSetting)?.value ?: true }
 
     // 0 Spirit, 1 Bonzo, 2 Phoenix; stays once used (cooldown over or not) since world join

@@ -34,7 +34,7 @@ import net.minecraft.world.phys.HitResult
 object BlockInstaclear : Module(
     name = "Block Instaclear",
     key = null,
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Blood rush: stops a left or right click on a wither door until the room behind has its mobs, so it can't instaclear (room white at once, no key).",
     toggled = true,
 ) {

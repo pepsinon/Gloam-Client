@@ -22,12 +22,12 @@ object MapSizes {
     const val DEFAULT_DOOR = 8
 
     private val roomSize = NumberSetting("Room Size", DEFAULT_ROOM, 8..20, 1,
-        desc = "How big each room is drawn on the map, out of the 20 each tile takes (ADM's is 16); the rest is the gap the doors sit in. Not in LCM Style. Added by engineerClient.")
+        desc = "How big each room is drawn on the map, out of the 20 each tile takes (Gloam's is 16); the rest is the gap the doors sit in. Not in LCM Style. Added by Gloam Client.")
     private val doorWidth = NumberSetting("Door Width", DEFAULT_DOOR, 2..20, 1,
-        desc = "How wide each door is drawn across the gap between rooms (ADM's is 8), at most the room size. Not in LCM Style. Added by engineerClient.")
+        desc = "How wide each door is drawn across the gap between rooms (Gloam's is 8), at most the room size. Not in LCM Style. Added by Gloam Client.")
 
     private val customPadding = BooleanSetting("Custom Map Padding", false,
-        desc = "Fits the map's background to the dungeon with Map Padding on every side, instead of ADM's square the size of a vanilla map (where the gap depends on the floor). LCM Style uses it too, instead of its 5. Added by engineerClient.")
+        desc = "Fits the map's background to the dungeon with Map Padding on every side, instead of Gloam's square the size of a vanilla map (where the gap depends on the floor). LCM Style uses it too, instead of its 5. Added by Gloam Client.")
     private val padding = NumberSetting("Map Padding", 5, 0..30, 1,
         desc = "The gap between the outermost rooms and the edge of the map's background.").withDependency { customPadding.value }
 
@@ -81,7 +81,7 @@ object MapSizes {
             }
             if (!failed) {
                 failed = true
-                EngineerClient.logger.error("[ec] Custom Map Padding failed, ADM draws the map", t)
+                EngineerClient.logger.error("[gc] Custom Map Padding failed, ADM draws the map", t)
             }
             return null
         } finally {

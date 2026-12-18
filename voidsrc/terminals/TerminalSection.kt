@@ -16,7 +16,7 @@ import com.engineerclient.terminals.roles.StackSet
 object TerminalSection : Module(
     name = "Terminal Section",
     key = null,
-    category = Category.custom("Engineer Client", 860, 10),
+    category = Category.custom("Gloam Client", 860, 10),
     description = "Floor 7 P3 terminal section: progress, status, times, gate/done warnings, titles, and hitboxes.",
     toggled = true,
 ) {

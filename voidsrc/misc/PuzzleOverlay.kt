@@ -40,7 +40,7 @@ object PuzzleOverlay {
     private val duringClear get() = duringClearSetting.value
     private val playerNames get() = playerNamesSetting.value
 
-    private enum class Style(private val label: String) { ADM("ADM"), CLASSIC("Classic"); override fun toString() = label }
+    private enum class Style(private val label: String) { ADM("Gloam"), CLASSIC("Classic"); override fun toString() = label }
 
     private var section: TabPuzzles.Section? = null
     private var started = false

@@ -72,7 +72,7 @@ object PartyTracker {
             answerBy = 0L
             failures++
             pausedUntil = now + FAIL_PAUSE_MS
-            EngineerClient.logger.info("[ec] adr: /p list got no answer, " + if (failures >= 2) "not asking again until the game restarts" else "not asking for ${FAIL_PAUSE_MS / 60_000} min")
+            EngineerClient.logger.info("[gc] adr: /p list got no answer, " + if (failures >= 2) "not asking again until the game restarts" else "not asking for ${FAIL_PAUSE_MS / 60_000} min")
         }
         if (DungeonUtils.inDungeons) {
             val team = DungeonUtils.dungeonTeammates.map { it.name }.filter { it.matches(NAME) }
@@ -99,7 +99,7 @@ object PartyTracker {
         lastAsk = now
         hideUntil = now + HIDE_MS
         answerBy = now + HIDE_MS
-        EngineerClient.logger.info("[ec] adr: /p list ($why)")
+        EngineerClient.logger.info("[gc] adr: /p list ($why)")
         sendCommand("p list")
     }
 
