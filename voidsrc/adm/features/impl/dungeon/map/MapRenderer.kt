@@ -79,7 +79,7 @@ fun GuiGraphicsExtractor.renderMap(rooms: Collection<DungeonRoom>, doors: Collec
     }
     val shift = MapSizes.shift()
     for (room in rooms) drawLabel(room, shift)
-    if (live && !MapPrediction.render(this)) drawUnknowns(pathHints, rooms, shift)
+    if (live && !DungeonMap.fullMapOnLoad && !MapPrediction.render(this)) drawUnknowns(pathHints, rooms, shift)
 }
 
 private fun GuiGraphicsExtractor.drawDoors(doors: Collection<DungeonDoor>) {

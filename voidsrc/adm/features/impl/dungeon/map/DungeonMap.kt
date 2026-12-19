@@ -4,6 +4,7 @@ import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.*
 import com.adm.features.Module
 import com.adm.features.impl.dungeon.map.tile.DungeonRoom
+import com.adm.features.impl.dungeon.map.tile.RoomType
 import com.adm.utils.Color
 import com.adm.utils.Color.Companion.darker
 import com.adm.utils.Color.Companion.withAlpha
@@ -121,7 +122,7 @@ object DungeonMap : Module(
     }
 
     private fun drawHud(g: GuiGraphicsExtractor, example: Boolean): Pair<Int, Int> {
-        val styled = if (LcmStyle.active()) LcmStyle.render(g, example) else MapSizes.renderHud(g, example)
+        val styled = if (LcmStyle.active() && !fullMapOnLoad) LcmStyle.render(g, example) else MapSizes.renderHud(g, example)
         if (styled != null) return styled
         if (!example && !DungeonUtils.inDungeons) return noSize
 
@@ -135,6 +136,7 @@ object DungeonMap : Module(
         } else {
             pose.translate(DungeonScan.startX.toFloat(), DungeonScan.startY.toFloat())
             pose.scale(DungeonScan.roomSize / 16f)
+            if (fullMapOnLoad) drawFullMapFromPixels(g)
             g.renderMap(DungeonScan.rooms, DungeonScan.doors.values, DungeonScan.pathHints)
             if (!DungeonUtils.inBoss) {
                 if (io.github.aeterna.gui.RetainedHudCache.capturingLayer() == io.github.aeterna.gui.RetainedHudCache.LAYER_ENGINEER_HUDS) {
@@ -146,6 +148,27 @@ object DungeonMap : Module(
         }
         pose.popMatrix()
         return fullSize
+    }
+
+    // Draws every room the server's map data contains, including rooms Hypixel marks undiscovered.
+    // This is the real map, not a prediction: pixel values come straight from MapItemData packets.
+    private fun drawFullMapFromPixels(g: GuiGraphicsExtractor) {
+        val pixels = MapScan.pixels ?: return
+        val room = MapSizes.room()
+        for (tile in 0 until 36) {
+            val col = tile % 6
+            val row = tile / 6
+            val px = DungeonScan.startX + col * DungeonScan.roomGap
+            val pz = DungeonScan.startY + row * DungeonScan.roomGap
+            if (px !in 0 until 128 || pz !in 0 until 128) continue
+            val color = pixels[pz * 128 + px]
+            if (color == 0.toByte()) continue // outside the dungeon
+            val shown = if (color == (-1).toByte()) unknownRoomColor
+                        else roomTypeColor(RoomType.fromMapColor(color) ?: RoomType.UNKNOWN)
+            val left = col * MapSizes.TILE
+            val top = row * MapSizes.TILE
+            g.fill(left, top, left + room, top + room, shown.rgba)
+        }
     }
 
     private class Shared(val playerName: String, val roomName: String, val tiles: ArrayList<IVec2>, val foundSecrets: Int?)
