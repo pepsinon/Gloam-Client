@@ -33,7 +33,6 @@ object WorldScan {
     private const val UNMAPPED_CORE = -318865360
     private const val PENDING_CHUNKS_PER_TICK = 8
 
-    private val roomsByData = HashMap<RoomData, DungeonRoom>()
     private val pending = HashSet<IVec2>()
     @Volatile private var pendingDrainActive = false
     @Volatile private var refreshDue = false
@@ -41,7 +40,6 @@ object WorldScan {
 
     init {
         on<LevelEvent.Load> {
-            roomsByData.clear()
             pending.clear()
             pendingDrainActive = false
             currentRoom = null
@@ -172,12 +170,21 @@ object WorldScan {
         if (ClickGUIModule.dungeonCoresLogging) mc.execute { DungeonScan.recordRoomCore(data.name, core, getRoomCoreBlocks(chunk, column)) }
 
         val tile = DungeonScan.tiles[tilePos.z * 6 + tilePos.x]
-        val room = roomsByData.getOrPut(data) {
-            tile.room?.also {
+        // Join same-data rooms only when adjacent, so repeated room types stay separate and
+        // each multi-tile room reaches its full tile count (needed to infer the real room size).
+        val adjacent = listOf(
+            IVec2(tilePos.x - 1, tilePos.z), IVec2(tilePos.x + 1, tilePos.z),
+            IVec2(tilePos.x, tilePos.z - 1), IVec2(tilePos.x, tilePos.z + 1)
+        ).mapNotNull { p ->
+            if (p.x !in 0..5 || p.z !in 0..5) null
+            else DungeonScan.tiles[p.z * 6 + p.x].room
+        }.firstOrNull { it.data === data }
+        val room = adjacent ?: tile.room?.also {
+            if (it.data == null) {
                 it.data = data
                 it.type = data.type
-            } ?: DungeonRoom(data.type, tilePos, data).also { DungeonScan.rooms.add(it); DungeonRoom.version++ }
-        }
+            }
+        } ?: DungeonRoom(data.type, tilePos, data).also { DungeonScan.rooms.add(it); DungeonRoom.version++ }
 
         if (tile.room !== room) {
             room.highestBlock = top

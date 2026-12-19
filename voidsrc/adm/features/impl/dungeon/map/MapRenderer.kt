@@ -183,7 +183,8 @@ private fun GuiGraphicsExtractor.drawLabel(room: DungeonRoom, shift: Float) {
     }
     val mode = DungeonMap.roomText
     val maxSecrets = room.data?.maxSecrets ?: 0
-    if (!room.shouldShowName || mode == DungeonMap.RoomTextOption.CHECKMARKS || (mode == DungeonMap.RoomTextOption.ROOM_SECRETS && maxSecrets == 0)) {
+    val showName = room.shouldShowName || (DungeonMap.fullMapOnLoad && room.data != null)
+    if (!showName || mode == DungeonMap.RoomTextOption.CHECKMARKS || (mode == DungeonMap.RoomTextOption.ROOM_SECRETS && maxSecrets == 0)) {
         val center = room.center ?: return
         val half = Math.round(shift)
         MapIcons.drawCheckmark(this, room.checkmark, center.x + half, center.z + half)

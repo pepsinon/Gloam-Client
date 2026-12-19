@@ -164,7 +164,9 @@ object DoorScan {
         return room.tiles.size < need
     }
 
-    private fun visible(room: DungeonRoom?) = room != null && room.isViewable
+    // Full Map On Load reveals block-identified rooms even before the map item shows them,
+    // so the doors between those rooms must be revealed too.
+    private fun visible(room: DungeonRoom?) = room != null && (room.isViewable || (DungeonMap.fullMapOnLoad && room.data != null))
 
     // door = 3w x 4h gap (y69-72) in shared wall under lintel (y73), one block type: air=open, infested stone=entrance, coal|red terracotta=shut, barrier=falling. No door -> wall; inside one room -> no wall beside
     private fun gap(level: Level, x: Int, z: Int, alongX: Boolean): Block? {

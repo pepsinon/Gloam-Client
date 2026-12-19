@@ -24,8 +24,9 @@ object ClickGUIModule : Module(
     val timerPrefixes by BooleanSetting("Timer Prefixes", true, desc = "Labels like \"Rag:\" in front of timers; off hides them all, on leaves each timer's own toggle.")
     val clickGuiScale by NumberSetting("Click GUI Size", 2f, 1.0..4.0, 0.25, desc = "GUI scale the Click GUI is drawn at, whatever the video setting says.")
     val enableNotification by BooleanSetting("Chat notifications", true, desc = "Sends a message when you toggle a module with a keybind")
-    val clickGUIColor by ColorSetting("Color", Color(150, 65, 190), desc = "The color of the Click GUI.")
-    val menuFont by SelectorSetting("Menu Font", GloamFonts.MenuFont.GLOAM, desc = "Font in Gloam's menu: bundled Lato, or Minecraft's default font.")
+    // Renamed from "Color" so saved blue values are ignored and the purple default applies.
+    val clickGUIColor by ColorSetting("Theme Color", Color(150, 65, 190), desc = "The color of the Click GUI.")
+    val menuFont by SelectorSetting("Menu Font", GloamFonts.MenuFont.BOLD, desc = "Font in Gloam's menu: bundled Lato Bold, regular Lato, or Minecraft's default font.")
     private val action by ActionSetting("Open HUD Editor", desc = "Opens the HUD editor when clicked.") { mc.setScreenAndShow(HudManager) }
 
     val hypixelApiUrl by StringSetting("API url", "https://hypixel.odtheking.com/", 128, "The Hypixel API server to connect to.", placeholder = "https://hypixel.odtheking.com/").hide()

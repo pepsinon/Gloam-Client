@@ -1,5 +1,9 @@
 # What's New
 
+- Full Map On Load now also reveals doors between block-identified rooms, plus room names and true room sizes before you enter.
+- Theme color setting renamed to **Theme Color** so your old saved blue value no longer overrides the purple default.
+- Added a bundled **Lato Bold** font; it's now the default menu font (with regular Lato and Minecraft still selectable).
+
 - Removed the bundled Devgineer client code, entrypoint and mixins entirely.
 - Click GUI theme is now purple by default.
 - **Full Map On Load** now identifies rooms from real blocks in loaded chunks (WorldScan + room-core database) across all 36 grid positions, with no prediction.
