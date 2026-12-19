@@ -135,7 +135,7 @@ object Arrows : Module(
         }
     }
 
-    private val hitSoundDropdown by DropdownSetting("Hit Sound", desc = "Arrow Hit Sound.")
+    private val hitSoundDropdown by DropdownSetting("Hit Sound", true, desc = "Arrow Hit Sound.")
     enum class HitSound(private val label: String, val id: String) {
         CUSTOM("Custom", ""), NONE("None", ""), HARP("Harp", "block.note_block.harp"), PLING("Pling", "block.note_block.pling"),
         BELL("Bell", "block.note_block.bell"), CHIME("Chime", "block.note_block.chime"), BIT("Bit", "block.note_block.bit"),

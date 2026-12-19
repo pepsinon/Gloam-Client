@@ -7,10 +7,9 @@ import com.adm.clickgui.ui.Panel
 import com.adm.clickgui.ui.TextBox
 import com.adm.features.Category
 import com.adm.features.impl.render.ClickGUIModule
-import com.adm.utils.ui.compose.FocusRequester
-import com.adm.utils.ui.compose.UiHost
-import com.adm.utils.ui.compose.offset
-import com.adm.utils.ui.compose.size
+import com.adm.utils.ui.compose.*
+import com.adm.utils.render.roundedRect
+import com.adm.clickgui.ui.textCentered
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.network.chat.Component
@@ -36,6 +35,14 @@ object ClickGUI : AdmScreen(Component.literal("Click GUI")) {
             searchString, { searchString = it },
             placeholder = "Search...", maxLength = 18, centered = true, radius = 6f, focusRequester = searchFocus,
         ).size(SEARCH_W, SEARCH_H).offset({ virtualWidth / 2 - SEARCH_W / 2 }, { virtualHeight - SEARCH_FROM_BOTTOM })
+        Box()
+            .size(EDIT_W, SEARCH_H)
+            .offset({ virtualWidth / 2 + SEARCH_W / 2 + 6 }, { virtualHeight - SEARCH_FROM_BOTTOM })
+            .clickable { mc.setScreenAndShow(HudManager) }
+            .drawBehind { graphics ->
+                graphics.roundedRect(x, y, right, bottom, GuiTheme.surface.rgba, GuiTheme.RADIUS)
+                graphics.textCentered("Edit HUDs", x, y, right, bottom)
+            }
         for (category in stack) key(category) {
             Panel(category) { raise(category) }
         }
@@ -76,5 +83,6 @@ object ClickGUI : AdmScreen(Component.literal("Click GUI")) {
 
     private const val SEARCH_W = 120
     private const val SEARCH_H = 20
+    private const val EDIT_W = 64
     private const val SEARCH_FROM_BOTTOM = 45
 }

@@ -109,7 +109,8 @@ object AdmClickGui : Screen(Component.literal("GLOAM")) {
         val query = search.text.trim()
         val sx0 = vw / 2 - SEARCH_W / 2
         val sy0 = vh - SEARCH_BOTTOM
-        val overSearch = mx >= sx0 && mx < sx0 + SEARCH_W && my >= sy0 && my < sy0 + SEARCH_H
+        val ex0 = sx0 + SEARCH_W + 6
+        val overSearch = mx >= sx0 && mx < ex0 + EDIT_W && my >= sy0 && my < sy0 + SEARCH_H
         val top = if (overSearch || dragMove != null) null else panels.lastOrNull { it.bounds.contains(mx, my) }
         hoveredView = null
         tipText = null
@@ -125,6 +126,9 @@ object AdmClickGui : Screen(Component.literal("GLOAM")) {
         }
         ui.hoverEnabled = dragMove == null
         search.draw(ui, sx0, sy0, sx0 + SEARCH_W, sy0 + SEARCH_H, "Search...", centered = true, radius = 6f)
+        ui.g.fill(ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H, Theme.surface.rgba)
+        ui.textCentered("Edit HUDs", ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H)
+        ui.click(ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H) { mc.setScreenAndShow(com.adm.clickgui.HudManager) }
         ui.text("§lGLOAM", 6, vh - 14, ClickGUIModule.clickGUIColor.rgba)
         drawTooltip(ui)
         graphics.pose().popMatrix()
@@ -230,6 +234,7 @@ object AdmClickGui : Screen(Component.literal("GLOAM")) {
 
     private const val SEARCH_W = 120
     private const val SEARCH_H = 20
+    private const val EDIT_W = 64
     private const val SEARCH_BOTTOM = 45
     private const val TOOLTIP_DELAY = 500L
     private val TIP_CORNERS = Corners(Theme.RADIUS)
