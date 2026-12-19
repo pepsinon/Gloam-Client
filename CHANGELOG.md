@@ -1,5 +1,7 @@
 # What's New
 
+- Profile Viewer is now easy to open: **P** keybind, **Right Shift → Skyblock → Profile Viewer → Open Viewer**, or `/gloampv [name]` (also `/voidpv`; `/pv` stays with SkyBlockPv if installed).
+
 - Fixed the title screen "Join Hypixel" button: only one button is installed now, and it uses the current screen.
 - Disabled predicted doors while Full Map On Load is on, and map doors now use the configured wither/blood/fairy/normal colors instead of white.
 - Fixed a render crash from Sodium's chunk-build latch by disabling the latch automatically if Sodium's render list overflows.

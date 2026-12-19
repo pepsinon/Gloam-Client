@@ -61,7 +61,7 @@ object ModuleManager {
             PlayerDisplay, Highlight, GyroWand,
 
             ChatCommands, Ragnarock, SpringBoots, MenuKeybinds,
-            CommandKeybinds, SlotBinds, Splits, PetDisplay,
+            CommandKeybinds, SlotBinds, Splits, PetDisplay, ProfileViewer,
         )
         M4.start()
 
