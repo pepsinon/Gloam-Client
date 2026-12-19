@@ -122,6 +122,7 @@ object EngineerClient : ClientModInitializer {
             com.engineerclient.dungeon.Dungeonbreaker,
             com.engineerclient.dungeon.DungeonQueue,
             com.engineerclient.render.ItemAnimations,
+            com.engineerclient.misc.InvButtons,
         )
     }
 
