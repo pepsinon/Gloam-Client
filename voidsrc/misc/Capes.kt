@@ -23,6 +23,7 @@ import java.util.Optional
 /** Static capes for your own player. Client side only: other players never see them. */
 object Capes : Module(
     name = "Capes",
+    category = com.adm.features.Category.RENDER,
     description = "Lets you wear a cape of your own. Only you see it, not other players.",
     key = null,
 ) {

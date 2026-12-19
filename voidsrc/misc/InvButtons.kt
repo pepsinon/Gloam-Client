@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items
  */
 object InvButtons : Module(
     name = "Inventory Buttons",
+    category = com.adm.features.Category.SKYBLOCK,
     description = "Command buttons above and below your inventory.",
     key = null,
     toggled = true,
