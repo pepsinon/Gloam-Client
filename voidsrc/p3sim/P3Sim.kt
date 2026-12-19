@@ -276,10 +276,7 @@ object P3Sim : Module(
                     if (single != null) it.bounds(single.x, single.y - single.height - 4, single.width, single.height) else it.bounds(w - 164, 4, 160, 16)
                 }.build()
                 widgets.add(ads)
-                val realms = buttons.firstOrNull { key(it) == "menu.online" } ?: return@safely
-                widgets.remove(realms)
-                widgets.add(Button.builder(Component.literal("Join Hypixel")) { com.engineerclient.misc.RandomStuff.joinHypixel(screen) }
-                    .bounds(realms.x, realms.y, realms.width, realms.height).build())
+                // The Join Hypixel button is installed once by GloamTitleScreenMixin; don't add a second one here.
             }
             // Esc menu: ADS button replaces Open to LAN (or under Save and Quit); menu shifted so centred cursor is on it
             if (screen is net.minecraft.client.gui.screens.PauseScreen && inSim) EngineerClient.safely("p3sim pause button") {

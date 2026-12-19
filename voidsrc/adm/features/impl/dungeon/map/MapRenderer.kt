@@ -98,17 +98,26 @@ private fun GuiGraphicsExtractor.drawDoors(doors: Collection<DungeonDoor>) {
         val across = door.rotation == DoorRotation.Horizontal
         val w = if (across) gap else width
         val h = if (across) width else gap
+        val color = mapDoorColor(door.type)
         if (whole) {
             val left = x + if (across) s else inset.toInt()
             val top = y + if (across) inset.toInt() else s
-            fill(left, top, left + w, top + h, door.color.rgba)
+            fill(left, top, left + w, top + h, color)
         } else {
             pose().pushMatrix()
             pose().translate(x + if (across) s.toFloat() else inset, y + if (across) inset else s.toFloat())
-            fill(0, 0, w, h, door.color.rgba)
+            fill(0, 0, w, h, color)
             pose().popMatrix()
         }
     }
+}
+
+// Map doors use the configured door colors instead of the scanner's placeholder white.
+private fun mapDoorColor(type: DoorType): Int = when (type) {
+    DoorType.Wither -> DungeonMap.witherDoorColor.rgba
+    DoorType.Blood -> DungeonMap.bloodDoorColor.rgba
+    DoorType.Fairy -> DungeonMap.fairyDoorColor.rgba
+    else -> DungeonMap.normalDoorColor.rgba
 }
 
 private fun GuiGraphicsExtractor.drawUnknowns(hints: Collection<DungeonTile>, rooms: Collection<DungeonRoom>, shift: Float) {

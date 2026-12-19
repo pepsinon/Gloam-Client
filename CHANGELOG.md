@@ -1,5 +1,10 @@
 # What's New
 
+- Fixed the title screen "Join Hypixel" button: only one button is installed now, and it uses the current screen.
+- Disabled predicted doors while Full Map On Load is on, and map doors now use the configured wither/blood/fairy/normal colors instead of white.
+- Fixed a render crash from Sodium's chunk-build latch by disabling the latch automatically if Sodium's render list overflows.
+- Fixed the bundled bold font path so Lato Bold actually loads.
+
 - Full Map On Load now also reveals doors between block-identified rooms, plus room names and true room sizes before you enter.
 - Theme color setting renamed to **Theme Color** so your old saved blue value no longer overrides the purple default.
 - Added a bundled **Lato Bold** font; it's now the default menu font (with regular Lato and Minecraft still selectable).

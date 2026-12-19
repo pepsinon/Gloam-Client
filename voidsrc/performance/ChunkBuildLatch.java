@@ -51,7 +51,11 @@ public final class ChunkBuildLatch {
    }
 
    // runs the current renderer's armed latch; the latch, or null when none ran
+   // Some Sodium builds overflow their render list when the latch runs; never take the game down for this optimization.
+   private static boolean disabled;
+
    public static @Nullable LatchAccess run(int site) {
+      if (disabled) return null;
       SodiumWorldRenderer r = SodiumWorldRenderer.instanceNullable();
       if (r == null || !((Object)r instanceof SodiumRendererAccess access)) {
          return null;
@@ -60,7 +64,14 @@ public final class ChunkBuildLatch {
       if (!((Object)rsm instanceof LatchAccess latch) || !latch.ec$latchArmed()) {
          return null;
       }
-      latch.ec$latch(access.ec$uniformBufferManager(), site);
+      try {
+         latch.ec$latch(access.ec$uniformBufferManager(), site);
+      } catch (Throwable t) {
+         disabled = true;
+         ChunkBuildLatch.clearCulled();
+         System.err.println("[gloam] disabled chunk build latch after " + t);
+         return null;
+      }
       return latch;
    }
 

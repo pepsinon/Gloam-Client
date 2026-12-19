@@ -15,6 +15,7 @@ import com.adm.features.Module
 import com.adm.features.impl.dungeon.map.DoorEdits
 import com.adm.features.impl.dungeon.map.DoorGraph
 import com.adm.features.impl.dungeon.map.DoorScan
+import com.adm.features.impl.dungeon.map.DungeonMap
 import com.adm.features.impl.dungeon.map.DungeonScan
 import com.adm.features.impl.dungeon.map.tile.DoorType
 import com.adm.features.impl.dungeon.map.tile.DungeonDoor
@@ -144,7 +145,7 @@ object DoorHighlight : Module(
             if (!DungeonUtils.inClear) return@on
             val style = DoorOutline.style(BoxStyle.FILLED_OUTLINE)
             // certainDoors() is an identity-cached snapshot (a few field reads): read every frame so a new prediction pass is seen now
-            val predicted = if (predictedDoors) MapPrediction.certainDoors() else emptyList()
+            val predicted = if (predictedDoors && !DungeonMap.fullMapOnLoad) MapPrediction.certainDoors() else emptyList()
             val doorsVersion = DoorEdits.version
             val predictedVersion = if (predictedDoors) MapPrediction.certainDoorsVersion else 0
             val roomVersion = DungeonRoom.version
@@ -272,7 +273,7 @@ object DoorHighlight : Module(
             val d = player.distanceToSqr(door.worldX + 0.5, 70.0, door.worldZ + 0.5)
             if (d < bestDist) { bestDist = d; best = door; bestLock = lock }
         }
-        if (predictedDoors) for (door in MapPrediction.certainDoors()) {
+        if (predictedDoors && !DungeonMap.fullMapOnLoad) for (door in MapPrediction.certainDoors()) {
             if (scannedDoors.contains(spot(door))) continue
             val lock = traceable(door) ?: continue
             val d = player.distanceToSqr(door.worldX + 0.5, 70.0, door.worldZ + 0.5)
