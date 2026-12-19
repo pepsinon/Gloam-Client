@@ -1,5 +1,7 @@
 # What's New
 
+- Bundled **SkyBlockPv 1.10.1** — the modern profile viewer now ships inside Gloam and owns `/pv`. The old EC-style viewer remains at `/gloampv` and `/voidpv` (and **P**).
+
 - Added in-GUI setting profiles: Right Shift → Click GUI → Profiles (also `/gloam profile save|load|delete|list`).
 - Added a Join Hypixel keybind (**J**) as a fallback for the title-screen button.
 - Fixed the updater: releases now publish `update.json` and the client checks the latest release.

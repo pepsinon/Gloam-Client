@@ -258,6 +258,9 @@ dependencies {
     // Catharsis (MIT) bundled so SkyBlock legacy resource packs work without a separate install.
     "include"("Catharsis:Catharsis:1.0.0-beta.23-26.3")
 
+    // SkyBlockPv (MIT with attribution) bundled: the modern profile viewer behind /pv.
+    "include"("SkyBlockPv:SkyBlockPv:1.10.1-26.3")
+
     // xz (LZMA2) for ADR recordings: ~half gzip size; shipped in jar.
     implementation("org.tukaani:xz:1.10")
     "include"("org.tukaani:xz:1.10")

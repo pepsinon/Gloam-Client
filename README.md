@@ -13,4 +13,8 @@ Gloam Client is a mod meant for hypixel skyblock to provide mainly dungeon featu
 
 Releases are only for versioned public downloads; the artifact is the quickest way to get a dev build.
 
+# Bundled third-party mods
+
+Gloam bundles **Catharsis** (MIT) for SkyBlock resource packs and **SkyBlockPv** (SkyBlockPv License v1.1 / MIT with attribution) as the modern `/pv` profile viewer. Portions of this code are from the SkyBlockPv mod: https://github.com/meowdding/skyblock-pv
+
 # Licence
