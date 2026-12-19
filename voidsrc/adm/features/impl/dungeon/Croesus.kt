@@ -66,7 +66,7 @@ object Croesus : Module(
         width to lines.size * 9
     }.withStateHash { if (openedLines.isEmpty() || mc.gui.screen() != null) 0L else System.identityHashCode(openedLines).toLong() }
 
-    private val croesusHud by HUD("Croesus Chest HUD", "Displays all chest contents with prices, sorted by profit.") {
+    private val croesusHud by HUD("Croesus Chest HUD", "Displays all chest contents with prices, sorted by profit.", false) {
         if (!it) return@HUD 0 to 0
         drawChests(sampleChests)
     }.withStateHash { 0L }
@@ -493,23 +493,25 @@ object Croesus : Module(
         }
     }
 
-    private fun GuiGraphicsExtractor.drawChests(
-list: List<Chest>): Pair<Int, Int> {
-        val nameWidth = getStringWidth("Diamond ")
-        val full = !minimized
+    // Two columns: chest name and profit on the left, each reward with its value on the right.
+    private fun GuiGraphicsExtractor.drawChests(list: List<Chest>): Pair<Int, Int> {
+        val leftWidth = (list.maxOfOrNull { getStringWidth(it.title.string) } ?: 0)
+            .coerceAtLeast(getStringWidth("Profit: -0"))
+            .coerceAtLeast(getStringWidth("Diamond "))
+            + 8
         var y = 0
         var width = 0
         for (chest in list) {
             text(chest.title.visualOrderText, 0, y)
-            val w = nameWidth + textDim(chest.profitLine, nameWidth, y).first
-            if (w > width) width = w
-            y += 9
-            if (full) for (line in chest.rewardLines) {
-                val dim = textDim(line, 0, y)
+            val profit = textDim(chest.profitLine, 0, y + 9)
+            if (profit.first > width) width = profit.first
+            var rightY = y
+            if (!minimized) for (line in chest.rewardLines) {
+                val dim = textDim(line.trimStart(), leftWidth, rightY)
                 if (dim.first > width) width = dim.first
-                y += dim.second
+                rightY += dim.second
             }
-            y += 2
+            y = maxOf(y + 20, rightY) + 3
         }
         return width to y
     }
