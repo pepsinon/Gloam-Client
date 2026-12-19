@@ -124,6 +124,11 @@ object DungeonSplits : Module(
         .withDependency { showCrushInfo.enabled }
     private val pillarOutline = registerSetting(BooleanSetting("Pillar Outline", true, desc = "The square the hitbox has to fit inside, at the height of the pillar's bottom, with each hitbox."))
         .withDependency { showCrushInfo.enabled }
+    private val crushLine = registerSetting(
+        BooleanSetting("Crush Line Highlight", false, desc = "Highlights the round bottom face of the pillar Storm is under - the part that crushes him - only during the Storm phase.")
+    )
+    private val crushLineColor = registerSetting(ColorSetting("Crush Line Color", Color(255, 255, 85, 0.5f), true, desc = "Colour of the crush line highlight."))
+        .withDependency { crushLine.enabled }
     private val insideColor = registerSetting(ColorSetting("Inside Color", Color(85, 255, 85, 0.25f), true, desc = "Hitbox colour when the check had him inside the zone."))
         .withDependency { showCrushInfo.enabled }
     private val outsideColor = registerSetting(ColorSetting("Outside Color", Color(255, 85, 85, 0.25f), true, desc = "Hitbox colour when the check had him outside it."))
@@ -405,6 +410,7 @@ object DungeonSplits : Module(
         }
         on<RenderExtractEvent> {
             if (enabled && showCrushInfo.enabled) with(crushView) { render(hitboxSeconds.value, hitboxMargins.enabled, pillarOutline.enabled, insideColor.value, outsideColor.value) }
+            if (enabled && crushLine.enabled) with(crushView) { renderCrushLine(crushLineColor.value) }
         }
 
         on<EntityEvent.Remove> {

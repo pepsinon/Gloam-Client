@@ -28,7 +28,7 @@ class StormCrushView {
     // (the volatile-streak rule draws those frames on the per-frame path)
     private val layer = OverlayLayer(OverlayOwner.STORM_CRUSH, "crush")
 
-    fun reset() { lastStep.clear(); snapshots.clear() }
+    fun reset() { lastStep.clear(); snapshots.clear(); bottoms.clear() }
 
     fun inArena(): Boolean = mc.player?.let { ARENA.contains(it.position()) } == true
 
@@ -68,6 +68,34 @@ class StormCrushView {
         if (!margins) return
         for (s in snapshots) {
             drawText(label(s), Vec3((s.box.minX + s.box.maxX) / 2, s.box.maxY + 0.5, (s.box.minZ + s.box.maxZ) / 2), 1f, false)
+        }
+    }
+
+    // Round bottom layer of the pillar Storm is under: the face that comes down on him.
+    private val bottoms = HashMap<StormCrush.Pillar, Pair<Int?, Long>>()
+
+    fun RenderExtractEvent.renderCrushLine(color: Color) {
+        if (com.engineerclient.dungeon.F7Boss.stormAt == null || com.engineerclient.dungeon.F7Boss.goldorAt != null
+            || com.engineerclient.dungeon.F7Boss.ended) return
+        val level = mc.level ?: return
+        val at = read()?.at ?: return
+        val pillar = StormCrush.PILLARS.firstOrNull {
+            at.x >= it.minX && at.x < it.minX + StormCrush.PILLAR && at.z >= it.minZ && at.z < it.minZ + StormCrush.PILLAR
+        } ?: return
+        val now = System.currentTimeMillis()
+        val cached = bottoms[pillar]
+        val bottom: Int = if (cached != null && cached.first != null && now - cached.second < 250) cached.first!!
+            else bottomOf(level, pillar)?.also { bottoms[pillar] = it to now } ?: return
+        val rgba = color.rgba
+        layer.drawContent(this) { batch ->
+            val y = bottom.toDouble()
+            for (dx in -3..3) for (dz in -3..3) {
+                // Rounded 7x7 pillar cross-section.
+                if (dx * dx + dz * dz > 12.25) continue
+                val x = (pillar.minX + 3 + dx).toDouble()
+                val z = (pillar.minZ + 3 + dz).toDouble()
+                batch.filled(x, y - 0.05, z, x + 1, y + 0.02, z + 1, rgba, depth = false)
+            }
         }
     }
 
