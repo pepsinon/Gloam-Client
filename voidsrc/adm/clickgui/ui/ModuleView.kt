@@ -7,6 +7,7 @@ import com.adm.clickgui.blend
 import com.adm.clickgui.dimmer
 import com.adm.clickgui.lighter
 import com.adm.clickgui.settings.RenderableSetting
+import com.adm.features.BanRisk
 import com.adm.features.Module
 import com.adm.utils.ui.compose.*
 
@@ -41,6 +42,7 @@ private fun ModuleHeader(module: Module, onExpand: () -> Unit) {
             val glow = hover.value
             if (glow > 0f) fill = blend(fill, blend(background.lighter(1.4f), accent.dimmer(0.8f), lit), glow)
             graphics.fill(x, y, right, bottom, fill)
-            graphics.textCentered(module.name, x, y, right, bottom)
+            graphics.textCentered(module.name, x, y, right, bottom,
+                if (BanRisk.riskyModule(module.name)) BanRisk.RED else com.adm.utils.Colors.WHITE.rgba)
         }
 }

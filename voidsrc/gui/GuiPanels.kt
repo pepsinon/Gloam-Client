@@ -158,7 +158,8 @@ class ModuleView(val module: Module) {
             headerColor = color
         }
         ui.g.fill(x, y, x + Theme.WIDTH, y + Theme.MODULE, headerColor)
-        ui.text(module.name, x + nameX, y + (Theme.MODULE - 8) / 2)
+        ui.text(module.name, x + nameX, y + (Theme.MODULE - 8) / 2,
+            if (com.adm.features.BanRisk.riskyModule(module.name)) com.adm.features.BanRisk.RED else Theme.WHITE)
         if (views.isNotEmpty()) ui.text(if (expanded) "-" else "+", x + if (expanded) minusX else plusX, y + (Theme.MODULE - 8) / 2, 0x80FFFFFF.toInt())
         ui.tooltip(x, y, x + Theme.WIDTH, y + Theme.MODULE, module.description)
         ui.click(x, y, x + Theme.WIDTH, y + Theme.MODULE, right = { if (views.isNotEmpty()) expanded = !expanded }) { module.toggle() }

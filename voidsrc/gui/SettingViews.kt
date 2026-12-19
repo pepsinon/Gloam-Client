@@ -38,7 +38,8 @@ abstract class SettingView(base: RenderableSetting<*>) {
     protected fun rowHeight(control: Int, min: Int = Theme.SETTING) = wrapped.height(room(control), min)
 
     protected fun label(ui: Ui, x: Int, y: Int, h: Int, control: Int = 0, color: Int = Theme.WHITE) {
-        wrapped.draw(ui.g, x + Theme.PAD, y, h, room(control), color)
+        val shown = if (com.adm.features.BanRisk.riskySetting(setting.name)) com.adm.features.BanRisk.RED else color
+        wrapped.draw(ui.g, x + Theme.PAD, y, h, room(control), shown)
         ui.tooltip(x, y, x + Theme.WIDTH, y + h, setting.description)
     }
 
