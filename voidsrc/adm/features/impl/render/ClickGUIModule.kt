@@ -29,8 +29,8 @@ object ClickGUIModule : Module(
     val enableNotification by BooleanSetting("Chat notifications", true, desc = "Sends a message when you toggle a module with a keybind")
     // Renamed from "Color" so saved blue values are ignored and the purple default applies.
     val clickGUIColor by ColorSetting("Theme Color", Color(150, 65, 190), desc = "The color of the Click GUI.")
-    // Renamed from "Menu Font": forces the bold default even if an older saved value exists.
-    val menuFont by SelectorSetting("Menu Font Style", GloamFonts.MenuFont.BOLD, desc = "Font in Gloam's menu: bundled Lato Bold, regular Lato, or Minecraft's default font.")
+    // Renamed so older saved font values are ignored; defaults to Minecraft's font.
+    val menuFont by SelectorSetting("Interface Font", GloamFonts.MenuFont.MINECRAFT, desc = "Font in Gloam's menu: Minecraft's default, bundled Lato Bold, or regular Lato.")
     private val action by ActionSetting("Open HUD Editor", desc = "Opens the HUD editor when clicked.") { mc.setScreenAndShow(HudManager) }
 
     // Whole-setting profiles: e.g. "dungeons" and "kuudra".
