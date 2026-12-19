@@ -73,8 +73,8 @@ fun GuiGraphicsExtractor.fillRoom(room: DungeonRoom, color: Int) {
 fun GuiGraphicsExtractor.renderMap(rooms: Collection<DungeonRoom>, doors: Collection<DungeonDoor>, pathHints: Collection<DungeonTile>, live: Boolean = true) {
     drawDoors(doors)
     for (room in rooms) {
-        if (!room.isViewable) continue
-        val color = (if (live) com.engineerclient.mimic.MimicFinder.roomColor(room) else null) ?: if (room.mapSeen || room.type == RoomType.ENTRANCE) roomTypeColor(room.type) else DungeonMap.pendingRoomColor
+        if (!room.isViewable && !DungeonMap.fullMapOnLoad) continue
+        val color = (if (live) com.engineerclient.mimic.MimicFinder.roomColor(room) else null) ?: if (room.mapSeen || room.type == RoomType.ENTRANCE || DungeonMap.fullMapOnLoad) roomTypeColor(room.type) else DungeonMap.pendingRoomColor
         fillRoom(room, color.rgba)
     }
     val shift = MapSizes.shift()

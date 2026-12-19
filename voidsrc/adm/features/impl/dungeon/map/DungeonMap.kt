@@ -17,7 +17,6 @@ import com.adm.utils.skyblock.dungeon.DungeonUtils
 import com.engineerclient.lcm.LcmStyle
 import com.engineerclient.mapicons.MapSizes
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.world.item.MapItem
 
 object DungeonMap : Module(
     name = "Dungeon Map",
@@ -137,7 +136,6 @@ object DungeonMap : Module(
         } else {
             pose.translate(DungeonScan.startX.toFloat(), DungeonScan.startY.toFloat())
             pose.scale(DungeonScan.roomSize / 16f)
-            if (fullMapOnLoad) drawFullMapFromPixels(g)
             g.renderMap(DungeonScan.rooms, DungeonScan.doors.values, DungeonScan.pathHints)
             if (!DungeonUtils.inBoss) {
                 if (io.github.aeterna.gui.RetainedHudCache.capturingLayer() == io.github.aeterna.gui.RetainedHudCache.LAYER_ENGINEER_HUDS) {
@@ -149,40 +147,6 @@ object DungeonMap : Module(
         }
         pose.popMatrix()
         return fullSize
-    }
-
-    // Map item data is authoritative; packet cache is the fallback.
-    private fun fullMapPixels(): ByteArray? {
-        val level = mc.level ?: return MapScan.pixels
-        val inventory = mc.player?.inventory ?: return MapScan.pixels
-        for (slot in 0 until inventory.containerSize) {
-            val stack = inventory.getItem(slot)
-            if (stack.item !is MapItem) continue
-            val data = MapItem.getSavedData(stack, level) ?: continue
-            if (data.colors.size >= 128 * 128) return data.colors
-        }
-        return MapScan.pixels
-    }
-
-    // Draws every room the server's map data contains, including rooms Hypixel marks undiscovered.
-    // This is the real map, not a prediction: pixel values come straight from MapItemData packets.
-    private fun drawFullMapFromPixels(g: GuiGraphicsExtractor) {
-        val pixels = fullMapPixels() ?: return
-        val room = MapSizes.room()
-        for (tile in 0 until 36) {
-            val col = tile % 6
-            val row = tile / 6
-            val px = DungeonScan.startX + col * DungeonScan.roomGap
-            val pz = DungeonScan.startY + row * DungeonScan.roomGap
-            if (px !in 0 until 128 || pz !in 0 until 128) continue
-            val color = pixels[pz * 128 + px]
-            if (color == 0.toByte()) continue // outside the dungeon
-            val shown = if (color == (-1).toByte()) unknownRoomColor
-                        else roomTypeColor(RoomType.fromMapColor(color) ?: RoomType.UNKNOWN)
-            val left = col * MapSizes.TILE
-            val top = row * MapSizes.TILE
-            g.fill(left, top, left + room, top + room, shown.rgba)
-        }
     }
 
     private class Shared(val playerName: String, val roomName: String, val tiles: ArrayList<IVec2>, val foundSecrets: Int?)

@@ -9,6 +9,7 @@ import com.adm.events.TickEvent
 import com.adm.events.core.on
 import com.adm.features.impl.dungeon.map.tile.DungeonRoom
 import com.adm.features.impl.dungeon.map.tile.RoomData
+import com.adm.features.impl.dungeon.map.DungeonMap
 import com.adm.features.impl.dungeon.map.tile.RoomShape
 import com.adm.features.impl.render.ClickGUIModule
 import com.adm.utils.IVec2
@@ -79,6 +80,17 @@ object WorldScan {
                 else {
                     pendingDrainActive = false
                     pending.clear()
+                }
+            }
+            // Full Map On Load: sweep all 36 room-center chunks so every position that has
+            // finished loading gets identified from real blocks, even if its CHUNK_LOAD was missed.
+            if (DungeonMap.fullMapOnLoad && DungeonUtils.inDungeons && !DungeonUtils.inBoss) {
+                val level = mc.level
+                if (level != null) for (cz in -12..-2 step 2) for (cx in -12..-2 step 2) {
+                    val tile = DungeonScan.tiles[(cz / 2 + 6) * 6 + cx / 2 + 6]
+                    if (tile.room?.data != null) continue
+                    val chunk = level.chunkSource.getChunk(cx, cz, ChunkStatus.FULL, false) ?: continue
+                    scan(chunk)
                 }
             }
             if (!refreshDue) return@on

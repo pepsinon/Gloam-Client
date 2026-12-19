@@ -285,6 +285,8 @@ object MapPrediction {
     // packets with mc.execute; WorldScan/DoorScan run on tick/frame), so view() can't see it change mid-read. Was a CME
     // catch "retry next tick" from when map packets were read off-thread; the race is gone at its source.
     private fun update(): Boolean {
+        // Full Map On Load uses real WorldScan rooms only; never compute or draw predictions.
+        if (DungeonMap.fullMapOnLoad) return false
         if (!on || !DungeonMap.enabled || !supported()) {
             if (lastKey.isNotEmpty()) { lastKey = ""; generation.incrementAndGet() }
             return false
