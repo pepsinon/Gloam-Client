@@ -12,7 +12,6 @@ object PvCommand {
             add(Commodore("pv") { runs { name: GreedyString? -> open(name) } })
         }
         add(Commodore("gloampv") { runs { name: GreedyString? -> open(name) } })
-        add(Commodore("voidpv") { runs { name: GreedyString? -> open(name) } })
     }
 
     private fun open(arg: GreedyString?) {
