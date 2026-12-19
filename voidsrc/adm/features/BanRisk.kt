@@ -27,6 +27,7 @@ object BanRisk {
     @JvmField
     val settings: Set<String> = setOf(
         "Full Map On Load",
+        "Close Secret Chest Instantly",
     )
 
     @JvmStatic
