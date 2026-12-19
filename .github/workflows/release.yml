@@ -110,6 +110,14 @@ jobs:
           echo "mc_version=$MC_VERSION" >> "$GITHUB_OUTPUT"
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Create update manifest
+        run: |
+          SHA=$(sha256sum "${{ steps.package.outputs.asset }}" | cut -d' ' -f1)
+          NOTE=$(sed -n '/What.s New/,/Gloam Client for Minecraft/p' release-notes.md | head -n -1 | tr '\n' ' ' | cut -c1-160)
+          if [ -z "$NOTE" ]; then NOTE="New Gloam Client release"; fi
+          jq -n --arg version "${{ steps.version.outputs.mod_version }}" --arg note "$NOTE" --arg sha "$SHA" \
+            '{version:$version, note:$note, hard:"", now:"", sha256:$sha}' > update.json
+
       - name: Publish GitHub release
         id: publish
         uses: softprops/action-gh-release@v2
@@ -117,7 +125,9 @@ jobs:
           tag_name: ${{ steps.package.outputs.release_tag }}
           name: Gloam Client ${{ steps.package.outputs.release_tag }}
           body_path: release-notes.md
-          files: ${{ steps.package.outputs.asset }}
+          files: |
+            ${{ steps.package.outputs.asset }}
+            update.json
           fail_on_unmatched_files: true
           make_latest: true
 

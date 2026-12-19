@@ -21,7 +21,7 @@ import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.time.Duration
 
-// Release publishes update.json beside jar (releases/download/release-<mc>/update.json): {version, note, hard, now, sha256, sha256Dev}. Read at launch + every 15 min; failed read silent.
+// Release publishes update.json beside jar (releases/latest/download/update.json): {version, note, hard, now, sha256, sha256Dev}. Read at launch + every 15 min; failed read silent.
 // soft (< version): one chat line on server join, once per version. hard (< hard, or any other release commit): red block every launch until updated. now (< now): immediately mid-game (red line, title, ping) + every join.
 // Off in dev builds (version = date+commit, self-updating). /gloam update: jar link; /gloam update install: download, verify sha256, swap on exit.
 object UpdateCheck {
@@ -85,7 +85,7 @@ object UpdateCheck {
             val http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build()
             while (true) {
                 runCatching {
-                    val req = HttpRequest.newBuilder(URI.create("$REPO/releases/download/release-$mc/update.json")).timeout(Duration.ofSeconds(15)).GET().build()
+                    val req = HttpRequest.newBuilder(URI.create("$REPO/releases/latest/download/update.json")).timeout(Duration.ofSeconds(15)).GET().build()
                     val res = http.send(req, HttpResponse.BodyHandlers.ofString())
                     if (res.statusCode() == 200) parse(res.body())?.let { u ->
                         found = u

@@ -5,7 +5,10 @@ import com.adm.clickgui.ClickGUI
 import com.adm.clickgui.GloamFonts
 import com.adm.clickgui.HudManager
 import com.adm.clickgui.settings.AlwaysActive
+import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.*
+import com.adm.config.Profiles
+import com.engineerclient.misc.RandomStuff
 import com.adm.events.*
 import com.adm.events.core.on
 import com.adm.features.Category
@@ -26,8 +29,28 @@ object ClickGUIModule : Module(
     val enableNotification by BooleanSetting("Chat notifications", true, desc = "Sends a message when you toggle a module with a keybind")
     // Renamed from "Color" so saved blue values are ignored and the purple default applies.
     val clickGUIColor by ColorSetting("Theme Color", Color(150, 65, 190), desc = "The color of the Click GUI.")
-    val menuFont by SelectorSetting("Menu Font", GloamFonts.MenuFont.BOLD, desc = "Font in Gloam's menu: bundled Lato Bold, regular Lato, or Minecraft's default font.")
+    // Renamed from "Menu Font": forces the bold default even if an older saved value exists.
+    val menuFont by SelectorSetting("Menu Font Style", GloamFonts.MenuFont.BOLD, desc = "Font in Gloam's menu: bundled Lato Bold, regular Lato, or Minecraft's default font.")
     private val action by ActionSetting("Open HUD Editor", desc = "Opens the HUD editor when clicked.") { mc.setScreenAndShow(HudManager) }
+
+    // Whole-setting profiles: e.g. "dungeons" and "kuudra".
+    private val profileDrop by DropdownSetting("Profiles", false, desc = "Save and switch whole setting sets.")
+    private val profileName by StringSetting("Profile Name", "dungeons", 32, "Name for Save / Load / Delete.", placeholder = "dungeons").withDependency { profileDrop }
+    private val saveProfile by ActionSetting("Save Profile", desc = "Saves every module setting under this name.") {
+        if (Profiles.valid(profileName)) { Profiles.save(profileName); modMessage("§aSaved profile §f$profileName§a.") }
+        else modMessage("§cUse letters, digits, _ or -.")
+    }.withDependency { profileDrop }
+    private val loadProfile by ActionSetting("Load Profile", desc = "Loads every module setting from this name.") {
+        if (Profiles.load(profileName)) modMessage("§aLoaded profile §f$profileName§a.") else modMessage("§cProfile not found.")
+    }.withDependency { profileDrop }
+    private val deleteProfile by ActionSetting("Delete Profile", desc = "Deletes this saved setting set.") {
+        if (Profiles.delete(profileName)) modMessage("§aDeleted profile §f$profileName§a.") else modMessage("§cProfile not found.")
+    }.withDependency { profileDrop }
+
+    // Fallback if the title-screen button is obscured by another mod.
+    private val joinKey by KeybindSetting("Join Hypixel Key", InputConstants.KEY_J, desc = "Joins Hypixel from anywhere.").onPress {
+        mc.gui.screen()?.let(RandomStuff::joinHypixel)
+    }
 
     val hypixelApiUrl by StringSetting("API url", "https://hypixel.odtheking.com/", 128, "The Hypixel API server to connect to.", placeholder = "https://hypixel.odtheking.com/").hide()
     val pvTiming by BooleanSetting("PV timing log", false, desc = "Logs profile viewer load times.").hide()

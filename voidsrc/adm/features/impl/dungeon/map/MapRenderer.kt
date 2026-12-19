@@ -93,6 +93,14 @@ private fun GuiGraphicsExtractor.drawDoors(doors: Collection<DungeonDoor>) {
     val inset = (s - width) / 2f
     val whole = (s - width) % 2 == 0
     for (door in doors) {
+        // Full Map On Load should only show connections between rooms we actually identified.
+        if (DungeonMap.fullMapOnLoad) {
+            val here = door.position.z * 6 + door.position.x
+            val other = here + if (door.rotation == DoorRotation.Horizontal) 1 else 6
+            val a = DungeonScan.tiles.getOrNull(here)?.room
+            val b = DungeonScan.tiles.getOrNull(other)?.room
+            if (a?.data == null || b?.data == null) continue
+        }
         val x = door.position.x * GRID
         val y = door.position.z * GRID
         val across = door.rotation == DoorRotation.Horizontal

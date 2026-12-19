@@ -1,5 +1,10 @@
 # What's New
 
+- Added in-GUI setting profiles: Right Shift → Click GUI → Profiles (also `/gloam profile save|load|delete|list`).
+- Added a Join Hypixel keybind (**J**) as a fallback for the title-screen button.
+- Fixed the updater: releases now publish `update.json` and the client checks the latest release.
+- Menu Font setting renamed to force Lato Bold as default; Full Map On Load marked red with a ban-risk warning; map doors to unidentified rooms are hidden.
+
 - Profile Viewer is now easy to open: **P** keybind, **Right Shift → Skyblock → Profile Viewer → Open Viewer**, or `/gloampv [name]` (also `/voidpv`; `/pv` stays with SkyBlockPv if installed).
 
 - Fixed the title screen "Join Hypixel" button: only one button is installed now, and it uses the current screen.

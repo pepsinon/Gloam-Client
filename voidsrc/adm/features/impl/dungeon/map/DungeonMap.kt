@@ -69,7 +69,7 @@ object DungeonMap : Module(
     val unknownDoorColor by ColorSetting("Unknown Door", Color(40, 40, 40).darker(), true, desc = "Color of doors with no discovered room on the other side.").withDependency { doorDropdown }
 
     val disablePred by BooleanSetting("Disable Prediction", false, desc = "Disables special-column room type prediction.")
-    val fullMapOnLoad by BooleanSetting("Full Map On Load", false, desc = "Shows the full map from the dungeon map item as soon as you load in, including undiscovered rooms. No prediction.")
+    val fullMapOnLoad by BooleanSetting("Full Map On Load", false, desc = "§cBAN RISK: reveals all dungeon rooms from loaded chunks the second you join. Hypixel may punish this. Use at your own risk.")
     private val allowWebsocket by BooleanSetting("Parse map websocket", true, desc = "Parses the websocket data from your teammates update dungeon secrets in real time.")
 
     private val exampleRooms by lazy { buildExampleRooms() }
