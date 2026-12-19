@@ -27,6 +27,7 @@ object ClickGUIModule : Module(
     val timerPrefixes by BooleanSetting("Timer Prefixes", true, desc = "Labels like \"Rag:\" in front of timers; off hides them all, on leaves each timer's own toggle.")
     val clickGuiScale by NumberSetting("Click GUI Size", 2f, 1.0..4.0, 0.25, desc = "GUI scale the Click GUI is drawn at, whatever the video setting says.")
     val enableNotification by BooleanSetting("Chat notifications", true, desc = "Sends a message when you toggle a module with a keybind")
+    val conflictWarnings by BooleanSetting("Show Conflict Warnings", true, desc = "Tells you once per session when an installed mod overlaps with a Gloam feature.")
     // Renamed from "Color" so saved blue values are ignored and the purple default applies.
     val clickGUIColor by ColorSetting("Theme Color", Color(150, 65, 190), desc = "The color of the Click GUI.")
     // Renamed so older saved font values are ignored; defaults to Minecraft's font.
