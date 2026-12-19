@@ -22,7 +22,7 @@ object Placement {
     // kept out of panels, opened on their own
     val HIDDEN = setOf("POV Previews")
 
-    val PANELS = listOf("Dungeons", "Clear", "F7/M7 Boss", "Skyblock", "Render", "Inventory", "Performance", "AscentClient", "Devgineer Client", "Ashley Client", "M4")
+    val PANELS = listOf("Dungeons", "Clear", "F7/M7 Boss", "Skyblock", "Render", "Inventory", "Performance", "M4")
 
     fun home(name: String): Pair<Int, Int> {
         val i = PANELS.indexOf(name).coerceAtLeast(0)
@@ -53,11 +53,6 @@ object Placement {
     private val order: List<String> by lazy { lists.flatMap { it.second } }
 
     fun of(module: Module): String {
-        // addon modules: own panel named by their category
-        when (module.category.name) {
-            "Ascent Client" -> return "AscentClient"
-            "Devgineer Client", "Ashley Client" -> return module.category.name
-        }
         byName[module.name]?.let { return it }
         return when (module.category) {
             Category.DUNGEON -> "Clear"

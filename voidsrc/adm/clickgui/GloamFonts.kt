@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier
 /** Font used by Gloam's click GUI. The bundled font is defined in assets/gloam-client/font/menu.json. */
 object GloamFonts {
     enum class MenuFont(private val label: String) {
-        MINECRAFT("Minecraft"), GLOAM("Gloam (Montserrat)");
+        MINECRAFT("Minecraft"), GLOAM("Gloam (Lato)");
         override fun toString() = label
     }
 
