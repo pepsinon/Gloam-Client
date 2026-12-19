@@ -224,6 +224,7 @@ sourceSets.test {
 
 repositories {
     mavenCentral()
+    flatDir { dirs("libs") }
     google()
     maven("https://jitpack.io") { content { includeGroup("com.github.stivais") } }
     maven("https://maven.terraformersmc.com/") { content { includeGroup("com.terraformersmc") } }
@@ -253,6 +254,9 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:0.19.5")
     implementation("net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0")
     implementation("net.fabricmc.fabric-api:fabric-api:0.162.0+26.3")
+
+    // Catharsis (MIT) bundled so SkyBlock legacy resource packs work without a separate install.
+    "include"("catharsis:catharsis:1.0.0-beta.23-26.3")
 
     // xz (LZMA2) for ADR recordings: ~half gzip size; shipped in jar.
     implementation("org.tukaani:xz:1.10")

@@ -1,5 +1,9 @@
 # What's New
 
+- Bundled Catharsis inside Gloam Client, so SkyBlock legacy resource packs work without a separate install.
+- Gloam chat messages now use a purple `[Gloam]` prefix.
+- Fixed **Full Map On Load**: prediction now starts on dungeon entry even before tab/list data is available.
+
 - Fixed the Etherwarp and Leap Menu crashes: the access widener is now declared in fabric.mod.json so the game applies it.
 - Added a **Menu Font** selector (Click GUI module) with a bundled free Lato font, plus Minecraft's default as an option.
 - Renamed user-facing ADM / Engineer Client / EC / Void text to Gloam / GC; the command is now `/gloam` with `/gc` aliases.

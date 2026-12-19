@@ -15,13 +15,13 @@ fun sendCommand(command: String) {
     mc.execute { mc.player?.connection?.sendCommand(command) }
 }
 
-fun modMessage(message: Any?, prefix: String = "§3GC §8»§r ", chatStyle: Style? = null) {
+fun modMessage(message: Any?, prefix: String = "§d[Gloam] §8»§r ", chatStyle: Style? = null) {
     val text = hexText("$prefix$message")
     chatStyle?.let { text.setStyle(chatStyle) }
     mc.schedule { mc.gui.hud.chat.addClientSystemMessage(text) }
 }
 
-fun modMessage(message: Component, prefix: String = "§3GC §8»§r ", chatStyle: Style? = null) {
+fun modMessage(message: Component, prefix: String = "§d[Gloam] §8»§r ", chatStyle: Style? = null) {
     val text = Component.literal(prefix).append(message)
     chatStyle?.let { text.setStyle(chatStyle) }
     mc.schedule { mc.gui.hud.chat.addClientSystemMessage(text) }
@@ -46,7 +46,7 @@ fun hexText(text: String): MutableComponent {
 
 fun devMessage(message: Any?) {
     if (!ClickGUIModule.devMessage) return println(message)
-    modMessage(message, "§3ADM§bDev §8»§r ")
+    modMessage(message, "§dGLOAM§bDev §8»§r ")
 }
 
 fun getCenteredText(text: String): String {

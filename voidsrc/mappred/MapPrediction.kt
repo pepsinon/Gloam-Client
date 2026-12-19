@@ -42,8 +42,8 @@ object MapPrediction {
 
     private val mode = SelectorSetting("Room Prediction", Mode.ADM,
         desc = "ADM: unknown rooms coloured by their chances, from the rules every recorded map of the floor follows, updated as rooms open. Basic: a simple guess. Off: no guesses, every unknown tile in the unknown room colour (the blood room behind a blood door still shows). Added by Gloam Client.")
-    private val on: Boolean get() = mode.value == Mode.ADM
-    private val off: Boolean get() = mode.value == Mode.OFF
+    private val on: Boolean get() = mode.value == Mode.ADM || DungeonMap.fullMapOnLoad
+    private val off: Boolean get() = mode.value == Mode.OFF && !DungeonMap.fullMapOnLoad
 
     private val engine = SelectorSetting("Prediction Engine", RoomNet.Size.BEST,
         desc = "Best is the most exact; Balanced, Fast and Fastest take less time per room.").withDependency { on }
@@ -223,7 +223,8 @@ object MapPrediction {
 
     private fun rules(): FloorRules? = FloorRules.of(DungeonUtils.floor?.floorNumber ?: 0)
 
-    private fun supported(): Boolean = DungeonUtils.inClear && rules() != null
+    private fun supported(): Boolean =
+        (if (DungeonMap.fullMapOnLoad) DungeonUtils.inDungeons else DungeonUtils.inClear) && rules() != null
 
     // discovered rooms only; null if map unreadable yet
     private fun view(): MapView? {
@@ -234,7 +235,8 @@ object MapPrediction {
         // ADM tiles count from dungeon NW corner on all floors; floor grid sits within 6x6
         val v = MapView(W, W, puzzles, rules)
         for (room in DungeonScan.rooms) {
-            if (!room.isViewable || room.tiles.isEmpty()) continue
+            if (!room.isViewable && !DungeonMap.fullMapOnLoad) continue
+            if (room.tiles.isEmpty()) continue
             val kind = when (room.type) {
                 RoomType.ENTRANCE -> Kind.ENTRANCE
                 RoomType.NORMAL -> Kind.NORMAL
@@ -251,7 +253,14 @@ object MapPrediction {
             // name once opened (dtMap behaviour); ADM knows it, shows only after walk-in
             v.addRoom(kind, tiles, LcmStyle.knownName(room)) ?: return null
         }
-        if (v.kinds.none { it == Kind.ENTRANCE }) return null
+        if (v.kinds.none { it == Kind.ENTRANCE }) {
+            if (!DungeonMap.fullMapOnLoad) return null
+            // No scanned entrance yet: anchor the prediction at the entrance's known tile (or a safe default)
+            // so the whole layout can be drawn on the first frame in the dungeon.
+            val tile = DungeonScan.rooms.firstOrNull { it.type == RoomType.ENTRANCE }
+                ?.tiles?.firstOrNull()?.let { it.z * W + it.x } ?: (2 * W + 2)
+            if (v.addRoom(Kind.ENTRANCE, intArrayOf(tile), "Entrance") == null) return null
+        }
         v.secretTotals = SecretNames.totals(DungeonUtils.secretCount, DungeonUtils.secretPercentage)
         v.puzzleSlots = puzzleSlots()
         val doors = HashMap<Int, Byte>()

@@ -293,7 +293,7 @@ object EngineerClient : ClientModInitializer {
     // promote.sh flips to false for public ADM build -> hides unfinished ADS buttons (full run, GUI)
     const val BETA = true
 
-    const val PREFIX = "§8[§9Gloam§8] "
+    const val PREFIX = "§d[Gloam]§r "
 
     fun msg(text: String) = chat(PREFIX + text)
 
