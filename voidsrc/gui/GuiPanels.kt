@@ -37,7 +37,9 @@ object Placement {
         "Render" to listOf("Visibility", "Sounds", "Camera", "Item Animations", "Player Size", "Block Overlay", "Colors", "Click GUI", "Render Tweaks"),
         "Inventory" to listOf("50 Ping Menus", "LD WD Pet Keybinds", "Slot Binds", "Search Bar", "Item Protection", "Item Tweaks", "Enchant Colors", "Scrollable Tooltip", "Croesus", "Salvage Overlay"),
         "M4" to listOf("Bear Timer", "Block Overkill", "M4 Titles", "M4 Waypoints", "M4 Highlight", "Stun Timer", "Rabbits", "Mob Counter", "Hide Crowd", "Hide Spirit Tags"),
-        "Performance" to listOf("Render Engine", "Chunk Culling", "Entity Culling", "Particle Culling", "Performance", "Lag Warning"),
+        "Performance" to listOf("Render Engine", "Chunk Build Engine", "Tick Engine", "Hook Engine", "Entity Engine",
+            "Item & Name Tag Engine", "Chunk Culling", "Entity Culling", "Particle Culling", "Performance",
+            "Terrain Draw", "World Overlays", "Lag Warning"),
     )
 
     private val byName: Map<String, String> = lists.flatMap { (panel, names) -> names.map { it to panel } }.toMap()
