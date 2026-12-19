@@ -124,6 +124,7 @@ object EngineerClient : ClientModInitializer {
             com.engineerclient.render.ItemAnimations,
             com.engineerclient.misc.InvButtons,
             com.engineerclient.misc.Capes,
+            com.engineerclient.misc.MusicOverlay,
         )
     }
 

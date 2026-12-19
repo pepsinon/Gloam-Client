@@ -34,7 +34,7 @@ object Placement {
         "Clear" to listOf("BR Roles", "Dungeon Map", "Clear Info", "Secrets", "Secret Ping", "Puzzles", "Door Highlight", "Block Instaclear", "Mimic", "LCM Mini Warning", "Blood Camp", "Dungeonbreaker", "Explosive Shot", "Clear Gallery"),
         "F7/M7 Boss" to listOf("Terminal GUIs", "Terminal Section", "Devices", "EE Highlight", "Recore", "Tick Timers", "Melody Message", "Positional Messages", "Invincibility Timer", "Mask Warning", "Storm Last Breath", "Wither Dragons", "Crit Highlights", "Relics", "Spring Boots", "Agro Sphere", "i4 Aim", "ADS"),
         "Skyblock" to listOf("Etherwarp", "Legit Zpew", "Command Keybinds", "Command Aliases", "Ragnarock", "Gyro Wand", "Player Display", "Pet Display", "Profile Viewer", "Arrows", "Random Stuff", "Chat Commands", "Fast Launch", "Sound Collector"),
-        "Render" to listOf("Visibility", "Sounds", "Camera", "Item Animations", "Player Size", "Block Overlay", "Colors", "Click GUI", "Capes", "Render Tweaks"),
+        "Render" to listOf("Visibility", "Sounds", "Camera", "Item Animations", "Player Size", "Block Overlay", "Colors", "Click GUI", "Capes", "Music Overlay", "Render Tweaks"),
         "Inventory" to listOf("50 Ping Menus", "LD WD Pet Keybinds", "Slot Binds", "Search Bar", "Item Protection", "Item Tweaks", "Enchant Colors", "Scrollable Tooltip", "Croesus", "Salvage Overlay", "Inventory Buttons"),
         "M4" to listOf("Bear Timer", "Block Overkill", "M4 Titles", "M4 Waypoints", "M4 Highlight", "Stun Timer", "Rabbits", "Mob Counter", "Hide Crowd", "Hide Spirit Tags"),
         "Performance" to listOf("Render Engine", "Chunk Build Engine", "Tick Engine", "Hook Engine", "Entity Engine",
