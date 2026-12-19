@@ -127,8 +127,14 @@ jobs:
           TAG: ${{ steps.package.outputs.release_tag }}
           MC: ${{ steps.package.outputs.mc_version }}
           URL: ${{ steps.publish.outputs.url }}
+          ASSET: ${{ steps.package.outputs.asset }}
         run: |
-          curl -sS -H "Content-Type: application/json" \
-            -d "$(jq -n --arg tag "$TAG" --arg mc "$MC" --arg url "$URL" \
-            '{content: ("**Gloam Client " + $tag + "** is out for Minecraft " + $mc + "\n" + $url)}')" \
-            "$WEBHOOK"
+          PAYLOAD=$(jq -n --arg tag "$TAG" --arg mc "$MC" --arg url "$URL" \
+            '{content: ("**Gloam Client " + $tag + "** is out for Minecraft " + $mc + "\n" + $url)}')
+          SIZE=$(stat -c%s "$ASSET")
+          if [ "$SIZE" -le 10000000 ]; then
+            curl -sS --form-string "payload_json=$PAYLOAD" -F "file=@$ASSET" "$WEBHOOK"
+          else
+            echo "Jar is $SIZE bytes, too big for Discord, posting the link only"
+            curl -sS -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK"
+          fi
