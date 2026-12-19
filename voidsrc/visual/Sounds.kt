@@ -72,6 +72,18 @@ object Sounds : Module(
     private val muteBlockHits by BooleanSetting("Mute Block Hit Sounds", false, desc = "Mutes the tapping of you or teammates hitting blocks in dungeons.")
     private val mobDeath by BooleanSetting("Mob Death Sound", false, desc = "Mobs in dungeons die with a sound of your choice.")
     private val deathSound = createSoundSettings("Death Sound", "entity.experience_orb.pickup") { mobDeath }
+    private val mobHitSound by BooleanSetting("Mob Hit Sound", false, desc = "A sound whenever you hit a mob with a sword, axe or anything else melee (arrows: Arrows -> Hit Sound).")
+    private val hitSound = createSoundSettings("Hit Sound", "entity.arrow.hit_player") { mobHitSound }
+
+    init {
+        // Client only: the callback runs on both sides, the sound is ours.
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register { _, world, _, entity, _ ->
+            if (world.isClientSide && enabled && mobHitSound && entity is net.minecraft.world.entity.LivingEntity) {
+                com.adm.utils.playSoundSettings(hitSound())
+            }
+            net.minecraft.world.InteractionResult.PASS
+        }
+    }
     private val lastBreath by BooleanSetting("Last Breath Pull Sound", false, desc = "Ticking sound while drawing a Last Breath, like Spring Boots.")
     private val lastBreathVolume by NumberSetting("Last Breath Volume", 1f, 0.0..5.0, 0.1f, desc = "Volume of the ticking.").withDependency { lastBreath }
     private val lastBreathThreshold by NumberSetting("Last Breath Threshold", 9, 0..21, 1, desc = "Ticks of drawing before the sound changes (21 never).").withDependency { lastBreath }
