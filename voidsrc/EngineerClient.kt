@@ -217,6 +217,7 @@ object EngineerClient : ClientModInitializer {
                 com.engineerclient.culling.ChunkCulling,
                 com.engineerclient.culling.EntityCulling,
                 com.engineerclient.culling.ParticleCulling,
+                com.engineerclient.visual.Performance,
             )) if (!m.enabled) m.toggle()
             ModuleManager.saveConfigurations()
             com.engineerclient.performance.AeternaModule.syncToEngine()

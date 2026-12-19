@@ -81,7 +81,7 @@ object Performance : Module(
     private val leftClicks = ClickWindow()
     private val rightClicks = ClickWindow()
 
-    private val hud by HUD("Performance HUD", "Shows performance information on the screen.", true) { example ->
+    private val hud by HUD("Performance HUD", "Shows performance information on the screen.", false) { example ->
         if (!showFPS && !show1Low && !show01Low && !showTPS && !showPing) return@HUD 0 to 0
         refreshPerfHud(example)
         val font = mc.font

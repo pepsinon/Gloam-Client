@@ -73,22 +73,23 @@ object WorldScan {
 
         // room chunks arrive together on join; spread pending scans across ticks (< 2ms/tick) and batch refresh once
         on<TickEvent.End> {
-            if (pendingDrainActive) {
-                if (DungeonUtils.inDungeons) drainPending(PENDING_CHUNKS_PER_TICK)
-                else {
-                    pendingDrainActive = false
-                    pending.clear()
-                }
-            }
-            // Full Map On Load: sweep all 36 room-center chunks so every position that has
-            // finished loading gets identified from real blocks, even if its CHUNK_LOAD was missed.
+            // Full Map On Load: queue all 36 room-center chunks that are loaded but not identified yet,
+            // so a missed CHUNK_LOAD still gets scanned. Queuing (not scanning) keeps the per-tick cost bounded.
             if (DungeonMap.fullMapOnLoad && DungeonUtils.inDungeons && !DungeonUtils.inBoss) {
                 val level = mc.level
                 if (level != null) for (cz in -12..-2 step 2) for (cx in -12..-2 step 2) {
                     val tile = DungeonScan.tiles[(cz / 2 + 6) * 6 + cx / 2 + 6]
                     if (tile.room?.data != null) continue
-                    val chunk = level.chunkSource.getChunk(cx, cz, ChunkStatus.FULL, false) ?: continue
-                    scan(chunk)
+                    if (level.chunkSource.getChunk(cx, cz, ChunkStatus.FULL, false) == null) continue
+                    pending.add(IVec2(cx, cz))
+                }
+                if (pending.isNotEmpty()) pendingDrainActive = true
+            }
+            if (pendingDrainActive) {
+                if (DungeonUtils.inDungeons) drainPending(PENDING_CHUNKS_PER_TICK)
+                else {
+                    pendingDrainActive = false
+                    pending.clear()
                 }
             }
             if (!refreshDue) return@on
