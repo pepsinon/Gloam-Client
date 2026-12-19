@@ -1,6 +1,7 @@
 package com.adm.features.impl.skyblock
 
 import com.adm.clickgui.settings.impl.BooleanSetting
+import com.adm.clickgui.settings.impl.SelectorSetting
 import com.adm.clickgui.settings.impl.StringSetting
 import com.adm.events.LevelEvent
 import com.adm.events.core.on
@@ -31,12 +32,48 @@ object PetDisplay : Module(
     private val autopetSound = com.engineerclient.dungeon.SoundOption(this, "block.note_block.pling", prefix = "Autopet ", start = false)
     private var savedPet by StringSetting("Last Pet", "", 128, "", "").hide()
 
+    enum class PetMode(private val label: String) {
+        NAME_AND_ICON("Name and Icon"), NAME_ONLY("Name Only"), ICON_ONLY("Icon Only");
+        override fun toString() = label
+    }
+    private val petMode by SelectorSetting("Current Pet Display", PetMode.NAME_AND_ICON, desc = "What the Current Pet HUD shows.")
+
     private val hud by HUD("Current Pet", "Shows your current pet.") { example ->
         val name = if (example) "§7[Lvl 100] §6Golden Dragon" else current ?: return@HUD 0 to 0
-        text(name, 1, 1)
-        mc.font.width(name) + 2 to 1 + mc.font.lineHeight
+        val showName = petMode != PetMode.ICON_ONLY
+        val showIcon = petMode != PetMode.NAME_ONLY
+        var x = 1
+        var width = 0
+        var height = mc.font.lineHeight
+        if (showIcon) {
+            petIcon(name)?.let { icon ->
+                item(icon, 1, 1)
+                width = 16
+                height = maxOf(height, 16)
+                x = 18
+            }
+        }
+        if (showName) {
+            text(name, x, 1 + (height - mc.font.lineHeight) / 2)
+            width += mc.font.width(name)
+        }
+        width + 2 to height + 2
     }.withStateHash {
-        current?.let { com.engineerclient.hud.EngineerHudCache.mix(1L, it.hashCode()) } ?: 0L
+        current?.let { com.engineerclient.hud.EngineerHudCache.mix(1L + petMode.ordinal, it.hashCode()) } ?: 0L
+    }
+
+    // Pet skull from the bundled pet texture table; null when the pet has no known texture.
+    private fun petIcon(display: String): ItemStack? {
+        val plain = display.substringAfter("] ", display).replace(Regex("§."), "").trim()
+        if (plain.isEmpty()) return null
+        val type = plain.uppercase().replace(' ', '_')
+        val value = listOf("LEGENDARY", "MYTHIC", "EPIC", "RARE", "UNCOMMON", "COMMON")
+            .firstNotNullOfOrNull { com.engineerclient.skyblock.pv.PvData.petTexture(type, it) } ?: return null
+        val props = com.mojang.authlib.properties.PropertyMap(
+            com.google.common.collect.ImmutableMultimap.of("textures", com.mojang.authlib.properties.Property("textures", value)))
+        val profile = net.minecraft.world.item.component.ResolvableProfile.createResolved(
+            com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(value.toByteArray()), "_", props))
+        return ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD).also { it.set(DataComponents.PROFILE, profile) }
     }
 
     private val autopetHud by HUD("Autopet Popup", "The pet an Autopet rule just equipped, for a few seconds.", true, 400, 150, 2f) { example ->
