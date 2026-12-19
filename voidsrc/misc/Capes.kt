@@ -93,6 +93,8 @@ object Capes : Module(
             val asset = ClientAsset.ResourceTexture(cape.id)
             state.skin = state.skin.with(
                 PlayerSkin.Patch.create(Optional.empty(), Optional.of(asset), Optional.empty(), Optional.empty()))
+            // showCape was decided from the original skin; without this the cape never draws.
+            state.showCape = true
         }
     }
 }

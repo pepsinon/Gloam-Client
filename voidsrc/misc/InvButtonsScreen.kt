@@ -1,6 +1,7 @@
 package com.engineerclient.misc
 
 import com.adm.AdmMod.mc
+import com.adm.utils.render.roundedRect
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
@@ -22,28 +23,28 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     private lateinit var commandBox: EditBox
     private lateinit var iconBox: EditBox
 
-    private val winW get() = min(520, width - 20)
-    private val winH get() = min(330, height - 20)
+    private val winW get() = min(560, width - 20)
+    private val winH get() = min(340, height - 20)
     private val winX get() = (width - winW) / 2
     private val winY get() = (height - winH) / 2
-    private val previewX get() = winX + 10
-    private val previewY get() = winY + 22
-    private val fieldX get() = winX + 70
-    private val fieldW get() = winW - 80
-    private val labelY get() = previewY + 46
-    private val commandY get() = labelY + 20
-    private val iconY get() = commandY + 20
-    private val matchesY get() = iconY + 18
-    private val buttonsY get() = winY + winH - 22
+    private val cell = 20
+    private val gap = 2
+    private val previewX get() = winX + 44
+    private val previewY get() = winY + 26
+    private val fieldLabelX get() = winX + 16
+    private val fieldX get() = winX + 78
+    private val fieldW get() = winW - 94
+    private val labelY get() = previewY + 52
+    private val commandY get() = labelY + 24
+    private val iconY get() = commandY + 24
+    private val matchesY get() = iconY + 19
+    private val buttonsY get() = winY + winH - 24
 
     override fun init() {
         labelBox = EditBox(font, fieldX, labelY, fieldW, 16, Component.literal("Label"))
         labelBox.setMaxLength(32)
         labelBox.value = current()?.label ?: ""
-        labelBox.setResponder { t ->
-            val b = current() ?: return@setResponder
-            replace(b.copy(label = t))
-        }
+        labelBox.setResponder { t -> current()?.let { replace(it.copy(label = t)) } }
         addRenderableWidget(labelBox)
 
         commandBox = EditBox(font, fieldX, commandY, fieldW, 16, Component.literal("Command"))
@@ -51,7 +52,7 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         commandBox.value = current()?.command ?: ""
         commandBox.setResponder { t ->
             val cmd = InvButtons.normalizeCommand(t)
-            error = if (cmd == null) "One command only: not empty, no newlines." else null
+            error = if (cmd == null) "One command only: not empty, no newlines, one slash at most." else null
             if (cmd != null) current()?.let { replace(it.copy(command = cmd)) }
         }
         addRenderableWidget(commandBox)
@@ -59,24 +60,25 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         iconBox = EditBox(font, fieldX, iconY, fieldW, 16, Component.literal("Icon"))
         iconBox.setMaxLength(128)
         iconBox.value = current()?.icon ?: ""
-        iconBox.setResponder { t ->
-            iconMatches = searchIcons(t)
-        }
+        iconBox.setResponder { t -> iconMatches = searchIcons(t) }
         addRenderableWidget(iconBox)
 
-        widget("Add", winX + 10, buttonsY, 40) { addButton() }
-        widget("Remove", winX + 54, buttonsY, 50) { remove() }
-        widget("Reset", winX + 108, buttonsY, 44) { resetOne() }
-        widget("Reset All", winX + 156, buttonsY, 56) { list = InvButtons.DEFAULTS.toMutableList(); selected = 0; save() }
-        widget("<", winX + 216, buttonsY, 20) { move(-1, 0) }
-        widget(">", winX + 240, buttonsY, 20) { move(1, 0) }
-        widget("Up", winX + 264, buttonsY, 30) { move(0, -1) }
-        widget("Down", winX + 298, buttonsY, 38) { move(0, 1) }
-        widget("Done", winX + winW - 50, buttonsY, 40) { onClose() }
-    }
-
-    private fun widget(text: String, x: Int, y: Int, w: Int, action: () -> Unit) {
-        addRenderableWidget(Button.builder(Component.literal(text)) { action() }.bounds(x, y, w, 20).build())
+        val half = winW / 2
+        var x = winX + 16
+        fun w(text: String, width: Int, action: () -> Unit) {
+            addRenderableWidget(Button.builder(Component.literal(text)) { action() }.bounds(x, buttonsY, width, 18).build())
+            x += width + 4
+        }
+        w("Add", 36) { addButton() }
+        w("Delete", 44) { remove() }
+        w("Reset", 40) { resetOne() }
+        w("Reset All", 54) { list = InvButtons.DEFAULTS.toMutableList(); selected = 0; save(); refreshFields() }
+        x = winX + half + 6
+        w("<", 20) { move(-1, 0) }
+        w(">", 20) { move(1, 0) }
+        w("Up", 28) { move(0, -1) }
+        w("Down", 34) { move(0, 1) }
+        w("Done", 44) { onClose() }
     }
 
     private fun current(): InvButtons.Btn? = list.getOrNull(selected)
@@ -125,17 +127,13 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         val pos = (b.pos + dx).coerceIn(0, InvButtons.PER_ROW - 1)
         if (row == b.row && pos == b.pos) return
         val other = list.indexOfFirst { it.row == row && it.pos == pos }
-        if (other >= 0) list[other] = b.copy(row = row, pos = pos) else list[selected] = b.copy(row = row, pos = pos)
-        // Keep one button per slot.
         if (other >= 0 && other != selected) {
-            val moved = list[other]
-            list[selected] = moved
+            val o = list[other]
             list[other] = b.copy(row = row, pos = pos)
+            list[selected] = o.copy(row = b.row, pos = b.pos)
+        } else {
+            list[selected] = b.copy(row = row, pos = pos)
         }
-        val dup = list.drop(1).fold(mutableListOf(list[0])) { acc, e ->
-            if (acc.any { it.row == e.row && it.pos == e.pos }) acc else acc.also { it.add(e) }
-        }
-        list = dup.toMutableList()
         selected = list.indexOfFirst { it.row == row && it.pos == pos }.coerceAtLeast(0)
         save()
         refreshFields()
@@ -146,6 +144,7 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         labelBox.value = b?.label ?: ""
         commandBox.value = b?.command ?: ""
         iconBox.value = b?.icon ?: ""
+        iconMatches = emptyList()
         error = null
     }
 
@@ -160,48 +159,53 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
-        graphics.fill(winX, winY, winX + winW, winY + winH, 0xEE15131A.toInt())
-        graphics.text(font, "§lInventory Buttons", winX + 10, winY + 8, -1, false)
+        graphics.roundedRect(winX, winY, winX + winW, winY + winH, 0xEE15131A.toInt(), 6f)
+        graphics.text(font, "§lInventory Buttons", winX + 16, winY + 8, -1, false)
+        graphics.text(font, "§7Click a slot to edit it.", winX + winW - 120, winY + 8, -1, false)
 
-        // Preview: two rows of 7 slots.
+        // Preview rows.
         for (row in 0 until InvButtons.ROWS) {
+            graphics.text(font, if (row == 0) "§7Top" else "§7Bottom", winX + 16, previewY + row * (cell + gap) + 6, -1, false)
             for (pos in 0 until InvButtons.PER_ROW) {
-                val x = previewX + pos * 20
-                val y = previewY + row * 22
+                val x = previewX + pos * (cell + gap)
+                val y = previewY + row * (cell + gap)
                 val index = list.indexOfFirst { it.row == row && it.pos == pos }
-                graphics.fill(x, y, x + 18, y + 18, if (index == selected && index >= 0) 0x66FFFFFF else 0x44000000)
-                if (index >= 0) {
-                    graphics.item(InvButtons.iconStack(list[index].icon), x + 1, y + 1)
+                val hovered = mouseX in x..(x + cell) && mouseY in y..(y + cell)
+                val bg = when {
+                    index >= 0 && index == selected -> 0xAA51205E.toInt()
+                    hovered -> 0x66FFFFFF
+                    index >= 0 -> 0x55101010
+                    else -> 0x33101010
                 }
+                graphics.fill(x, y, x + cell, y + cell, bg)
+                if (index >= 0) graphics.item(InvButtons.iconStack(list[index].icon), x + 2, y + 2)
             }
         }
 
-        graphics.text(font, "Label", winX + 10, labelY + 4, -1, false)
-        graphics.text(font, "Command", winX + 10, commandY + 4, -1, false)
-        graphics.text(font, "Icon", winX + 10, iconY + 4, -1, false)
+        graphics.text(font, "§7Label", fieldLabelX, labelY + 4, -1, false)
+        graphics.text(font, "§7Command", fieldLabelX, commandY + 4, -1, false)
+        graphics.text(font, "§7Icon", fieldLabelX, iconY + 4, -1, false)
 
         error?.let { graphics.text(font, "§c$it", fieldX, commandY + 18, -1, false) }
 
-        val matchX = winX + 10
         for ((i, id) in iconMatches.withIndex()) {
-            val y = matchesY + i * 10
-            val hovered = mouseX in matchX..(matchX + 200) && mouseY in y..(y + 9)
-            graphics.text(font, (if (hovered) "§e" else "§7") + id, matchX, y, -1, false)
+            val y = matchesY + i * 11
+            val hovered = mouseX in fieldX..(fieldX + fieldW) && mouseY in y..(y + 10)
+            if (hovered) graphics.fill(fieldX, y - 1, fieldX + fieldW, y + 10, 0x55101010)
+            graphics.text(font, (if (hovered) "§e" else "§7") + id, fieldX + 2, y, -1, false)
         }
 
-        val b = current()
-        if (b != null) {
-            graphics.text(font, "§8Selected: §7${b.label} §8(/${b.command})", winX + 10, buttonsY - 12, -1, false)
+        current()?.let { b ->
+            graphics.text(font, "§8Selected: §7${b.label} §8(/${b.command})", winX + 16, buttonsY - 12, -1, false)
         }
     }
 
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
         if (click.button() == 0) {
-            // Preview slots.
             for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.PER_ROW) {
-                val x = previewX + pos * 20
-                val y = previewY + row * 22
-                if (click.x() in x.toDouble()..(x + 18).toDouble() && click.y() in y.toDouble()..(y + 18).toDouble()) {
+                val x = previewX + pos * (cell + gap)
+                val y = previewY + row * (cell + gap)
+                if (click.x() in x.toDouble()..(x + cell).toDouble() && click.y() in y.toDouble()..(y + cell).toDouble()) {
                     val index = list.indexOfFirst { it.row == row && it.pos == pos }
                     if (index >= 0) {
                         selected = index
@@ -210,11 +214,9 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
                     return true
                 }
             }
-            // Icon matches.
-            val matchX = winX + 10
             for ((i, id) in iconMatches.withIndex()) {
-                val y = matchesY + i * 10
-                if (click.x() in matchX.toDouble()..(matchX + 200).toDouble() && click.y() in y.toDouble()..(y + 9).toDouble()) {
+                val y = matchesY + i * 11
+                if (click.x() in fieldX.toDouble()..(fieldX + fieldW).toDouble() && click.y() in (y - 1).toDouble()..(y + 10).toDouble()) {
                     current()?.let { replace(it.copy(icon = id)) }
                     iconBox.value = id
                     iconMatches = emptyList()

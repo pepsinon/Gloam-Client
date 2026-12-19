@@ -11,16 +11,10 @@ object BanRisk {
 
     /** Module names exactly as shown in the click GUI. */
     @JvmField
+    // Only features the user asked to mark. Add a name here to mark it.
     val modules: Set<String> = setOf(
-        "Terminal GUIs",   // solver restricts clicks to the right ones
         "Puzzles",         // "Block Wrong" settings cancel your clicks
-        "Leap Menu",       // auto-clicks the leap head for you
-        "Etherwarp",       // forwards the teleport before the server would
-        "Legit Zpew",      // predicts and sends clicks from a predicted position
-        "50 Ping Menus",   // replays container clicks for you
         "Block Instaclear",
-        "Dungeonbreaker",  // speeds up block breaking
-        "Refill",          // sends container clicks for you
     )
 
     /** Setting names (as shown in a module's settings list) that are risky on their own. */

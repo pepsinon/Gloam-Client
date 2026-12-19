@@ -62,8 +62,18 @@ object PetDisplay : Module(
         current?.let { com.engineerclient.hud.EngineerHudCache.mix(1L + petMode.ordinal, it.hashCode()) } ?: 0L
     }
 
-    // Pet skull from the bundled pet texture table; null when the pet has no known texture.
+    // Pet skull from the bundled pet texture table; cached so the HUD sees the same stack each frame.
+    private var iconFor: String? = null
+    private var iconStack: ItemStack? = null
+
     private fun petIcon(display: String): ItemStack? {
+        if (display == iconFor) return iconStack
+        iconFor = display
+        iconStack = buildPetIcon(display)
+        return iconStack
+    }
+
+    private fun buildPetIcon(display: String): ItemStack? {
         val plain = display.substringAfter("] ", display).replace(Regex("§."), "").trim()
         if (plain.isEmpty()) return null
         val type = plain.uppercase().replace(' ', '_')

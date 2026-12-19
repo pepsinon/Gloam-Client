@@ -8,6 +8,7 @@ import com.adm.features.ModuleManager
 import com.adm.features.impl.render.ClickGUIModule
 import com.adm.utils.Color.Companion.hsbMax
 import com.adm.utils.render.Corners
+import com.adm.utils.render.roundedRect
 import com.adm.utils.render.roundedRectOutlined
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
@@ -126,7 +127,7 @@ object AdmClickGui : Screen(Component.literal("GLOAM")) {
         }
         ui.hoverEnabled = dragMove == null
         search.draw(ui, sx0, sy0, sx0 + SEARCH_W, sy0 + SEARCH_H, "Search...", centered = true, radius = 6f)
-        ui.g.fill(ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H, Theme.surface.rgba)
+        ui.g.roundedRect(ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H, Theme.surface.rgba, 6f)
         ui.textCentered("Edit HUDs", ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H)
         ui.click(ex0, sy0, ex0 + EDIT_W, sy0 + SEARCH_H) { mc.setScreenAndShow(com.adm.clickgui.HudManager) }
         ui.text("§lGLOAM", 6, vh - 14, ClickGUIModule.clickGUIColor.rgba)

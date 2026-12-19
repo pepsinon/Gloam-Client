@@ -8,6 +8,7 @@ import com.adm.clickgui.settings.impl.NumberSetting
 import com.adm.features.Category
 import com.adm.features.Module
 import com.adm.utils.Color
+import com.adm.utils.render.roundedRect
 import com.adm.utils.render.text
 import com.google.gson.JsonParser
 import net.fabricmc.loader.api.FabricLoader
@@ -177,19 +178,25 @@ object MusicOverlay : Module(
         val song = if (example) NowPlaying("Song Name", "Artist", 42, 180, true)
             else now?.takeIf { it.title.isNotBlank() } ?: return@HUD 0 to 0
         val font = mc.font
-        val head = "♪ " + song.title + (if (song.artist.isNotBlank()) " - " + song.artist else "")
-        var width = 18 + font.width(head)
-        val lines = if (showLyrics && !example) nextLines(song.pos)
-            else if (showLyrics && example) listOf("First lyric line", "Second lyric line").take(lyricLines) else emptyList()
-        for (line in lines) width = maxOf(width, 18 + font.width(line))
-        item(ItemStack(Items.MUSIC_DISC_13), 0, 0)
-        text(head, 18, 1, songColor)
-        var y = 12
+        // Fixed text width: long lines are cut, never grow the overlay.
+        val maxText = 150
+        fun fit(s: String) = if (font.width(s) <= maxText) s
+            else font.plainSubstrByWidth(s, maxText - font.width("...")) + "..."
+        val head = fit("♪ " + song.title + (if (song.artist.isNotBlank()) " - " + song.artist else ""))
+        val lines = (if (showLyrics && !example) nextLines(song.pos)
+            else if (showLyrics && example) listOf("First lyric line", "Second lyric line").take(lyricLines) else emptyList())
+            .map(::fit)
+        val width = 18 + maxOf(font.width(head), lines.maxOfOrNull { font.width(it) } ?: 0)
+        val height = 12 + lines.size * (font.lineHeight + 1)
+        roundedRect(0, 0, width + 4, height + 4, 0x88101016.toInt(), 4f)
+        item(ItemStack(Items.MUSIC_DISC_13), 2, 2)
+        text(head, 20, 3, songColor)
+        var y = 14
         for (line in lines) {
-            text(line, 18, y, lyricsColor)
+            text(line, 20, y, lyricsColor)
             y += font.lineHeight + 1
         }
-        width to y
+        (width + 4) to (height + 4)
     }.withStateHash {
         val s = now ?: return@withStateHash 0L
         var h = s.title.hashCode().toLong()

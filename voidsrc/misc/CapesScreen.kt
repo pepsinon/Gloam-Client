@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.client.renderer.RenderPipelines
+import com.adm.utils.render.roundedRect
 import net.minecraft.network.chat.Component
 import java.nio.file.Files
 import java.nio.file.Path
@@ -21,7 +22,7 @@ class CapesScreen(private val previous: Screen?) : Screen(Component.literal("Cap
     private var message: String? = null
     private var good = false
     private var highlighted = 0
-    private var zoom = 48
+    private var zoom = 80
     private lateinit var renameBox: EditBox
 
     private val entries get() = listOf("none") + Capes.list()
@@ -40,7 +41,7 @@ class CapesScreen(private val previous: Screen?) : Screen(Component.literal("Cap
             x += w + 4
         }
         button("Rename", 50) { rename() }
-        button("Remove", 50) { remove() }
+        button("Delete Cape", 74) { remove() }
         button("Zoom +", 54) { zoom = (zoom + 12).coerceAtMost(160) }
         button("Zoom -", 54) { zoom = (zoom - 12).coerceAtLeast(16) }
         button("Done", 40) { onClose() }
@@ -110,6 +111,9 @@ class CapesScreen(private val previous: Screen?) : Screen(Component.literal("Cap
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
+        // Sleek rounded panels behind the list and the preview.
+        graphics.roundedRect(8, 52, 186, listY + visible * rowH + 8, 0xCC15131A.toInt(), 6f)
+        graphics.roundedRect(width - 236, 52, width - 8, height - 70, 0xCC15131A.toInt(), 6f)
         graphics.text(font, "§lCapes", 20, 16, -1, false)
         graphics.text(font, "§7Drop a .png on this screen, click a cape to wear it.", 20, 30, -1, false)
         graphics.text(font, "§8Only you see your cape - other players don't.", 20, 42, -1, false)
@@ -131,12 +135,12 @@ class CapesScreen(private val previous: Screen?) : Screen(Component.literal("Cap
         }
         if (list.size > visible) graphics.text(font, "§7scroll: ${list.size - visible} more", listX, listY + visible * rowH + 2, -1, false)
 
-        val previewX0 = width - 190
-        graphics.text(font, "§7Preview (drag to turn)", previewX0, 64, -1, false)
+        val previewX0 = width - 232
+        graphics.text(font, "§7Preview (drag to turn)", previewX0 + 6, 64, -1, false)
         val player = mc.player
         if (player != null) {
             InventoryScreen.extractEntityInInventoryFollowsMouse(
-                graphics, previewX0, 76, previewX0 + 170, 76 + 190, zoom, 0f,
+                graphics, previewX0, 76, width - 12, height - 80, zoom, 0f,
                 mouseX.toFloat(), mouseY.toFloat(), player)
         }
 

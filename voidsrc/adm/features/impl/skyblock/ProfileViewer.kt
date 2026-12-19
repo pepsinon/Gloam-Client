@@ -2,10 +2,10 @@ package com.adm.features.impl.skyblock
 
 import com.adm.clickgui.settings.impl.ActionSetting
 import com.adm.features.Module
-import com.engineerclient.skyblock.pv.PvScreen
+import com.adm.utils.sendCommand
 import com.mojang.blaze3d.platform.InputConstants
 
-/** Opens Gloam's Hypixel SkyBlock profile viewer. */
+/** Opens the bundled SkyBlockPv profile viewer (the modern one /pv uses). */
 object ProfileViewer : Module(
     name = "Profile Viewer",
     description = "Opens the SkyBlock profile viewer for yourself.",
@@ -18,6 +18,7 @@ object ProfileViewer : Module(
     }
 
     private fun openSelf() {
-        mc.schedule { mc.gui.setScreen(PvScreen(mc.user.name)) }
+        // SkyBlockPv owns /pv; /gloampv still opens the old viewer.
+        sendCommand("pv")
     }
 }

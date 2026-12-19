@@ -147,15 +147,18 @@ object InvButtons : Module(
         }
     }
 
-    private fun slotX(screen: AbstractContainerScreen<*>, pos: Int) = screen.leftPos + 8 + pos * 18
-    private fun topY(screen: AbstractContainerScreen<*>) = screen.topPos - 21
-    private fun bottomY(screen: AbstractContainerScreen<*>) = screen.topPos + screen.imageHeight + 3
+    // The 9-slot inventory area is 162 px wide; spread the 7 buttons across all of it.
+    private const val SLOT_AREA = 162
+    private fun slotX(screen: AbstractContainerScreen<*>, pos: Int) = screen.leftPos + 8 + pos * SLOT_AREA / PER_ROW
+    private fun buttonW() = SLOT_AREA / PER_ROW
+    private fun topY(screen: AbstractContainerScreen<*>) = screen.topPos - 20
+    private fun bottomY(screen: AbstractContainerScreen<*>) = screen.topPos + screen.imageHeight + 2
 
     private fun hit(screen: AbstractContainerScreen<*>, mx: Double, my: Double): Btn? {
         for (b in buttons()) {
             val x = slotX(screen, b.pos)
             val y = if (b.row == 0) topY(screen) else bottomY(screen)
-            if (mx >= x && mx < x + 18 && my >= y && my < y + 18) return b
+            if (mx >= x && mx < x + buttonW() && my >= y && my < y + 18) return b
         }
         return null
     }
@@ -165,8 +168,8 @@ object InvButtons : Module(
         for (b in list) {
             val x = slotX(screen, b.pos)
             val y = if (b.row == 0) topY(screen) else bottomY(screen)
-            graphics.fill(x, y, x + 18, y + 18, 0x55000000)
-            graphics.item(iconStack(b.icon), x + 1, y + 1)
+            graphics.fill(x, y, x + buttonW(), y + 18, 0x66000000)
+            graphics.item(iconStack(b.icon), x + (buttonW() - 16) / 2, y + 1)
         }
         val hovered = hit(screen, mouseX.toDouble(), mouseY.toDouble()) ?: return
         val tip = listOf(
