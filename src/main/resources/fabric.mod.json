@@ -18,8 +18,7 @@
     ],
     "client": [
       { "adapter": "kotlin", "value": "com.adm.AdmMod" },
-      { "adapter": "kotlin", "value": "com.engineerclient.EngineerClient" },
-      { "adapter": "kotlin", "value": "com.devgineerclient.DevgineerClient" }
+      { "adapter": "kotlin", "value": "com.engineerclient.EngineerClient" }
     ],
     "preLaunch": [
       { "adapter": "kotlin", "value": "com.engineerclient.ModTakeover" }
@@ -35,9 +34,7 @@
     "engineerclient.mixins.json",
     "engineerclient.core.mixins.json",
     "engineerclient.sodium.mixins.json",
-    "aeterna.mixins.json",
-    "devgineerclient.mixins.json",
-    "devgineerclient.core.mixins.json"
+    "aeterna.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",

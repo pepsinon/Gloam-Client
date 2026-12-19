@@ -1,5 +1,9 @@
 # What's New
 
+- Removed the bundled Devgineer client code, entrypoint and mixins entirely.
+- Click GUI theme is now purple by default.
+- **Full Map On Load** reads the real map-item data directly, including undiscovered rooms.
+
 - Bundled Catharsis inside Gloam Client, so SkyBlock legacy resource packs work without a separate install.
 - Gloam chat messages now use a purple `[Gloam]` prefix.
 - **Full Map On Load** now draws the real map data from the server (including undiscovered rooms) instead of predicted guesses.

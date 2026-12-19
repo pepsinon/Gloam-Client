@@ -17,6 +17,7 @@ import com.adm.utils.skyblock.dungeon.DungeonUtils
 import com.engineerclient.lcm.LcmStyle
 import com.engineerclient.mapicons.MapSizes
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.world.item.MapItem
 
 object DungeonMap : Module(
     name = "Dungeon Map",
@@ -150,10 +151,23 @@ object DungeonMap : Module(
         return fullSize
     }
 
+    // Map item data is authoritative; packet cache is the fallback.
+    private fun fullMapPixels(): ByteArray? {
+        val level = mc.level ?: return MapScan.pixels
+        val inventory = mc.player?.inventory ?: return MapScan.pixels
+        for (slot in 0 until inventory.containerSize) {
+            val stack = inventory.getItem(slot)
+            if (stack.item !is MapItem) continue
+            val data = MapItem.getSavedData(stack, level) ?: continue
+            if (data.colors.size >= 128 * 128) return data.colors
+        }
+        return MapScan.pixels
+    }
+
     // Draws every room the server's map data contains, including rooms Hypixel marks undiscovered.
     // This is the real map, not a prediction: pixel values come straight from MapItemData packets.
     private fun drawFullMapFromPixels(g: GuiGraphicsExtractor) {
-        val pixels = MapScan.pixels ?: return
+        val pixels = fullMapPixels() ?: return
         val room = MapSizes.room()
         for (tile in 0 until 36) {
             val col = tile % 6
