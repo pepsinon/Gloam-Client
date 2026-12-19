@@ -242,7 +242,8 @@ object Croesus : Module(
                 // Only the chest's own slots: the last 36 slots of the menu are the player inventory
                 // (armor, offhand, hotbar), which must never count as chest contents.
                 View.REWARD_CHEST -> if (slotIndex < chestSlotCount()) readRewardSlot(slotIndex, itemStack)
-                View.RUN -> if (slotIndex <= 16) readRunSlot(slotIndex, itemStack)
+                // Same rule: never read the player inventory part (armor, offhand, hotbar).
+                View.RUN -> if (slotIndex <= 16 && slotIndex < chestSlotCount()) readRunSlot(slotIndex, itemStack)
                 else -> {}
             }
         }
