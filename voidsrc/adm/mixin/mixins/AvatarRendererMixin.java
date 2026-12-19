@@ -27,4 +27,12 @@ public class AvatarRendererMixin {
         if (!PlayerSize.INSTANCE.getEnabled() || !(entity instanceof AbstractClientPlayer clientAvatarEntity)) return;
         state.setData(PlayerSize.getGAME_PROFILE_KEY(), clientAvatarEntity.getGameProfile());
     }
+
+    @Inject(
+            method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
+            at = @At("TAIL")
+    )
+    private void gloam$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+        com.engineerclient.misc.Capes.applyTo(state, entity);
+    }
 }
