@@ -8,6 +8,7 @@ import com.adm.clickgui.settings.AlwaysActive
 import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.*
 import com.adm.config.Profiles
+import com.adm.features.ModuleManager
 import com.adm.events.*
 import com.adm.events.core.on
 import com.adm.features.Category
@@ -39,8 +40,20 @@ object ClickGUIModule : Module(
         if (Profiles.valid(profileName)) { Profiles.save(profileName); modMessage("§aSaved profile §f$profileName§a.") }
         else modMessage("§cUse letters, digits, _ or -.")
     }.withDependency { profileDrop }
-    private val loadProfile by ActionSetting("Load Profile", desc = "Loads every module setting from this name.") {
-        if (Profiles.load(profileName)) modMessage("§aLoaded profile §f$profileName§a.") else modMessage("§cProfile not found.")
+    private val savedProfiles by DynamicSelectorSetting(
+        "Saved Profiles",
+        options = { listOf("Default") + Profiles.list() },
+        desc = "Pick a saved setting set to load it. Default resets every setting.",
+    ) { name ->
+        when {
+            name == "Default" -> {
+                for (module in ModuleManager.modules.values) for (setting in module.settings.values) setting.reset()
+                ModuleManager.saveConfigurations()
+                modMessage("§aReset every setting to its default.")
+            }
+            Profiles.load(name) -> modMessage("§aLoaded profile §f$name§a.")
+            else -> modMessage("§cProfile not found.")
+        }
     }.withDependency { profileDrop }
     private val deleteProfile by ActionSetting("Delete Profile", desc = "Deletes this saved setting set.") {
         if (Profiles.delete(profileName)) modMessage("§aDeleted profile §f$profileName§a.") else modMessage("§cProfile not found.")
