@@ -55,6 +55,8 @@ object PartyChat {
     private val seen = LinkedHashSet<Int>()
     private val heardAt = HashMap<String, ArrayDeque<Long>>()
 
+    fun clearCache() = heardAt.clear()
+
     fun say(text: String) = mc.execute {
         val now = System.currentTimeMillis()
         if (mute.muted(now)) return@execute link(text)
@@ -94,6 +96,8 @@ object PartyChat {
             if (!seen.add(id)) return@execute
             if (seen.size > 256) seen.remove(seen.first())
             val now = System.currentTimeMillis()
+            // Drop senders whose window is stale so the map never grows for the session.
+            if (heardAt.size > 64) heardAt.entries.removeIf { (_, q) -> q.isEmpty() || now - q.last() > FLOOD_MS }
             val times = heardAt.getOrPut(name) { ArrayDeque() }
             while (times.isNotEmpty() && now - times.first() > FLOOD_MS) times.removeFirst()
             if (times.size >= FLOOD) return@execute

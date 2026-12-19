@@ -20,6 +20,8 @@ object AdrDayRuns {
     // key name+size: recording still being written gets re-read
     private val cache = ConcurrentHashMap<String, Pair<Long, RunsLogger.Run?>>()
 
+    fun clearCache() = cache.clear()
+
     // today's finished runs, oldest first; file IO: off game thread
     fun today(): List<RunsLogger.Run> {
         if (!Files.isDirectory(dir)) return emptyList()
@@ -29,7 +31,10 @@ object AdrDayRuns {
             val size = Files.size(f)
             val name = f.fileName.toString()
             val c = cache[name]
-            if (c != null && c.first == size) c.second else read(f, day).also { cache[name] = size to it }
+            if (c != null && c.first == size) c.second else read(f, day).also {
+                if (cache.size >= 512) cache.clear()
+                cache[name] = size to it
+            }
         }
     }
 

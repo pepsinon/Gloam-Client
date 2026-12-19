@@ -142,6 +142,11 @@ object LeapOrder {
     // Next lookup allowed: not while running; 1 min after failure.
     private val looking = ConcurrentHashMap<String, Long>()
 
+    fun clearCache() {
+        skins.clear()
+        looking.clear()
+    }
+
     // No setter: Gloam's node gets the bare run in place.
     private val COMMAND by lazy { com.mojang.brigadier.tree.CommandNode::class.java.getDeclaredField("command").apply { isAccessible = true } }
 

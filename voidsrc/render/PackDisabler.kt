@@ -107,8 +107,11 @@ object PackDisabler : Module(
         val t = table
         val skin = (id(stack, "skin")?.let { look(t, it) }?.skin?.takeIf { it.isNotEmpty() }
             ?: id(stack, "id")?.let { look(t, it) }?.skin?.takeIf { it.isNotEmpty() }) ?: return current
+        if (profiles.size >= 512) profiles.clear()
         return profiles.computeIfAbsent(skin, ::headProfile)
     }
+
+    fun clearCache() = profiles.clear()
 
     private fun headProfile(skin: String): ResolvableProfile {
         val value = if (skin.length > 64) skin
