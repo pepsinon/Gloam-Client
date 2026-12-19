@@ -39,6 +39,7 @@ object MusicOverlay : Module(
     private val songColor by ColorSetting("Song Color", Color(255, 255, 255), desc = "Colour of the song name.")
     private val artistColor by ColorSetting("Artist Color", Color(170, 170, 170), desc = "Colour of the artist.")
     private val lyricsColor by ColorSetting("Lyrics Color", Color(120, 220, 255), desc = "Colour of the lyric lines.")
+    private val currentLyricColor by ColorSetting("Current Lyric Color", Color(255, 220, 100), desc = "Colour of the line that is playing right now.")
 
     private const val POLL_MS = 1500L
 
@@ -167,11 +168,14 @@ object MusicOverlay : Module(
         at to m.groupValues[3].trim()
     }.filter { it.second.isNotEmpty() }
 
-    private fun nextLines(pos: Int): List<String> {
+    // Current line first (true), then the next ones (false).
+    private fun nextLines(pos: Int): List<Pair<Boolean, String>> {
         val all = lyrics
         if (all.isEmpty()) return emptyList()
-        val start = if (all.first().first < 0) 0 else all.indexOfLast { it.first <= pos }.coerceAtLeast(0)
-        return all.drop(start).map { it.second }.filter { it.isNotBlank() }.take(lyricLines)
+        val synced = all.first().first >= 0
+        val start = if (!synced) 0 else all.indexOfLast { it.first <= pos }.coerceAtLeast(0)
+        return all.drop(start).filter { it.second.isNotBlank() }.take(lyricLines)
+            .mapIndexed { i, line -> (synced && i == 0) to line.second }
     }
 
     private val hud by HUD("Music Overlay", "Now playing: song, artist and the next lyrics lines.", true, 10, 10) { example ->
@@ -184,16 +188,17 @@ object MusicOverlay : Module(
             else font.plainSubstrByWidth(s, maxText - font.width("...")) + "..."
         val head = fit("♪ " + song.title + (if (song.artist.isNotBlank()) " - " + song.artist else ""))
         val lines = (if (showLyrics && !example) nextLines(song.pos)
-            else if (showLyrics && example) listOf("First lyric line", "Second lyric line").take(lyricLines) else emptyList())
-            .map(::fit)
-        val width = 18 + maxOf(font.width(head), lines.maxOfOrNull { font.width(it) } ?: 0)
+            else if (showLyrics && example) listOf("First lyric line", "Second lyric line").take(lyricLines).mapIndexed { i, s -> (i == 0) to s }
+            else emptyList())
+            .map { (current, s) -> current to fit(s) }
+        val width = 18 + maxOf(font.width(head), lines.maxOfOrNull { font.width(it.second) } ?: 0)
         val height = 12 + lines.size * (font.lineHeight + 1)
         roundedRect(0, 0, width + 4, height + 4, 0x88101016.toInt(), 4f)
         item(ItemStack(Items.MUSIC_DISC_13), 2, 2)
         text(head, 20, 3, songColor)
         var y = 14
-        for (line in lines) {
-            text(line, 20, y, lyricsColor)
+        for ((current, line) in lines) {
+            text(line, 20, y, if (current) currentLyricColor else lyricsColor)
             y += font.lineHeight + 1
         }
         (width + 4) to (height + 4)

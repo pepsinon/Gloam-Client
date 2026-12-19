@@ -66,11 +66,6 @@ object Croesus : Module(
         width to lines.size * 9
     }.withStateHash { if (openedLines.isEmpty() || mc.gui.screen() != null) 0L else System.identityHashCode(openedLines).toLong() }
 
-    private val croesusHud by HUD("Croesus Chest HUD", "Displays all chest contents with prices, sorted by profit.", false) {
-        if (!it) return@HUD 0 to 0
-        drawChests(sampleChests)
-    }.withStateHash { 0L }
-
     private val chestCount by HUD("Chest Count HUD", "Displays the number of chests opened in the current Croesus session.") {
         if (it || DungeonUtils.inDungeons || LocationUtils.currentArea == Island.DungeonHub) textDim(countText(), 0, 0) else 0 to 0
     }.withStateHash { if (DungeonUtils.inDungeons || LocationUtils.currentArea == Island.DungeonHub) openedChests + 1L else 0L }
@@ -202,10 +197,10 @@ object Croesus : Module(
         scope.launch { loadPrices() }
 
         on<GuiEvent.DrawTooltip> {
-            if (!croesusHud.enabled && !slotProfit) return@on
             val v = viewOf(screen)
             if (slotProfit && v == View.RUN) (screen as? AbstractContainerScreen<*>)?.let { drawSlotLabels(it, guiGraphics) }
-            if (croesusHud.enabled && (v == View.REWARD_CHEST || v == View.RUN)) guiGraphics.drawAtHud(croesusHud) { drawChests(chests) }
+            // Fixed beside the chest, right side; not a movable HUD.
+            if (v == View.REWARD_CHEST || v == View.RUN) (screen as? AbstractContainerScreen<*>)?.let { drawChestsBeside(it, guiGraphics) }
         }
 
         // slot highlights planned per slot (SlotPlan) when the stack, the view or the best/second chest changes; replayed as fills
@@ -244,7 +239,9 @@ object Croesus : Module(
 
         on<SetSlotEvent> {
             when (viewOf(mc.gui.screen())) {
-                View.REWARD_CHEST -> if (slotIndex <= 40) readRewardSlot(slotIndex, itemStack)
+                // Only the chest's own slots: the last 36 slots of the menu are the player inventory
+                // (armor, offhand, hotbar), which must never count as chest contents.
+                View.REWARD_CHEST -> if (slotIndex < chestSlotCount()) readRewardSlot(slotIndex, itemStack)
                 View.RUN -> if (slotIndex <= 16) readRunSlot(slotIndex, itemStack)
                 else -> {}
             }
@@ -390,6 +387,11 @@ object Croesus : Module(
         return cachedPrices[line.uppercase().replace("'", "").replace(" -", "").replace(" ", "_")]
     }
 
+    private fun chestSlotCount(): Int {
+        val menu = (mc.gui.screen() as? AbstractContainerScreen<*>)?.menu ?: return 41
+        return (menu.slots.size - 36).coerceAtLeast(0)
+    }
+
     private fun readRewardSlot(slot: Int, stack: ItemStack) {
         if (stack.isEmpty || stack.item == Items.CHEST) {
             rewardsBySlot.remove(slot)
@@ -491,6 +493,16 @@ object Croesus : Module(
             graphics.text(mc.font, label, 0, 0, -1, true)
             pose.popMatrix()
         }
+    }
+
+    // Anchored to the right of the chest GUI, top-aligned with it.
+    private fun drawChestsBeside(screen: AbstractContainerScreen<*>, graphics: GuiGraphicsExtractor) {
+        if (chests.isEmpty()) return
+        val pose = graphics.pose()
+        pose.pushMatrix()
+        pose.translate((screen.leftPos + screen.imageWidth + 6).toFloat(), screen.topPos.toFloat())
+        graphics.drawChests(chests)
+        pose.popMatrix()
     }
 
     // Two columns: chest name and profit on the left, each reward with its value on the right.
