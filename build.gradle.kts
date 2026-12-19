@@ -256,7 +256,7 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:0.162.0+26.3")
 
     // Catharsis (MIT) bundled so SkyBlock legacy resource packs work without a separate install.
-    "include"("catharsis:catharsis:1.0.0-beta.23-26.3")
+    "include"("Catharsis:Catharsis:1.0.0-beta.23-26.3")
 
     // xz (LZMA2) for ADR recordings: ~half gzip size; shipped in jar.
     implementation("org.tukaani:xz:1.10")
