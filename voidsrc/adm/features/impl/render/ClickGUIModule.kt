@@ -8,7 +8,6 @@ import com.adm.clickgui.settings.AlwaysActive
 import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.*
 import com.adm.config.Profiles
-import com.engineerclient.misc.RandomStuff
 import com.adm.events.*
 import com.adm.events.core.on
 import com.adm.features.Category
@@ -47,10 +46,6 @@ object ClickGUIModule : Module(
         if (Profiles.delete(profileName)) modMessage("§aDeleted profile §f$profileName§a.") else modMessage("§cProfile not found.")
     }.withDependency { profileDrop }
 
-    // Fallback if the title-screen button is obscured by another mod.
-    private val joinKey by KeybindSetting("Join Hypixel Key", InputConstants.KEY_J, desc = "Joins Hypixel from anywhere.").onPress {
-        mc.gui.screen()?.let(RandomStuff::joinHypixel)
-    }
 
     val hypixelApiUrl by StringSetting("API url", "https://hypixel.odtheking.com/", 128, "The Hypixel API server to connect to.", placeholder = "https://hypixel.odtheking.com/").hide()
     val pvTiming by BooleanSetting("PV timing log", false, desc = "Logs profile viewer load times.").hide()
