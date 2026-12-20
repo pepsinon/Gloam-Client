@@ -87,9 +87,10 @@ jobs:
             exit 1
           fi
 
-          # Manual "notes" input wins; otherwise fall back to the repo's CHANGELOG.md.
+          # Manual "notes" input wins; otherwise use only the newest section of CHANGELOG.md,
+          # so old releases' entries don't come back.
           if [ -z "$RELEASE_NOTES" ] && [ -f CHANGELOG.md ]; then
-            RELEASE_NOTES=$(cat CHANGELOG.md)
+            RELEASE_NOTES=$(awk '/^# /{n++} n==1' CHANGELOG.md | tail -n +2)
           fi
 
           ASSET="Gloam-Client-${MC_VERSION}.jar"
