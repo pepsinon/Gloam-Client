@@ -27,6 +27,9 @@ object Refill : Module(
         val amount = NumberSetting("$name Amount", max, 1..max, 1, desc = "How many $name to have.").withDependency { enabled.value }
     }
 
+    private val autoRefill by BooleanSetting("Auto Refill", false,
+        desc = "Tops up the picked items by itself when you're out of a dungeon (after a run, in the hub). Uses the item pickers above.")
+
     private val items = listOf(
         Item("ep", "Ender Pearls", "ENDER_PEARL", "ender_pearl", 16, true),
         Item("sl", "Spirit Leaps", "SPIRIT_LEAP", "spirit_leap", 16, true),
@@ -44,13 +47,25 @@ object Refill : Module(
     private val queue = ArrayDeque<Pending>()
     private var sent: Pending? = null
     private var wait = 0
+    private var autoTicks = 0
     private val movedRegex = Regex("Moved \\d+.+ from your Sacks to your inventory")
     private val emptyRegex = Regex("^You have no (.+) in your Sacks!$")
 
     init {
         for (i in items) { registerSetting(i.enabled); registerSetting(i.amount) }
 
-        ClientTickEvents.END_CLIENT_TICK.register { if (enabled) tick() }
+        ClientTickEvents.END_CLIENT_TICK.register {
+            if (!enabled) return@register
+            tick()
+            if (!autoRefill) return@register
+            if (++autoTicks % 40 != 0) return@register
+            // Only between runs, never mid-dungeon, and only when nothing is already queued.
+            if (sent != null || queue.isNotEmpty()) return@register
+            if (com.adm.utils.skyblock.dungeon.DungeonUtils.inDungeons) return@register
+            if (!com.adm.utils.skyblock.LocationUtils.isInSkyblock) return@register
+            val wanted = items.firstOrNull { it.enabled.value && have(it) < it.amount.value } ?: return@register
+            queue.addLast(Pending(wanted, wanted.amount.value))
+        }
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
             val p = sent
             if (!enabled || overlay || p == null) return@register
