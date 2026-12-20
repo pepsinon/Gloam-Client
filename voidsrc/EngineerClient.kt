@@ -123,7 +123,6 @@ object EngineerClient : ClientModInitializer {
             com.engineerclient.dungeon.DungeonQueue,
             com.engineerclient.render.ItemAnimations,
             com.engineerclient.misc.InvButtons,
-            com.engineerclient.misc.MusicOverlay,
         )
     }
 

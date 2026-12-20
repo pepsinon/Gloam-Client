@@ -132,12 +132,17 @@ object InvButtons : Module(
         }
     }.getOrDefault(emptyList())
 
-    // Drawing is hooked by InvButtonsRenderMixin (end of the container screen's render).
     init {
         // Clicks through the GuiEvent bus (the same path Croesus' tooltips use).
         on<com.adm.events.GuiEvent.MouseClick> {
             val container = screen as? AbstractContainerScreen<*> ?: return@on
             if (onClick(container, x, y, button)) cancel()
+        }
+        // Drawn just before the item tooltip is submitted, so tooltips stay on top.
+        on<com.adm.events.GuiEvent.DrawTooltip> {
+            if (!enabled || !show) return@on
+            val container = screen as? AbstractContainerScreen<*> ?: return@on
+            onRender(guiGraphics, container, mouseX, mouseY)
         }
     }
 

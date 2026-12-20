@@ -161,7 +161,6 @@
     "HeldItemSwapMixin",
     "HeldItemSwingMixin",
     "ItemProtectionClickMixin",
-    "InvButtonsRenderMixin",
     "RecipeBookButtonMixin",
     "RecipeBookShownMixin",
     "ContainerBackgroundMixin",
