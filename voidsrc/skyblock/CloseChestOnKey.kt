@@ -88,8 +88,11 @@ object CloseChestOnKey {
         return stack.lore.any { it.string.contains("Blessing", ignoreCase = true) }
     }
 
-    private fun isChest(screen: Screen): Boolean =
-        screen.title.string.contains("Chest", ignoreCase = true)
+    // Only the dungeon secret chest GUIs: "Ender Chest", "Storage" etc. must never match.
+    private fun isChest(screen: Screen): Boolean {
+        val title = screen.title.string.trim()
+        return title.equals("Chest", ignoreCase = true) || title.equals("Large Chest", ignoreCase = true)
+    }
 
     private fun isMoveKey(key: KeyEvent): Boolean {
         val o = Minecraft.getInstance().options
