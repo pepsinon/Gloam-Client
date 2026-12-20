@@ -18,7 +18,8 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.world.item.ItemStack
 
 object CloseChestOnKey {
-    private val dropdown = DropdownSetting("Chests", desc = "Closing secret chests.")
+    // Open by default so the options below are visible without searching.
+    private val dropdown = DropdownSetting("Chests", true, desc = "Closing secret chests.")
     private val on = BooleanSetting("Close Chest On Key", false, desc = "Closes a secret chest when you press a movement or sneak key.").withDependency { dropdown.value }
     private val instant = BooleanSetting("Close Secret Chest Instantly", false,
         desc = "§cBan risk. §rCloses a secret chest as soon as its items arrive, unless it holds a blessing.").withDependency { dropdown.value }
@@ -50,8 +51,10 @@ object CloseChestOnKey {
             if (itemStack.isEmpty) return@on
             if (hasBlessing(itemStack)) {
                 keep = true
+                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: blessing found ({}), staying open", itemStack.hoverName.string)
             } else if (!keep && closeAt == 0L) {
                 closeAt = System.currentTimeMillis() + 150
+                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: first item ({}), closing in 3 ticks", itemStack.hoverName.string)
             }
         }
         on<TickEvent.End> {

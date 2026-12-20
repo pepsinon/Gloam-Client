@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "lato_bold.ttf",
+      "file": "gloam-client:font/lato_bold.ttf",
       "size": 11,
       "oversample": 2
     }
