@@ -76,10 +76,6 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         x = winX + half + 6
         w("Sel<", 30) { cycle(-1) }
         w("Sel>", 30) { cycle(1) }
-        w("<", 18) { move(-1, 0) }
-        w(">", 18) { move(1, 0) }
-        w("Up", 26) { move(0, -1) }
-        w("Down", 30) { move(0, 1) }
         w("Done", 40) { onClose() }
     }
 
@@ -127,24 +123,6 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         val b = current() ?: return
         val def = InvButtons.DEFAULTS.firstOrNull { it.row == b.row && it.pos == b.pos }
         replace(if (def != null) def else b.copy(icon = "minecraft:barrier", label = "Empty", command = "help"))
-        refreshFields()
-    }
-
-    private fun move(dx: Int, dy: Int) {
-        val b = current() ?: return
-        val row = (b.row + dy).coerceIn(0, InvButtons.ROWS - 1)
-        val pos = (b.pos + dx).coerceIn(0, InvButtons.PER_ROW - 1)
-        if (row == b.row && pos == b.pos) return
-        val other = list.indexOfFirst { it.row == row && it.pos == pos }
-        if (other >= 0 && other != selected) {
-            val o = list[other]
-            list[other] = b.copy(row = row, pos = pos)
-            list[selected] = o.copy(row = b.row, pos = b.pos)
-        } else {
-            list[selected] = b.copy(row = row, pos = pos)
-        }
-        selected = list.indexOfFirst { it.row == row && it.pos == pos }.coerceAtLeast(0)
-        save()
         refreshFields()
     }
 

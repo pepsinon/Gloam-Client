@@ -146,7 +146,9 @@ object InvButtons : Module(
         if (screen.menu !is InventoryMenu) return false
         val hit = hit(screen, mx, my) ?: return false
         val cmd = normalizeCommand(hit.command) ?: return false
-        sendCommand(cmd)
+        // Close the container first: Hypixel can drop a command sent while a menu is open.
+        screen.onClose()
+        mc.execute { sendCommand(cmd) }
         return true
     }
 
@@ -167,6 +169,8 @@ object InvButtons : Module(
     }
 
     private fun draw(graphics: net.minecraft.client.gui.GuiGraphicsExtractor, screen: AbstractContainerScreen<*>, mouseX: Int, mouseY: Int) {
+        // Don't cover item tooltips.
+        if (screen.hoveredSlot?.item?.isEmpty == false) return
         val list = buttons()
         for (b in list) {
             val x = slotX(screen, b.pos)
