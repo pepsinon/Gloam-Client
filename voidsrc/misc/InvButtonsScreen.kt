@@ -237,6 +237,6 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     }
 
     override fun onClose() {
-        mc.gui.setScreen(previous)
+        if (previous != null) mc.setScreenAndShow(previous) else mc.gui.setScreen(null)
     }
 }

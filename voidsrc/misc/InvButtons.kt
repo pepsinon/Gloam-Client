@@ -58,7 +58,7 @@ object InvButtons : Module(
     private var data by StringSetting("Buttons", gson.toJson(defaultJson()), 16384,
         "Inventory button data, edit it in the editor.", placeholder = "").hide()
     private val customize by ActionSetting("Customize Buttons", desc = "Opens the inventory button editor.") {
-        mc.execute { mc.gui.setScreen(InvButtonsScreen(mc.gui.screen())) }
+        mc.execute { mc.setScreenAndShow(InvButtonsScreen(mc.gui.screen())) }
     }
 
     fun buttons(): List<Btn> = parse(data)

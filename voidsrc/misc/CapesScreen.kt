@@ -131,7 +131,10 @@ class CapesScreen(private val previous: Screen?) : Screen(Component.literal("Cap
                 graphics.fill(listX + 2, y + 2, listX + 18, y + 18, 0x44FFFFFF)
             }
             val worn = if (Capes.selectedName() == name) " §a✔" else ""
-            graphics.text(font, "§f$name$worn", listX + 22, y + 6, -1, false)
+            // Keep long names inside the row.
+            val room = 170 - 26 - font.width(worn)
+            val shown = if (font.width(name) <= room) name else font.plainSubstrByWidth(name, room - font.width("...")) + "..."
+            graphics.text(font, "§f$shown$worn", listX + 22, y + 6, -1, false)
         }
         if (list.size > visible) graphics.text(font, "§7scroll: ${list.size - visible} more", listX, listY + visible * rowH + 2, -1, false)
 
@@ -162,6 +165,6 @@ class CapesScreen(private val previous: Screen?) : Screen(Component.literal("Cap
     }
 
     override fun onClose() {
-        mc.gui.setScreen(previous)
+        if (previous != null) mc.setScreenAndShow(previous) else mc.gui.setScreen(null)
     }
 }

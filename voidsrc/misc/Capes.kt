@@ -29,7 +29,7 @@ object Capes : Module(
 ) {
     private var selected by StringSetting("Selected Cape", "none", 64, "Cape file name without .png, or none. See the Capes screen.", placeholder = "none")
     private val open by ActionSetting("Open Capes", desc = "Opens the cape selector.") {
-        mc.schedule { mc.gui.setScreen(CapesScreen(mc.gui.screen())) }
+        mc.schedule { mc.setScreenAndShow(CapesScreen(mc.gui.screen())) }
     }
 
     val dir: Path = FabricLoader.getInstance().configDir.resolve("gloam-client").resolve("capes")
