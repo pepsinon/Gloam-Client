@@ -506,25 +506,21 @@ object Croesus : Module(
         pose.popMatrix()
     }
 
-    // Two columns: chest name and profit on the left, each reward with its value on the right.
+    // Chest name, then Profit, then each item with its value below them.
     private fun GuiGraphicsExtractor.drawChests(list: List<Chest>): Pair<Int, Int> {
-        val leftWidth = (list.maxOfOrNull { getStringWidth(it.title.string) } ?: 0)
-            .coerceAtLeast(getStringWidth("Profit: -0"))
-            .coerceAtLeast(getStringWidth("Diamond "))
-            + 8
         var y = 0
         var width = 0
         for (chest in list) {
             text(chest.title.visualOrderText, 0, y)
-            val profit = textDim(chest.profitLine, 0, y + 9)
+            val profit = textDim(chest.profitLine, 0, y + 10)
             if (profit.first > width) width = profit.first
-            var rightY = y
+            y += 21
             if (!minimized) for (line in chest.rewardLines) {
-                val dim = textDim(line.trimStart(), leftWidth, rightY)
+                val dim = textDim(line.trimStart(), 0, y)
                 if (dim.first > width) width = dim.first
-                rightY += dim.second
+                y += dim.second
             }
-            y = maxOf(y + 20, rightY) + 3
+            y += 3
         }
         return width to y
     }

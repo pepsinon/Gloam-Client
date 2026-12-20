@@ -36,10 +36,11 @@ object MusicOverlay : Module(
     private val showLyrics by BooleanSetting("Show Lyrics", true, desc = "Show the next lines of the lyrics.")
     private val lyricLines by NumberSetting("Lyrics Lines", 2, 1..4, 1, desc = "How many lyric lines to show.")
         .withDependency { showLyrics }
-    private val songColor by ColorSetting("Song Color", Color(255, 255, 255), desc = "Colour of the song name.")
-    private val artistColor by ColorSetting("Artist Color", Color(170, 170, 170), desc = "Colour of the artist.")
-    private val lyricsColor by ColorSetting("Lyrics Color", Color(120, 220, 255), desc = "Colour of the lyric lines.")
-    private val currentLyricColor by ColorSetting("Current Lyric Color", Color(255, 220, 100), desc = "Colour of the line that is playing right now.")
+    // Spotify palette. Renamed settings so saved old colours don't override the theme.
+    private val songColor by ColorSetting("Music Song Color", Color(255, 255, 255), desc = "Colour of the song name.")
+    private val artistColor by ColorSetting("Music Artist Color", Color(179, 179, 179), desc = "Colour of the artist.")
+    private val lyricsColor by ColorSetting("Music Lyrics Color", Color(179, 179, 179), desc = "Colour of the lyric lines.")
+    private val currentLyricColor by ColorSetting("Music Current Line Color", Color(30, 215, 96), desc = "Colour of the line that is playing right now (Spotify green).")
 
     private const val POLL_MS = 1500L
 
@@ -191,14 +192,17 @@ object MusicOverlay : Module(
             else if (showLyrics && example) listOf("First lyric line", "Second lyric line").take(lyricLines).mapIndexed { i, s -> (i == 0) to s }
             else emptyList())
             .map { (current, s) -> current to fit(s) }
-        val width = 18 + maxOf(font.width(head), lines.maxOfOrNull { font.width(it.second) } ?: 0)
-        val height = 12 + lines.size * (font.lineHeight + 1)
-        roundedRect(0, 0, width + 4, height + 4, 0x88101016.toInt(), 4f)
-        item(ItemStack(Items.MUSIC_DISC_13), 2, 2)
-        text(head, 20, 3, songColor)
-        var y = 14
+        val width = 20 + maxOf(font.width(head), lines.maxOfOrNull { font.width(it.second) } ?: 0)
+        val height = 14 + lines.size * (font.lineHeight + 1)
+        // Spotify theme: near-black rounded card with a green accent edge.
+        roundedRect(0, 0, width + 4, height + 4, 0xE6191414.toInt(), 5f)
+        roundedRect(0, 0, 2, height + 4, 0xFF1DB954.toInt(), 2f)
+        item(ItemStack(Items.MUSIC_DISC_13), 5, 3)
+        text(head, 23, 4, songColor)
+        var y = 16
         for ((current, line) in lines) {
-            text(line, 20, y, if (current) currentLyricColor else lyricsColor)
+            if (current) fill(18, y, 20, y + font.lineHeight - 1, 0xFF1DB954.toInt())
+            text(line, 23, y, if (current) currentLyricColor else lyricsColor)
             y += font.lineHeight + 1
         }
         (width + 4) to (height + 4)

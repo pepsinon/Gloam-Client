@@ -74,6 +74,8 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         w("Reset", 40) { resetOne() }
         w("Reset All", 54) { list = InvButtons.DEFAULTS.toMutableList(); selected = 0; save(); refreshFields() }
         x = winX + half + 6
+        w("Sel<", 34) { cycle(-1) }
+        w("Sel>", 34) { cycle(1) }
         w("<", 20) { move(-1, 0) }
         w(">", 20) { move(1, 0) }
         w("Up", 28) { move(0, -1) }
@@ -82,6 +84,13 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     }
 
     private fun current(): InvButtons.Btn? = list.getOrNull(selected)
+
+    // Real widgets, so switching buttons always works even if a preview click is missed.
+    private fun cycle(d: Int) {
+        if (list.isEmpty()) return
+        selected = ((selected + d) % list.size + list.size) % list.size
+        refreshFields()
+    }
 
     private fun replace(b: InvButtons.Btn) {
         if (selected in list.indices) {

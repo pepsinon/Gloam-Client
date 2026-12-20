@@ -168,7 +168,6 @@ object InvButtons : Module(
         for (b in list) {
             val x = slotX(screen, b.pos)
             val y = if (b.row == 0) topY(screen) else bottomY(screen)
-            graphics.fill(x, y, x + buttonW(), y + 18, 0x66000000)
             graphics.item(iconStack(b.icon), x + (buttonW() - 16) / 2, y + 1)
         }
         val hovered = hit(screen, mouseX.toDouble(), mouseY.toDouble()) ?: return
