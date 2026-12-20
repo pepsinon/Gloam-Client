@@ -31,8 +31,10 @@ object InvButtons : Module(
 ) {
     data class Btn(val row: Int, val pos: Int, val icon: String, val label: String, val command: String)
 
-    const val ROWS = 2
-    const val PER_ROW = 7
+    const val ROWS = 4          // 0 top, 1 bottom, 2 left, 3 right
+    const val PER_ROW = 7       // top/bottom buttons
+    const val PER_SIDE = 4      // left/right buttons
+    val SLOTS = intArrayOf(PER_ROW, PER_ROW, PER_SIDE, PER_SIDE)
 
     val DEFAULTS: List<Btn> = listOf(
         Btn(0, 0, "minecraft:experience_bottle", "Skills", "skills"),
@@ -122,7 +124,7 @@ object InvButtons : Module(
                 val o = element.asJsonObject
                 val row = o.get("row").asInt
                 val pos = o.get("pos").asInt
-                if (row !in 0 until ROWS || pos !in 0 until PER_ROW) return@runCatching null
+                if (row !in 0 until ROWS || pos !in 0 until SLOTS[row]) return@runCatching null
                 val cmd = normalizeCommand(o.get("command").asString) ?: return@runCatching null
                 Btn(row, pos, o.get("icon").asString, o.get("label").asString, cmd)
             }.getOrNull()
@@ -146,16 +148,26 @@ object InvButtons : Module(
 
     // The 9-slot inventory area is 162 px wide; spread the 7 buttons across all of it.
     private const val SLOT_AREA = 162
-    private fun slotX(screen: AbstractContainerScreen<*>, pos: Int) = screen.leftPos + 8 + pos * SLOT_AREA / PER_ROW
-    private fun buttonW() = SLOT_AREA / PER_ROW
-    private fun topY(screen: AbstractContainerScreen<*>) = screen.topPos - 20
-    private fun bottomY(screen: AbstractContainerScreen<*>) = screen.topPos + screen.imageHeight + 2
+
+    private fun buttonX(screen: AbstractContainerScreen<*>, b: Btn): Int = when (b.row) {
+        0, 1 -> screen.leftPos + 8 + b.pos * SLOT_AREA / PER_ROW
+        2 -> screen.leftPos - 20
+        else -> screen.leftPos + screen.imageWidth + 2
+    }
+
+    private fun buttonY(screen: AbstractContainerScreen<*>, b: Btn): Int = when (b.row) {
+        0 -> screen.topPos - 20
+        1 -> screen.topPos + screen.imageHeight + 2
+        else -> screen.topPos + 8 + b.pos * 18
+    }
+
+    private fun buttonW(b: Btn) = if (b.row <= 1) SLOT_AREA / PER_ROW else 18
 
     private fun hit(screen: AbstractContainerScreen<*>, mx: Double, my: Double): Btn? {
         for (b in buttons()) {
-            val x = slotX(screen, b.pos)
-            val y = if (b.row == 0) topY(screen) else bottomY(screen)
-            if (mx >= x && mx < x + buttonW() && my >= y && my < y + 18) return b
+            val x = buttonX(screen, b)
+            val y = buttonY(screen, b)
+            if (mx >= x && mx < x + buttonW(b) && my >= y && my < y + 18) return b
         }
         return null
     }
@@ -166,9 +178,9 @@ object InvButtons : Module(
         if (!enabled || !show) return
         val list = buttons()
         for (b in list) {
-            val x = slotX(screen, b.pos)
-            val y = if (b.row == 0) topY(screen) else bottomY(screen)
-            graphics.item(iconStack(b.icon), x + (buttonW() - 16) / 2, y + 1)
+            val x = buttonX(screen, b)
+            val y = buttonY(screen, b)
+            graphics.item(iconStack(b.icon), x + (buttonW(b) - 16) / 2, y + 1)
         }
         val hovered = hit(screen, mouseX.toDouble(), mouseY.toDouble()) ?: return
         val tip = listOf(

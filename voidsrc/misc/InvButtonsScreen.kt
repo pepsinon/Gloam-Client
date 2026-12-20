@@ -9,12 +9,14 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
 import kotlin.math.min
 
 /**
- * Inventory-button editor: your inventory is drawn in the middle with the button
- * positions as cubes above and below it. Click a cube to edit that button.
+ * Inventory-button editor: your whole inventory is drawn in the middle (armor, crafting, main,
+ * hotbar, offhand) with the button positions as cubes on all four sides. Cubes are editable;
+ * the inventory itself is only shown.
  */
 class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal("Inventory Buttons")) {
     private companion object {
@@ -23,7 +25,7 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     }
 
     private var list = InvButtons.buttons().toMutableList()
-    private var editing = CLOSED    // CLOSED, NEW, or an index in list
+    private var editing = CLOSED
     private var editRow = 0
     private var editPos = 0
     private var error: String? = null
@@ -32,17 +34,14 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     private lateinit var commandBox: EditBox
     private lateinit var iconBox: EditBox
 
-    private val winW get() = min(240, width - 20)
-    private val winH get() = min(250, height - 20)
+    private val winW get() = min(268, width - 20)
+    private val winH get() = min(286, height - 20)
     private val winX get() = (width - winW) / 2
     private val winY get() = (height - winH) / 2
-    private val cell = 18
-    private val invW get() = 9 * cell + 8 * 1
-    private val invX get() = winX + (winW - invW) / 2
-    private val topY get() = winY + 24
-    private val invY get() = topY + cell + 8
-    private val bottomY get() = invY + 4 * (cell + 1) + 8
-    private val cubeGap get() = (invW - InvButtons.PER_ROW * cell) / (InvButtons.PER_ROW - 1)
+    private val panelW = 176
+    private val panelH = 166
+    private val panelX get() = winX + (winW - panelW) / 2
+    private val panelY get() = winY + 34
 
     private val modalW = 240
     private val modalH = 176
@@ -75,10 +74,10 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
                 .bounds(modalX + 156, modalY + modalH - 26, 72, 18).build())
         } else {
             addRenderableWidget(Button.builder(Component.literal("Done")) { onClose() }
-                .bounds(winX + winW - 60, winY + winH - 26, 50, 18).build())
+                .bounds(winX + winW - 60, winY + winH - 24, 50, 18).build())
             addRenderableWidget(Button.builder(Component.literal("Reset All")) {
                 list = InvButtons.DEFAULTS.toMutableList(); InvButtons.save(list)
-            }.bounds(winX + 10, winY + winH - 26, 64, 18).build())
+            }.bounds(winX + 10, winY + winH - 24, 64, 18).build())
         }
     }
 
@@ -113,7 +112,6 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
             return
         }
         val icon = iconBox.value.trim().ifEmpty { "minecraft:paper" }
-        // No label field: the command is the label.
         val btn = InvButtons.Btn(editRow, editPos, icon, command, command)
         if (editing >= 0) list[editing] = btn
         else if (list.none { it.row == editRow && it.pos == editPos }) list.add(btn)
@@ -138,37 +136,68 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
             .take(4)
     }
 
-    private fun invStack(row: Int, col: Int): ItemStack? {
-        val player = mc.player ?: return null
-        val slot = if (row < 3) 9 + row * 9 + col else col
-        return player.inventory.getItem(slot).takeIf { !it.isEmpty }
+    // ---- cube geometry (mirrors the in-game layout) ----
+    private fun cubeX(b: InvButtons.Btn): Int = when (b.row) {
+        0, 1 -> panelX + 8 + b.pos * 162 / InvButtons.PER_ROW
+        2 -> panelX - 20
+        else -> panelX + panelW + 2
     }
+
+    private fun cubeY(b: InvButtons.Btn): Int = when (b.row) {
+        0 -> panelY - 20
+        1 -> panelY + panelH + 2
+        else -> panelY + 8 + b.pos * 18
+    }
+
+    private fun cubeW(b: InvButtons.Btn) = if (b.row <= 1) 162 / InvButtons.PER_ROW else 18
+
+    private fun slot(g: GuiGraphicsExtractor, x: Int, y: Int, stack: ItemStack?) {
+        g.roundedRect(x, y, x + 18, y + 18, 0x44101010, 2f)
+        if (stack != null && !stack.isEmpty) g.item(stack, x + 1, y + 1)
+    }
+
+    private fun equipment(slot: EquipmentSlot): ItemStack? =
+        mc.player?.getItemBySlot(slot)?.takeIf { !it.isEmpty }
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
         graphics.roundedRect(winX, winY, winX + winW, winY + winH, 0xEE15131A.toInt(), 6f)
         graphics.text(font, "§lInventory Buttons", winX + 10, winY + 8, -1, false)
+        graphics.text(font, "§7Click a cube to edit.", winX + winW - 110, winY + 8, -1, false)
 
-        // Your inventory in the middle.
-        for (row in 0 until 4) for (col in 0 until 9) {
-            val x = invX + col * (cell + 1)
-            val y = invY + row * (cell + 1)
-            graphics.roundedRect(x, y, x + cell, y + cell, 0x44101010, 2f)
-            invStack(row, col)?.let { graphics.item(it, x + 1, y + 1) }
-        }
+        // --- full inventory replica ---
+        graphics.roundedRect(panelX, panelY, panelX + panelW, panelY + panelH, 0x88101010.toInt(), 4f)
+        // armor
+        slot(graphics, panelX + 8, panelY + 8, equipment(EquipmentSlot.HEAD))
+        slot(graphics, panelX + 8, panelY + 26, equipment(EquipmentSlot.CHEST))
+        slot(graphics, panelX + 8, panelY + 44, equipment(EquipmentSlot.LEGS))
+        slot(graphics, panelX + 8, panelY + 62, equipment(EquipmentSlot.FEET))
+        // 2x2 crafting + result
+        for (i in 0 until 4) slot(graphics, panelX + 98 + (i % 2) * 18, panelY + 18 + (i / 2) * 18, null)
+        slot(graphics, panelX + 154, panelY + 28, null)
+        // main inventory 27
+        val player = mc.player
+        for (i in 0 until 27) slot(graphics, panelX + 8 + (i % 9) * 18, panelY + 84 + (i / 9) * 18,
+            player?.inventory?.getItem(9 + i))
+        // hotbar
+        for (i in 0 until 9) slot(graphics, panelX + 8 + i * 18, panelY + 142, player?.inventory?.getItem(i))
+        // offhand
+        slot(graphics, panelX + 77, panelY + 62, equipment(EquipmentSlot.OFFHAND))
 
-        // Button cubes above and below.
-        for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.PER_ROW) {
-            val x = invX + pos * (cell + cubeGap)
-            val y = if (row == 0) topY else bottomY
+        // --- button cubes on all four sides ---
+        for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.SLOTS[row]) {
+            val probe = InvButtons.Btn(row, pos, "", "", "")
+            val x = cubeX(probe)
+            val y = cubeY(probe)
+            val w = cubeW(probe)
             val index = list.indexOfFirst { it.row == row && it.pos == pos }
-            val hovered = mouseX in x..(x + cell) && mouseY in y..(y + cell)
-            graphics.roundedRect(x, y, x + cell, y + cell, when {
+            val hovered = mouseX in x..(x + w) && mouseY in y..(y + 17)
+            graphics.roundedRect(x, y, x + w, y + 18, when {
                 hovered -> 0x66FFFFFF
                 index >= 0 -> 0x55101010
                 else -> 0x33101010
             }, 3f)
-            if (index >= 0) graphics.item(InvButtons.iconStack(list[index].icon), x + 1, y + 1)
+            if (index >= 0) graphics.item(InvButtons.iconStack(list[index].icon), x + (w - 16) / 2, y + 1)
         }
 
         if (modalOpen()) {
@@ -190,10 +219,12 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
 
     override fun mouseClicked(event: MouseButtonEvent, doubled: Boolean): Boolean {
         if (event.button() == 0 && !modalOpen()) {
-            for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.PER_ROW) {
-                val x = invX + pos * (cell + cubeGap)
-                val y = if (row == 0) topY else bottomY
-                if (event.x() in x.toDouble()..(x + cell).toDouble() && event.y() in y.toDouble()..(y + cell).toDouble()) {
+            for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.SLOTS[row]) {
+                val probe = InvButtons.Btn(row, pos, "", "", "")
+                val x = cubeX(probe)
+                val y = cubeY(probe)
+                val w = cubeW(probe)
+                if (event.x() in x.toDouble()..(x + w).toDouble() && event.y() in y.toDouble()..(y + 17).toDouble()) {
                     val index = list.indexOfFirst { it.row == row && it.pos == pos }
                     if (index >= 0) openEdit(index) else openNew(row, pos)
                     return true
