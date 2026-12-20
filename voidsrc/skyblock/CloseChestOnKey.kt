@@ -24,7 +24,8 @@ object CloseChestOnKey {
         desc = "§cBan risk. §rCloses a secret chest as soon as its items arrive, unless it holds a blessing.").withDependency { dropdown.value }
 
     private val active get() = SecretClicked.enabled && on.value && DungeonUtils.inDungeons
-    private val instantActive get() = SecretClicked.enabled && instant.value && DungeonUtils.inDungeons
+    // The instant toggle itself is the gate: it doesn't depend on the Secrets module being on.
+    private val instantActive get() = instant.value && DungeonUtils.inDungeons
 
     private val closeOnMove = ScreenKeyboardEvents.AllowKeyPress { _, key -> !(active && isMoveKey(key) && close()) }
 
@@ -77,7 +78,10 @@ object CloseChestOnKey {
     }
 
     private fun close(): Boolean {
-        Minecraft.getInstance().player?.closeContainer()
+        val mc = Minecraft.getInstance()
+        mc.player?.closeContainer()
+        // Some screens ignore onClose; make sure the chest screen is gone.
+        if (mc.gui.screen() is AbstractContainerScreen<*>) mc.gui.setScreen(null)
         return true
     }
 }

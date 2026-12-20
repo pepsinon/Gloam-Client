@@ -11,6 +11,8 @@ abstract class GuiEvent(val screen: Screen) : CancellableEvent() {
 
     class SlotClick(screen: Screen, val slotIndex: Int, val button: Int) : GuiEvent(screen)
 
+    class MouseClick(screen: Screen, val x: Double, val y: Double, val button: Int) : GuiEvent(screen)
+
     class RenderSlot(screen: Screen, val guiGraphics: GuiGraphicsExtractor, val slot: Slot) : GuiEvent(screen)
 
     class DrawTooltip(screen: Screen, val guiGraphics: GuiGraphicsExtractor, val mouseX: Int, val mouseY: Int) : GuiEvent(screen)

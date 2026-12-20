@@ -63,6 +63,8 @@ object MusicOverlay : Module(
 
     @Volatile private var now: NowPlaying? = null
     @Volatile private var polledAt = 0L
+    // Displayed position: interpolated between polls and never goes backwards within a song.
+    private var shownPos = 0.0
     @Volatile private var lyrics: List<Pair<Double, String>> = emptyList()
     @Volatile private var lyricsFor = ""
 
@@ -154,6 +156,7 @@ object MusicOverlay : Module(
             now = null
             return
         }
+        if (title != now?.title) shownPos = pos.toDouble()
         now = NowPlaying(title, artist, pos, dur, playing)
         polledAt = System.currentTimeMillis()
         if (title != lyricsFor) fetchLyrics(title, artist)
@@ -189,10 +192,21 @@ object MusicOverlay : Module(
         at to m.groupValues[3].trim()
     }.filter { it.second.isNotEmpty() }
 
+    private fun smooth(s: NowPlaying): Double {
+        if (!s.playing || polledAt <= 0L) {
+            shownPos = s.pos.toDouble()
+            return shownPos
+        }
+        val estimate = s.pos + (System.currentTimeMillis() - polledAt) / 1000.0
+        // The poll reports whole seconds, so a new poll can be behind the interpolated value: keep the max.
+        if (estimate > shownPos) shownPos = estimate
+        return shownPos
+    }
+
     private class Lyric(val current: Boolean, val text: String, val fraction: Float)
 
     // Current line first, with how far into it the song is (for the word highlight).
-    private fun nextLines(pos: Int): List<Lyric> {
+    private fun nextLines(pos: Double): List<Lyric> {
         val all = lyrics
         if (all.isEmpty()) return emptyList()
         if (all.first().first < 0) return all.filter { it.second.isNotBlank() }.take(lyricLines).map { Lyric(false, it.second, 0f) }
@@ -225,14 +239,13 @@ object MusicOverlay : Module(
         val song = if (example) NowPlaying("Song Name", "Artist", 116, 186, true)
             else now?.takeIf { it.title.isNotBlank() } ?: return@HUD 0 to 0
         // Smooth: interpolate between the 1.5 s polls instead of freezing the position.
-        val posNow = if (song.playing && polledAt > 0L && !example)
-            song.pos + ((System.currentTimeMillis() - polledAt) / 1000L).toInt() else song.pos
+        val posNow = if (example) song.pos.toDouble() else smooth(song)
         val font = mc.font
         val maxText = W - TEXT_X - 6
         fun fit(s: String) = if (font.width(s) <= maxText) s
             else font.plainSubstrByWidth(s, maxText - font.width("...")) + "..."
 
-        val lines = if (showLyrics && !example) nextLines(posNow + lyricsOffset.toInt())
+        val lines = if (showLyrics && !example) nextLines(posNow + lyricsOffset)
             else if (showLyrics && example) listOf(Lyric(true, "First lyric line", 0.5f), Lyric(false, "Second lyric line", 0f)).take(lyricLines)
             else emptyList()
         val height = 40 + lines.size * (font.lineHeight + 1) + 2
@@ -251,10 +264,10 @@ object MusicOverlay : Module(
         val barY = 26
         fill(TEXT_X, barY, W - 4, barY + 1, 0x66FFFFFF)
         if (song.dur > 0) {
-            val done = TEXT_X + ((W - 4 - TEXT_X) * posNow / song.dur.toFloat()).toInt().coerceIn(0, W - 4 - TEXT_X)
+            val done = TEXT_X + ((W - 4 - TEXT_X) * posNow.toFloat() / song.dur.toFloat()).toInt().coerceIn(0, W - 4 - TEXT_X)
             fill(TEXT_X, barY, done, barY + 1, 0xFFFFFFFF.toInt())
         }
-        text(time(posNow), TEXT_X, barY + 3, artistColor)
+        text(time(posNow.toInt()), TEXT_X, barY + 3, artistColor)
         val total = time(song.dur)
         text(total, W - 4 - font.width(total), barY + 3, artistColor)
 
@@ -269,7 +282,7 @@ object MusicOverlay : Module(
         val s = now ?: return@withStateHash 0L
         var h = s.title.hashCode().toLong()
         h = h * 31 + s.artist.hashCode()
-        h = h * 31 + (if (s.playing && polledAt > 0L) s.pos + ((System.currentTimeMillis() - polledAt) / 1000L).toInt() else s.pos)
+        h = h * 31 + (if (s.playing && polledAt > 0L) ((s.pos + (System.currentTimeMillis() - polledAt) / 1000.0) * 4).toInt() else s.pos * 4)
         h = h * 31 + lyrics.size
         h
     }

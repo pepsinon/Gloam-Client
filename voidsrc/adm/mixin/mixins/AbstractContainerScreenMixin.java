@@ -29,6 +29,14 @@ public class AbstractContainerScreenMixin {
         if (com.engineerclient.gui.SlotPlan.beginSlot((Screen) (Object) this, graphics, slot)) ci.cancel();
     }
 
+    @Inject(method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z", at = @At("HEAD"), cancellable = true)
+    private void onMouseClick(net.minecraft.client.input.MouseButtonEvent event, boolean doubled, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (PostGuard.wants(GuiEvent.MouseClick.class)
+                && new GuiEvent.MouseClick((Screen) (Object) this, event.x(), event.y(), event.button()).postAndCatch()) {
+            cir.setReturnValue(true);
+        }
+    }
+
     @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
     private void onMouseClickedSlot(Slot slot, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
         if (PostGuard.wants(GuiEvent.SlotClick.class) && new GuiEvent.SlotClick((Screen) (Object) this, slotId, buttonNum).postAndCatch()) ci.cancel();

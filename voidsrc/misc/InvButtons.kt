@@ -4,6 +4,7 @@ import com.adm.AdmMod.mc
 import com.adm.clickgui.settings.impl.ActionSetting
 import com.adm.clickgui.settings.impl.BooleanSetting
 import com.adm.clickgui.settings.impl.StringSetting
+import com.adm.events.core.on
 import com.adm.features.Module
 import com.adm.features.ModuleManager
 import com.adm.utils.sendCommand
@@ -132,6 +133,13 @@ object InvButtons : Module(
     }.getOrDefault(emptyList())
 
     // Drawing is hooked by InvButtonsRenderMixin (end of the container screen's render).
+    init {
+        // Clicks through the GuiEvent bus (the same path Croesus' tooltips use).
+        on<com.adm.events.GuiEvent.MouseClick> {
+            val container = screen as? AbstractContainerScreen<*> ?: return@on
+            if (onClick(container, x, y, button)) cancel()
+        }
+    }
 
     /** Called from InvButtonsClickMixin; true = the click was a button and was handled. */
     @JvmStatic
