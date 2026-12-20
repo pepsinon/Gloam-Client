@@ -32,10 +32,10 @@ object InvButtons : Module(
 ) {
     data class Btn(val row: Int, val pos: Int, val icon: String, val label: String, val command: String)
 
-    const val ROWS = 4          // 0 top, 1 bottom, 2 left, 3 right
-    const val PER_ROW = 7       // top/bottom buttons
-    const val PER_SIDE = 4      // left/right buttons
-    val SLOTS = intArrayOf(PER_ROW, PER_ROW, PER_SIDE, PER_SIDE)
+    const val ROWS = 5          // 0 top, 1 bottom, 2 left, 3 right, 4 crafting (inventory only)
+    const val PER_ROW = 8       // top/bottom/left/right buttons
+    val SLOTS = intArrayOf(PER_ROW, PER_ROW, PER_ROW, PER_ROW, 5) // row 4: 2x2 grid + result
+    const val CRAFT_ROW = 4
 
     val DEFAULTS: List<Btn> = listOf(
         Btn(0, 0, "minecraft:experience_bottle", "Skills", "skills"),
@@ -158,25 +158,32 @@ object InvButtons : Module(
         return true
     }
 
-    // The 9-slot inventory area is 162 px wide; spread the 7 buttons across all of it.
+    // The 9-slot inventory area is 162 px wide; spread the top/bottom buttons across all of it.
     private const val SLOT_AREA = 162
+
+    private fun exists(screen: AbstractContainerScreen<*>, b: Btn): Boolean =
+        b.row != CRAFT_ROW || screen.menu is InventoryMenu
 
     private fun buttonX(screen: AbstractContainerScreen<*>, b: Btn): Int = when (b.row) {
         0, 1 -> screen.leftPos + 8 + b.pos * SLOT_AREA / PER_ROW
         2 -> screen.leftPos - 20
-        else -> screen.leftPos + screen.imageWidth + 2
+        3 -> screen.leftPos + screen.imageWidth + 2
+        // Crafting grid and its result, like the vanilla inventory.
+        else -> screen.leftPos + if (b.pos == 4) 154 else 98 + (b.pos % 2) * 18
     }
 
     private fun buttonY(screen: AbstractContainerScreen<*>, b: Btn): Int = when (b.row) {
         0 -> screen.topPos - 20
         1 -> screen.topPos + screen.imageHeight + 2
-        else -> screen.topPos + 8 + b.pos * 18
+        2, 3 -> screen.topPos + 8 + b.pos * 18
+        else -> screen.topPos + if (b.pos == 4) 28 else 18 + (b.pos / 2) * 18
     }
 
     private fun buttonW(b: Btn) = if (b.row <= 1) SLOT_AREA / PER_ROW else 18
 
     private fun hit(screen: AbstractContainerScreen<*>, mx: Double, my: Double): Btn? {
         for (b in buttons()) {
+            if (!exists(screen, b)) continue
             val x = buttonX(screen, b)
             val y = buttonY(screen, b)
             if (mx >= x && mx < x + buttonW(b) && my >= y && my < y + 18) return b
@@ -190,6 +197,7 @@ object InvButtons : Module(
         if (!enabled || !show) return
         val list = buttons()
         for (b in list) {
+            if (!exists(screen, b)) continue
             val x = buttonX(screen, b)
             val y = buttonY(screen, b)
             graphics.item(iconStack(b.icon), x + (buttonW(b) - 16) / 2, y + 1)

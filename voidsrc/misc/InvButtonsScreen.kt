@@ -140,13 +140,15 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     private fun cubeX(b: InvButtons.Btn): Int = when (b.row) {
         0, 1 -> panelX + 8 + b.pos * 162 / InvButtons.PER_ROW
         2 -> panelX - 20
-        else -> panelX + panelW + 2
+        3 -> panelX + panelW + 2
+        else -> panelX + if (b.pos == 4) 154 else 98 + (b.pos % 2) * 18
     }
 
     private fun cubeY(b: InvButtons.Btn): Int = when (b.row) {
         0 -> panelY - 20
         1 -> panelY + panelH + 2
-        else -> panelY + 8 + b.pos * 18
+        2, 3 -> panelY + 8 + b.pos * 18
+        else -> panelY + if (b.pos == 4) 28 else 18 + (b.pos / 2) * 18
     }
 
     private fun cubeW(b: InvButtons.Btn) = if (b.row <= 1) 162 / InvButtons.PER_ROW else 18
