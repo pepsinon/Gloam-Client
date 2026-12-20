@@ -11,6 +11,7 @@ object StorageCache {
     }
 
     private val pages = LinkedHashMap<String, Page>()
+    private const val MAX_PAGES = 64
 
     fun all(): List<Page> = pages.values.toList()
 
@@ -30,7 +31,10 @@ object StorageCache {
                     val stack = menu.slots[i].item
                     slots.add(if (stack.isEmpty) null else stack.copy())
                 }
-                pages[title] = Page(title, slots)
+                // Key by content too: every page of the same menu (Ender Chest 1..9) used to overwrite the last.
+                val key = title + "#" + slots.hashCode()
+                pages[key] = Page(title, slots)
+                while (pages.size > MAX_PAGES) pages.remove(pages.keys.first())
             }
         }
     }

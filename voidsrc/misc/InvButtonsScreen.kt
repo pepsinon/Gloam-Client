@@ -9,46 +9,55 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
 import kotlin.math.min
 
 /**
- * Inventory-button editor: a 7+7 grid of button slots around your inventory layout.
- * Click a slot to open the Edit Button popup (icon, label, command).
+ * Inventory-button editor: your inventory is drawn in the middle with the button
+ * positions as cubes above and below it. Click a cube to edit that button.
  */
 class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal("Inventory Buttons")) {
+    private companion object {
+        const val CLOSED = -3
+        const val NEW = -2
+    }
+
     private var list = InvButtons.buttons().toMutableList()
-    private var editing = -1          // index in list, -2 = new button
+    private var editing = CLOSED    // CLOSED, NEW, or an index in list
     private var editRow = 0
     private var editPos = 0
     private var error: String? = null
     private var iconMatches: List<String> = emptyList()
 
-    private lateinit var labelBox: EditBox
     private lateinit var commandBox: EditBox
     private lateinit var iconBox: EditBox
 
-    private val winW get() = min(420, width - 20)
-    private val winH get() = min(220, height - 20)
+    private val winW get() = min(240, width - 20)
+    private val winH get() = min(250, height - 20)
     private val winX get() = (width - winW) / 2
     private val winY get() = (height - winH) / 2
     private val cell = 18
-    private val gap = 3
-    private val gridW get() = InvButtons.PER_ROW * cell + (InvButtons.PER_ROW - 1) * gap
-    private val gridX get() = winX + (winW - gridW) / 2
-    private val topY get() = winY + 20
-    private val bottomY get() = topY + cell + 26
+    private val invW get() = 9 * cell + 8 * 1
+    private val invX get() = winX + (winW - invW) / 2
+    private val topY get() = winY + 24
+    private val invY get() = topY + cell + 8
+    private val bottomY get() = invY + 4 * (cell + 1) + 8
+    private val cubeGap get() = (invW - InvButtons.PER_ROW * cell) / (InvButtons.PER_ROW - 1)
 
     private val modalW = 240
-    private val modalH = 200
+    private val modalH = 176
     private val modalX get() = (width - modalW) / 2
     private val modalY get() = (height - modalH) / 2
 
+    private fun modalOpen() = editing != CLOSED
+
     override fun init() {
-        if (editing > -3) {
-            labelBox = EditBox(font, modalX + 12, modalY + 66, modalW - 24, 16, Component.literal("Label"))
-            labelBox.setMaxLength(32)
-            labelBox.value = if (editing >= 0) list[editing].label else ""
-            addRenderableWidget(labelBox)
+        if (modalOpen()) {
+            iconBox = EditBox(font, modalX + 12, modalY + 66, modalW - 24, 16, Component.literal("Icon"))
+            iconBox.setMaxLength(128)
+            iconBox.value = if (editing >= 0) list[editing].icon else ""
+            iconBox.setResponder { t -> iconMatches = searchIcons(t) }
+            addRenderableWidget(iconBox)
 
             commandBox = EditBox(font, modalX + 12, modalY + 88, modalW - 24, 16, Component.literal("Command"))
             commandBox.setMaxLength(128)
@@ -57,12 +66,6 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
                 error = if (InvButtons.normalizeCommand(t) == null) "One command only: not empty, no newlines." else null
             }
             addRenderableWidget(commandBox)
-
-            iconBox = EditBox(font, modalX + 12, modalY + 110, modalW - 24, 16, Component.literal("Icon"))
-            iconBox.setMaxLength(128)
-            iconBox.value = if (editing >= 0) list[editing].icon else "minecraft:paper"
-            iconBox.setResponder { t -> iconMatches = searchIcons(t) }
-            addRenderableWidget(iconBox)
 
             addRenderableWidget(Button.builder(Component.literal("Save")) { saveEdit() }
                 .bounds(modalX + 12, modalY + modalH - 26, 66, 18).build())
@@ -89,7 +92,7 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     }
 
     private fun openNew(row: Int, pos: Int) {
-        editing = -2
+        editing = NEW
         editRow = row
         editPos = pos
         error = null
@@ -98,7 +101,7 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     }
 
     private fun closeEdit() {
-        editing = -1
+        editing = CLOSED
         error = null
         iconMatches = emptyList()
         clearWidgets(); init()
@@ -110,8 +113,8 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
             return
         }
         val icon = iconBox.value.trim().ifEmpty { "minecraft:paper" }
-        val label = labelBox.value.trim().ifEmpty { "Button" }
-        val btn = InvButtons.Btn(editRow, editPos, icon, label, command)
+        // No label field: the command is the label.
+        val btn = InvButtons.Btn(editRow, editPos, icon, command, command)
         if (editing >= 0) list[editing] = btn
         else if (list.none { it.row == editRow && it.pos == editPos }) list.add(btn)
         InvButtons.save(list)
@@ -132,54 +135,63 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         return BuiltInRegistries.ITEM.keySet().map { it.toString() }
             .filter { it.substringAfter(':').contains(q) }
             .sortedBy { it.length }
-            .take(5)
+            .take(4)
+    }
+
+    private fun invStack(row: Int, col: Int): ItemStack? {
+        val player = mc.player ?: return null
+        val slot = if (row < 3) 9 + row * 9 + col else col
+        return player.inventory.getItem(slot).takeIf { !it.isEmpty }
     }
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
         graphics.roundedRect(winX, winY, winX + winW, winY + winH, 0xEE15131A.toInt(), 6f)
         graphics.text(font, "§lInventory Buttons", winX + 10, winY + 8, -1, false)
-        graphics.text(font, "§7Click a slot to add or edit a button.", winX + winW - 190, winY + 8, -1, false)
 
-        for (row in 0 until InvButtons.ROWS) {
-            for (pos in 0 until InvButtons.PER_ROW) {
-                val x = gridX + pos * (cell + gap)
-                val y = (if (row == 0) topY else bottomY)
-                val index = list.indexOfFirst { it.row == row && it.pos == pos }
-                val hovered = mouseX in x..(x + cell) && mouseY in y..(y + cell)
-                graphics.roundedRect(x, y, x + cell, y + cell, when {
-                    hovered -> 0x66FFFFFF
-                    index >= 0 -> 0x55101010
-                    else -> 0x33101010
-                }, 3f)
-                if (index >= 0) graphics.item(InvButtons.iconStack(list[index].icon), x + 1, y + 1)
-            }
+        // Your inventory in the middle.
+        for (row in 0 until 4) for (col in 0 until 9) {
+            val x = invX + col * (cell + 1)
+            val y = invY + row * (cell + 1)
+            graphics.roundedRect(x, y, x + cell, y + cell, 0x44101010, 2f)
+            invStack(row, col)?.let { graphics.item(it, x + 1, y + 1) }
         }
 
-        if (editing > -3) {
+        // Button cubes above and below.
+        for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.PER_ROW) {
+            val x = invX + pos * (cell + cubeGap)
+            val y = if (row == 0) topY else bottomY
+            val index = list.indexOfFirst { it.row == row && it.pos == pos }
+            val hovered = mouseX in x..(x + cell) && mouseY in y..(y + cell)
+            graphics.roundedRect(x, y, x + cell, y + cell, when {
+                hovered -> 0x66FFFFFF
+                index >= 0 -> 0x55101010
+                else -> 0x33101010
+            }, 3f)
+            if (index >= 0) graphics.item(InvButtons.iconStack(list[index].icon), x + 1, y + 1)
+        }
+
+        if (modalOpen()) {
             graphics.fill(0, 0, width, height, 0x66000000)
             graphics.roundedRect(modalX, modalY, modalX + modalW, modalY + modalH, 0xEE15131A.toInt(), 6f)
             graphics.roundedRect(modalX, modalY, modalX + modalW, modalY + 30, 0xAA51205E.toInt(), 6f)
             graphics.text(font, "§lEdit Button", modalX + 12, modalY + 10, -1, false)
-            // Icon preview
             graphics.roundedRect(modalX + modalW / 2 - 12, modalY + 34, modalX + modalW / 2 + 12, modalY + 58, 0x55101010, 3f)
             graphics.item(InvButtons.iconStack(iconBox.value.trim().ifEmpty { "minecraft:paper" }), modalX + modalW / 2 - 8, modalY + 38)
-            graphics.text(font, "§7Label", modalX + 12, modalY + 56, -1, false)
+            graphics.text(font, "§7Icon", modalX + 12, modalY + 56, -1, false)
             graphics.text(font, "§7Command", modalX + 12, modalY + 78, -1, false)
-            graphics.text(font, "§7Icon", modalX + 12, modalY + 100, -1, false)
-            error?.let { graphics.text(font, "§c$it", modalX + 12, modalY + 128, -1, false) }
+            error?.let { graphics.text(font, "§c$it", modalX + 12, modalY + 108, -1, false) }
             for ((i, id) in iconMatches.withIndex()) {
-                val y = modalY + 130 + i * 11
-                graphics.text(font, "§7$id", modalX + 14, y, -1, false)
+                graphics.text(font, "§7$id", modalX + 14, modalY + 110 + i * 11, -1, false)
             }
         }
         super.extractRenderState(graphics, mouseX, mouseY, a)
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubled: Boolean): Boolean {
-        if (event.button() == 0 && editing <= -3) {
+        if (event.button() == 0 && !modalOpen()) {
             for (row in 0 until InvButtons.ROWS) for (pos in 0 until InvButtons.PER_ROW) {
-                val x = gridX + pos * (cell + gap)
+                val x = invX + pos * (cell + cubeGap)
                 val y = if (row == 0) topY else bottomY
                 if (event.x() in x.toDouble()..(x + cell).toDouble() && event.y() in y.toDouble()..(y + cell).toDouble()) {
                     val index = list.indexOfFirst { it.row == row && it.pos == pos }
@@ -188,9 +200,9 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
                 }
             }
         }
-        if (event.button() == 0 && editing > -3) {
+        if (event.button() == 0 && modalOpen()) {
             for ((i, id) in iconMatches.withIndex()) {
-                val y = modalY + 130 + i * 11
+                val y = modalY + 110 + i * 11
                 if (event.x() in (modalX + 14).toDouble()..(modalX + modalW - 12).toDouble() &&
                     event.y() in y.toDouble()..(y + 10).toDouble()) {
                     iconBox.value = id
