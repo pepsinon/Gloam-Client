@@ -65,7 +65,9 @@ object CloseChestOnKey {
                 return@on
             }
             if (!isChest(screen)) return@on
-            val chestSlots = (screen.menu.slots.size - 36).coerceAtLeast(0)
+            // Chest menus know their own size (rowCount * 9); other menus: everything above the 36 player slots.
+            val chestSlots = (screen.menu as? net.minecraft.world.inventory.ChestMenu)?.rowCount?.times(9)
+                ?: (screen.menu.slots.size - 36).coerceAtLeast(0)
             if (watched !== screen) {
                 watched = screen
                 com.engineerclient.EngineerClient.logger.info("[gloam] chest: watching '{}', {} slots", screen.title.string, chestSlots)
