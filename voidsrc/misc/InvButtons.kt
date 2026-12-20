@@ -129,15 +129,7 @@ object InvButtons : Module(
         }
     }.getOrDefault(emptyList())
 
-    init {
-        ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (screen !is AbstractContainerScreen<*> || screen.menu !is InventoryMenu) return@register
-            ScreenEvents.afterExtract(screen).register { _, graphics, mouseX, mouseY, _ ->
-                if (!enabled || !show) return@register
-                draw(graphics, screen, mouseX, mouseY)
-            }
-        }
-    }
+    // Drawing is hooked by InvButtonsRenderMixin (end of the container screen's render).
 
     /** Called from InvButtonsClickMixin; true = the click was a button and was handled. */
     @JvmStatic
@@ -168,9 +160,10 @@ object InvButtons : Module(
         return null
     }
 
-    private fun draw(graphics: net.minecraft.client.gui.GuiGraphicsExtractor, screen: AbstractContainerScreen<*>, mouseX: Int, mouseY: Int) {
-        // Don't cover item tooltips.
-        if (screen.hoveredSlot?.item?.isEmpty == false) return
+    /** Called at the end of the container screen's render, so item tooltips draw over the buttons. */
+    @JvmStatic
+    fun onRender(graphics: net.minecraft.client.gui.GuiGraphicsExtractor, screen: AbstractContainerScreen<*>, mouseX: Int, mouseY: Int) {
+        if (!enabled || !show) return
         val list = buttons()
         for (b in list) {
             val x = slotX(screen, b.pos)

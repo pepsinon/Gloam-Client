@@ -44,6 +44,8 @@ object MusicOverlay : Module(
     private val showLyrics by BooleanSetting("Show Lyrics", true, desc = "Show the next lines of the lyrics.")
     private val lyricLines by NumberSetting("Lyrics Lines", 2, 1..4, 1, desc = "How many lyric lines to show.")
         .withDependency { showLyrics }
+    private val lyricsOffset by NumberSetting("Lyrics Offset", 0.0, -10.0..10.0, 0.5, desc = "Seconds to shift the lyrics (positive = earlier) if they run late or early.", unit = "s")
+        .withDependency { showLyrics }
     private val cornerStyle by SelectorSetting("Overlay Corners", CornerStyle.ROUND, desc = "Round or sharp corners of the card.")
     private val background by ColorSetting("Overlay Background", Color(22, 22, 30), desc = "Background colour of the card.")
     private val backgroundOpacity by NumberSetting("Overlay Opacity", 70, 0..100, 5, desc = "How solid the background is.", unit = "%")
@@ -60,6 +62,7 @@ object MusicOverlay : Module(
     private class NowPlaying(val title: String, val artist: String, val pos: Int, val dur: Int, val playing: Boolean)
 
     @Volatile private var now: NowPlaying? = null
+    @Volatile private var polledAt = 0L
     @Volatile private var lyrics: List<Pair<Double, String>> = emptyList()
     @Volatile private var lyricsFor = ""
 
@@ -152,6 +155,7 @@ object MusicOverlay : Module(
             return
         }
         now = NowPlaying(title, artist, pos, dur, playing)
+        polledAt = System.currentTimeMillis()
         if (title != lyricsFor) fetchLyrics(title, artist)
     }
 
@@ -220,12 +224,15 @@ object MusicOverlay : Module(
     private val hud by HUD("Music Overlay", "Now playing: song, artist, progress and the next lyrics.", true, 10, 10) { example ->
         val song = if (example) NowPlaying("Song Name", "Artist", 116, 186, true)
             else now?.takeIf { it.title.isNotBlank() } ?: return@HUD 0 to 0
+        // Smooth: interpolate between the 1.5 s polls instead of freezing the position.
+        val posNow = if (song.playing && polledAt > 0L && !example)
+            song.pos + ((System.currentTimeMillis() - polledAt) / 1000L).toInt() else song.pos
         val font = mc.font
         val maxText = W - TEXT_X - 6
         fun fit(s: String) = if (font.width(s) <= maxText) s
             else font.plainSubstrByWidth(s, maxText - font.width("...")) + "..."
 
-        val lines = if (showLyrics && !example) nextLines(song.pos)
+        val lines = if (showLyrics && !example) nextLines(posNow + lyricsOffset.toInt())
             else if (showLyrics && example) listOf(Lyric(true, "First lyric line", 0.5f), Lyric(false, "Second lyric line", 0f)).take(lyricLines)
             else emptyList()
         val height = 40 + lines.size * (font.lineHeight + 1) + 2
@@ -244,10 +251,10 @@ object MusicOverlay : Module(
         val barY = 26
         fill(TEXT_X, barY, W - 4, barY + 1, 0x66FFFFFF)
         if (song.dur > 0) {
-            val done = TEXT_X + ((W - 4 - TEXT_X) * song.pos / song.dur.toFloat()).toInt().coerceIn(0, W - 4 - TEXT_X)
+            val done = TEXT_X + ((W - 4 - TEXT_X) * posNow / song.dur.toFloat()).toInt().coerceIn(0, W - 4 - TEXT_X)
             fill(TEXT_X, barY, done, barY + 1, 0xFFFFFFFF.toInt())
         }
-        text(time(song.pos), TEXT_X, barY + 3, artistColor)
+        text(time(posNow), TEXT_X, barY + 3, artistColor)
         val total = time(song.dur)
         text(total, W - 4 - font.width(total), barY + 3, artistColor)
 
@@ -262,7 +269,7 @@ object MusicOverlay : Module(
         val s = now ?: return@withStateHash 0L
         var h = s.title.hashCode().toLong()
         h = h * 31 + s.artist.hashCode()
-        h = h * 31 + (s.pos / 2)
+        h = h * 31 + (if (s.playing && polledAt > 0L) s.pos + ((System.currentTimeMillis() - polledAt) / 1000L).toInt() else s.pos)
         h = h * 31 + lyrics.size
         h
     }

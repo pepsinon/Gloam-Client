@@ -12,10 +12,6 @@ object PvCommand {
             add(Commodore("pv") { runs { name: GreedyString? -> open(name) } })
         }
         add(Commodore("gloampv") { runs { name: GreedyString? -> open(name) } })
-        // Unified storage overlay (/storage opens Gloam's viewer, not Hypixel's menu).
-        add(Commodore("storage") { runs { _: GreedyString? ->
-            mc.schedule { mc.setScreenAndShow(com.engineerclient.skyblock.StorageScreen(mc.gui.screen())) }
-        } })
     }
 
     private fun open(arg: GreedyString?) {

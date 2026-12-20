@@ -3,6 +3,7 @@ package com.engineerclient.skyblock
 import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.BooleanSetting
 import com.adm.clickgui.settings.impl.DropdownSetting
+import com.adm.events.SetSlotEvent
 import com.adm.events.TickEvent
 import com.adm.events.core.on
 import com.adm.features.impl.dungeon.SecretClicked
@@ -20,15 +21,16 @@ object CloseChestOnKey {
     private val dropdown = DropdownSetting("Chests", desc = "Closing secret chests.")
     private val on = BooleanSetting("Close Chest On Key", false, desc = "Closes a secret chest when you press a movement or sneak key.").withDependency { dropdown.value }
     private val instant = BooleanSetting("Close Secret Chest Instantly", false,
-        desc = "§cBan risk. §rCloses a secret chest a moment after it opens, unless it holds a blessing.").withDependency { dropdown.value }
+        desc = "§cBan risk. §rCloses a secret chest as soon as its items arrive, unless it holds a blessing.").withDependency { dropdown.value }
 
     private val active get() = SecretClicked.enabled && on.value && DungeonUtils.inDungeons
     private val instantActive get() = SecretClicked.enabled && instant.value && DungeonUtils.inDungeons
 
     private val closeOnMove = ScreenKeyboardEvents.AllowKeyPress { _, key -> !(active && isMoveKey(key) && close()) }
 
-    private var pending: AbstractContainerScreen<*>? = null
+    // Set from the container's contents, not a timer: close 3 ticks after the first non-blessing item.
     private var closeAt = 0L
+    private var keep = false
 
     fun install() {
         SecretClicked.registerSetting(dropdown)
@@ -36,40 +38,38 @@ object CloseChestOnKey {
         SecretClicked.registerSetting(instant)
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
             if (screen !is AbstractContainerScreen<*> || !isChest(screen)) return@register
+            closeAt = 0L
+            keep = false
             if (active) ScreenKeyboardEvents.allowKeyPress(screen).register(closeOnMove)
-            if (instantActive) {
-                pending = screen
-                // Let the server fill the slots first.
-                closeAt = System.currentTimeMillis() + 250
+        }
+        on<SetSlotEvent> {
+            if (!instantActive) return@on
+            val screen = Minecraft.getInstance().gui.screen() as? AbstractContainerScreen<*> ?: return@on
+            if (!isChest(screen)) return@on
+            if (itemStack.isEmpty) return@on
+            if (hasBlessing(itemStack)) {
+                keep = true
+            } else if (!keep && closeAt == 0L) {
+                closeAt = System.currentTimeMillis() + 150
             }
         }
         on<TickEvent.End> {
-            val screen = pending ?: return@on
-            if (Minecraft.getInstance().gui.screen() !== screen) {
-                pending = null
-                return@on
-            }
+            if (closeAt == 0L) return@on
             if (System.currentTimeMillis() < closeAt) return@on
-            pending = null
-            if (hasBlessing(screen)) return@on
-            close()
+            closeAt = 0L
+            val kept = keep
+            keep = false
+            if (!kept) close()
         }
     }
 
-    private fun hasBlessing(screen: AbstractContainerScreen<*>): Boolean {
-        for (slot in screen.menu.slots) {
-            val stack: ItemStack = slot.item
-            if (stack.isEmpty) continue
-            if (stack.hoverName.string.contains("Blessing", ignoreCase = true)) return true
-            if (stack.lore.any { it.string.contains("Blessing", ignoreCase = true) }) return true
-        }
-        return false
+    private fun hasBlessing(stack: ItemStack): Boolean {
+        if (stack.hoverName.string.contains("Blessing", ignoreCase = true)) return true
+        return stack.lore.any { it.string.contains("Blessing", ignoreCase = true) }
     }
 
-    private fun isChest(screen: Screen): Boolean {
-        val title = screen.title.string
-        return title == "Chest" || title == "Large Chest"
-    }
+    private fun isChest(screen: Screen): Boolean =
+        screen.title.string.contains("Chest", ignoreCase = true)
 
     private fun isMoveKey(key: KeyEvent): Boolean {
         val o = Minecraft.getInstance().options

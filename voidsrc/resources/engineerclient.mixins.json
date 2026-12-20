@@ -162,6 +162,7 @@
     "HeldItemSwingMixin",
     "ItemProtectionClickMixin",
     "InvButtonsClickMixin",
+    "InvButtonsRenderMixin",
     "RecipeBookButtonMixin",
     "RecipeBookShownMixin",
     "ContainerBackgroundMixin",
