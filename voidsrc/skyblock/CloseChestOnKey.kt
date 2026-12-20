@@ -24,7 +24,7 @@ object CloseChestOnKey {
     private val instant = BooleanSetting("Close Secret Chest Instantly", false,
         desc = "§cBan risk. §rCloses a secret chest as soon as its items arrive, unless it holds a blessing.").withDependency { dropdown.value }
     // 0 closes on the next frame; higher gives the server's item packet more time to arrive.
-    private val closeDelay by NumberSetting("Close Delay", 3, 0..20, 1, desc = "Ticks to wait after the chest's items arrive before closing.", unit = "t")
+    private val closeDelay = NumberSetting("Close Delay", 3, 0..20, 1, desc = "Ticks to wait after the chest's items arrive before closing.", unit = "t")
         .withDependency { dropdown.value }
 
     private val active get() = SecretClicked.enabled && on.value && DungeonUtils.inDungeons
@@ -42,14 +42,9 @@ object CloseChestOnKey {
         SecretClicked.registerSetting(dropdown)
         SecretClicked.registerSetting(on)
         SecretClicked.registerSetting(instant)
+        SecretClicked.registerSetting(closeDelay)
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (screen !is AbstractContainerScreen<*>) return@register
-            if (!isChest(screen)) {
-                // A single-chest menu (27 + 36 slots) with another title: log it once so we see the real name.
-                if (instantActive && screen.menu.slots.size == 63)
-                return@register
-            }
-                screen.title.string, if (instant.value) "on" else "off")
+            if (screen !is AbstractContainerScreen<*> || !isChest(screen)) return@register
             closeAt = 0L
             keep = false
             watched = null
@@ -81,7 +76,7 @@ object CloseChestOnKey {
         if (!hasItem || keep) return
         val now = System.currentTimeMillis()
         if (closeAt == 0L) {
-            closeAt = now + closeDelay * 50L
+            closeAt = now + closeDelay.value * 50L
         } else if (now >= closeAt) {
             closeAt = 0L
             close()
