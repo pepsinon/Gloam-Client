@@ -22,6 +22,12 @@ public class AbstractContainerScreenMixin {
         if (PostGuard.wants(GuiEvent.Render.class) && new GuiEvent.Render((Screen) (Object) this, graphics, mouseX, mouseY).postAndCatch()) ci.cancel();
     }
 
+    // After the screen draws, before its tooltip is flushed: overlays that must sit under tooltips.
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void onRenderLate(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+        if (PostGuard.wants(GuiEvent.RenderLate.class)) new GuiEvent.RenderLate((Screen) (Object) this, graphics, mouseX, mouseY).postAndCatch();
+    }
+
     // Slot decorations come from SlotPlan (planned when a slot's stack or a provider's state changes, replayed as fills);
     // GuiEvent.RenderSlot is still posted for per-frame listeners, only while one is subscribed.
     @Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)

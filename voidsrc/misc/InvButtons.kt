@@ -138,8 +138,8 @@ object InvButtons : Module(
             val container = screen as? AbstractContainerScreen<*> ?: return@on
             if (onClick(container, x, y, button)) cancel()
         }
-        // Drawn just before the item tooltip is submitted, so tooltips stay on top.
-        on<com.adm.events.GuiEvent.DrawTooltip> {
+        // Drawn at the end of the screen's own render, so the tooltip (flushed after) stays on top.
+        on<com.adm.events.GuiEvent.RenderLate> {
             if (!enabled || !show) return@on
             val container = screen as? AbstractContainerScreen<*> ?: return@on
             onRender(guiGraphics, container, mouseX, mouseY)
@@ -150,7 +150,6 @@ object InvButtons : Module(
     @JvmStatic
     fun onClick(screen: AbstractContainerScreen<*>, mx: Double, my: Double, button: Int): Boolean {
         if (!enabled || !show || button != 0) return false
-        if (screen.menu !is InventoryMenu) return false
         val hit = hit(screen, mx, my) ?: return false
         val cmd = normalizeCommand(hit.command) ?: return false
         // Close the container first: Hypixel can drop a command sent while a menu is open.

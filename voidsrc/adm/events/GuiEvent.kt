@@ -9,6 +9,9 @@ abstract class GuiEvent(val screen: Screen) : CancellableEvent() {
 
     class Render(screen: Screen, val guiGraphics: GuiGraphicsExtractor, val mouseX: Int, val mouseY: Int) : GuiEvent(screen)
 
+    /** After the screen finished drawing, before tooltips are flushed. */
+    class RenderLate(screen: Screen, val guiGraphics: GuiGraphicsExtractor, val mouseX: Int, val mouseY: Int) : GuiEvent(screen)
+
     class SlotClick(screen: Screen, val slotIndex: Int, val button: Int) : GuiEvent(screen)
 
     class MouseClick(screen: Screen, val x: Double, val y: Double, val button: Int) : GuiEvent(screen)
