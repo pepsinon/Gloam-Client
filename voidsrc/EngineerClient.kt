@@ -205,6 +205,7 @@ object EngineerClient : ClientModInitializer {
         safely("leap order") { com.engineerclient.misc.LeapOrder.install() }
         safely("cache world cleaner") { com.engineerclient.misc.CacheWorldCleaner.install() }
         safely("mod conflicts") { com.engineerclient.misc.ModConflicts.install() }
+        safely("storage cache") { com.engineerclient.skyblock.StorageCache.install() }
         safely("runs logger") { com.engineerclient.skyblock.RunsLogger.install() }
         safely("p3sim") { com.engineerclient.p3sim.P3Sim.init() }
 

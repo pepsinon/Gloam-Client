@@ -22,6 +22,10 @@ val mainCommand = Commodore("gloam") {
         mc.schedule { mc.setScreenAndShow(com.engineerclient.misc.InvButtonsScreen(mc.gui.screen())) }
     }
 
+    literal("storage").runs {
+        mc.schedule { mc.setScreenAndShow(com.engineerclient.skyblock.StorageScreen(mc.gui.screen())) }
+    }
+
     literal("tps").runs {
         modMessage(ServerUtils.getTpsString())
     }
