@@ -32,6 +32,7 @@ object CloseChestOnKey {
     // Set from the container's contents, not a timer: close 3 ticks after the first non-blessing item.
     private var closeAt = 0L
     private var keep = false
+    private var watched: Screen? = null
 
     fun install() {
         SecretClicked.registerSetting(dropdown)
@@ -45,7 +46,8 @@ object CloseChestOnKey {
                     com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' not matched as chest", screen.title.string)
                 return@register
             }
-            com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' opened", screen.title.string)
+            com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' opened (instant close {})",
+                screen.title.string, if (instant.value) "on" else "off")
             closeAt = 0L
             keep = false
             if (active) ScreenKeyboardEvents.allowKeyPress(screen).register(closeOnMove)
@@ -64,6 +66,10 @@ object CloseChestOnKey {
             }
             if (!isChest(screen)) return@on
             val chestSlots = (screen.menu.slots.size - 36).coerceAtLeast(0)
+            if (watched !== screen) {
+                watched = screen
+                com.engineerclient.EngineerClient.logger.info("[gloam] chest: watching '{}', {} slots", screen.title.string, chestSlots)
+            }
             var hasItem = false
             for (i in 0 until chestSlots) {
                 val stack = screen.menu.slots[i].item
