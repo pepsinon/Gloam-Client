@@ -18,10 +18,6 @@ val mainCommand = Commodore("gloam") {
         mc.schedule { mc.setScreenAndShow(HudManager) }
     }
 
-    literal("invbuttons").runs {
-        mc.schedule { mc.setScreenAndShow(com.engineerclient.misc.InvButtonsScreen(mc.gui.screen())) }
-    }
-
 
     literal("tps").runs {
         modMessage(ServerUtils.getTpsString())
