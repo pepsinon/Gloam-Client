@@ -73,7 +73,8 @@ object MusicOverlay : Module(
 
     private val script: Path = FabricLoader.getInstance().configDir.resolve("gloam-client").resolve("music.ps1")
     // Same stack each frame: a new one would churn the retained HUD cache.
-    private val disc = ItemStack(Items.MUSIC_DISC_13)
+    // Lazy: an ItemStack at class-init time runs before item components are bound.
+    private val disc by lazy { ItemStack(Items.MUSIC_DISC_13) }
 
     init {
         Thread(::loop, "gloam-music").apply { isDaemon = true }.start()
