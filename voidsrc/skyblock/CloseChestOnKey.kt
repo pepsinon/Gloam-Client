@@ -3,7 +3,6 @@ package com.engineerclient.skyblock
 import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.BooleanSetting
 import com.adm.clickgui.settings.impl.DropdownSetting
-import com.adm.events.SetSlotEvent
 import com.adm.events.TickEvent
 import com.adm.events.core.on
 import com.adm.features.impl.dungeon.SecretClicked
@@ -44,26 +43,41 @@ object CloseChestOnKey {
             keep = false
             if (active) ScreenKeyboardEvents.allowKeyPress(screen).register(closeOnMove)
         }
-        on<SetSlotEvent> {
-            if (!instantActive) return@on
-            val screen = Minecraft.getInstance().gui.screen() as? AbstractContainerScreen<*> ?: return@on
-            if (!isChest(screen)) return@on
-            if (itemStack.isEmpty) return@on
-            if (hasBlessing(itemStack)) {
-                keep = true
-                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: blessing found ({}), staying open", itemStack.hoverName.string)
-            } else if (!keep && closeAt == 0L) {
-                closeAt = System.currentTimeMillis() + 150
-                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: first item ({}), closing in 3 ticks", itemStack.hoverName.string)
-            }
-        }
+        // Reads the open chest directly: no dependency on slot-update events.
         on<TickEvent.End> {
-            if (closeAt == 0L) return@on
-            if (System.currentTimeMillis() < closeAt) return@on
-            closeAt = 0L
-            val kept = keep
-            keep = false
-            if (!kept) close()
+            if (!instantActive) {
+                closeAt = 0L
+                keep = false
+                return@on
+            }
+            val screen = Minecraft.getInstance().gui.screen() as? AbstractContainerScreen<*> ?: run {
+                closeAt = 0L
+                keep = false
+                return@on
+            }
+            if (!isChest(screen)) return@on
+            val chestSlots = (screen.menu.slots.size - 36).coerceAtLeast(0)
+            var hasItem = false
+            for (i in 0 until chestSlots) {
+                val stack = screen.menu.slots[i].item
+                if (stack.isEmpty) continue
+                hasItem = true
+                if (hasBlessing(stack)) {
+                    if (!keep) com.engineerclient.EngineerClient.logger.info(
+                        "[gloam] secret chest: blessing found ({}), staying open", stack.hoverName.string)
+                    keep = true
+                }
+            }
+            if (!hasItem || keep) return@on
+            val now = System.currentTimeMillis()
+            if (closeAt == 0L) {
+                closeAt = now + 150
+                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: items seen, closing in 3 ticks")
+            } else if (now >= closeAt) {
+                closeAt = 0L
+                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: closing")
+                close()
+            }
         }
     }
 
