@@ -56,6 +56,8 @@ public final class ChunkBuildState {
    public static long latchHiddenMax;
    public static long latchRelists;
    public static long latchWalks;
+   // list rebuilds skipped because the frame's render lists were already traversed (a second pass would overflow)
+   public static long latchListSkips;
    public static long latchFlippedSections;
    // armed right now by some RenderSectionManager (gate for the LevelExtractor hooks)
    public static boolean anyArmed;

@@ -52,7 +52,23 @@ public final class ChunkBuildLatch {
 
    // runs the current renderer's armed latch; the latch, or null when none ran
    // Some Sodium builds overflow their render list when the latch runs; never take the game down for this optimization.
-   private static boolean disabled;
+   private static volatile boolean disabled;
+
+   public static boolean isDisabled() {
+      return disabled;
+   }
+
+   // Permanent: a latch that failed once is never armed again. The failed traversal may have left Sodium's lists half
+   // filled; the next frame's traversal resets them.
+   public static void disable(Throwable t) {
+      if (disabled) {
+         return;
+      }
+      disabled = true;
+      ChunkBuildState.anyArmed = false;
+      clearCulled();
+      io.github.aeterna.Aeterna.LOG.error("[CHUNKBUILD][LATCH_DISABLED] chunk build latch permanently disabled", t);
+   }
 
    public static @Nullable LatchAccess run(int site) {
       if (disabled) return null;
@@ -67,9 +83,7 @@ public final class ChunkBuildLatch {
       try {
          latch.ec$latch(access.ec$uniformBufferManager(), site);
       } catch (Throwable t) {
-         disabled = true;
-         ChunkBuildLatch.clearCulled();
-         System.err.println("[gloam] disabled chunk build latch after " + t);
+         disable(t);
          return null;
       }
       return latch;

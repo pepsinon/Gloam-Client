@@ -1,5 +1,6 @@
 package com.engineerclient.mixin.sodium;
 
+import com.engineerclient.performance.ChunkBuildLatch;
 import com.engineerclient.performance.ChunkBuildState;
 import com.engineerclient.performance.LatchAccess;
 import com.engineerclient.performance.SodiumRendererAccess;
@@ -41,7 +42,7 @@ public abstract class SodiumRendererAccessMixin implements SodiumRendererAccess 
       remap = false
    )
    private boolean ec$latchBeforeTerrain(RenderSectionManager rsm, ChunkRenderMatrices matrices, double x, double y, double z, boolean b) {
-      if (ChunkBuildState.anyArmed && (Object)rsm instanceof LatchAccess latch && latch.ec$latchArmed()) {
+      if (ChunkBuildState.anyArmed && !ChunkBuildLatch.isDisabled() && (Object)rsm instanceof LatchAccess latch && latch.ec$latchArmed()) {
          latch.ec$latch(this.uniformBufferManager, ChunkBuildState.SITE_RENDER);
       }
       return true;

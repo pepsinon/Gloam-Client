@@ -76,6 +76,7 @@ public abstract class ChunkBuildManagerMixin implements LatchAccess {
    @Shadow(remap = false) private boolean needsGraphUpdate;
    @Shadow(remap = false) private boolean needsRenderListUpdate;
    @Shadow(remap = false) private boolean cameraChanged;
+   @Shadow(remap = false) private int frame;
    @Shadow(remap = false) private SortedRenderLists renderLists;
 
    @Shadow(remap = false)
@@ -198,7 +199,7 @@ public abstract class ChunkBuildManagerMixin implements LatchAccess {
       if (!shadow) {
          this.ec$premesh(deferred, budget);
       }
-      if (!ChunkBuildState.latchEnabled || shadow || ChunkBuildState.complete(collector)) {
+      if (!ChunkBuildState.latchEnabled || ChunkBuildLatch.isDisabled() || shadow || ChunkBuildState.complete(collector)) {
          ChunkBuildState.await(collector, builder, ChunkBuildState.KIND_HEAD);
          return false;
       }
@@ -255,30 +256,61 @@ public abstract class ChunkBuildManagerMixin implements LatchAccess {
          io.github.aeterna.Aeterna.LOG.warn("[CHUNKBUILD][LATCH_LATE] site=render count={} (extract-time latch did not run: this frame's block entities missed its results)",
             this.ec$renderSiteLogged);
       }
+      if (ChunkBuildLatch.isDisabled()) {
+         return;
+      }
       Viewport viewport = this.ec$viewport;
       FogParameters fog = this.ec$fog;
       if (uniforms == null || viewport == null || fog == null || this.buildResults.isEmpty()) {
          return;
       }
-      this.ec$inLatch = true;
+      // The latch uploads outside updateChunks and then rebuilds lists the way finalizeRenderLists would. Any failure here
+      // (Sodium's render lists can overflow when traversed twice in one frame) disables the latch for good instead of
+      // taking the game down; Sodium's own path then runs.
       try {
-         this.processChunkBuilds(viewport, uniforms);
-      } finally {
-         this.ec$inLatch = false;
+         this.ec$inLatch = true;
+         try {
+            this.processChunkBuilds(viewport, uniforms);
+         } finally {
+            this.ec$inLatch = false;
+         }
+         ChunkBuildState.latchFlippedSections += this.ec$flipped.size();
+         boolean imm = this.ec$effectiveImmediate(this.ec$finalImmOriginal, this.needsRenderListUpdate || this.cameraChanged, false);
+         int decision = ChunkBuildState.listDecision(imm, this.ec$finalSync, this.needsGraphUpdate, this.needsRenderListUpdate);
+         if (decision == ChunkBuildState.LIST_KEEP) {
+            this.needsRenderListUpdate = false;
+         } else if (this.ec$listsBuiltThisFrame()) {
+            // VisibleChunkCollector only resets a region's list when its frame differs from the current one: traversing a
+            // second time in the same frame appends to lists already at capacity (ChunkRenderList holds 256 sections).
+            // Keep this frame's lists and leave needsRenderListUpdate set so the next frame rebuilds them.
+            ChunkBuildState.latchListSkips++;
+         } else {
+            if (decision == ChunkBuildState.LIST_TREE) {
+               this.readRenderListFromTree(viewport, fog);
+               ChunkBuildState.latchRelists++;
+            } else {
+               this.renderOutOfGraph(viewport, fog);
+               ChunkBuildState.latchWalks++;
+            }
+            this.needsRenderListUpdate = false;
+         }
+         // animated sprites of the (possibly new) visible sections, as setupTerrain's tickVisibleRenders
+         this.tickVisibleRenders();
+      } catch (Throwable t) {
+         ChunkBuildLatch.disable(t);
       }
-      ChunkBuildState.latchFlippedSections += this.ec$flipped.size();
-      boolean imm = this.ec$effectiveImmediate(this.ec$finalImmOriginal, this.needsRenderListUpdate || this.cameraChanged, false);
-      int decision = ChunkBuildState.listDecision(imm, this.ec$finalSync, this.needsGraphUpdate, this.needsRenderListUpdate);
-      if (decision == ChunkBuildState.LIST_TREE) {
-         this.readRenderListFromTree(viewport, fog);
-         ChunkBuildState.latchRelists++;
-      } else if (decision == ChunkBuildState.LIST_WALK) {
-         this.renderOutOfGraph(viewport, fog);
-         ChunkBuildState.latchWalks++;
+   }
+
+   // Has a render list traversal already run with this frame's counter? Regions keep their ChunkRenderList across frames and
+   // only reset it when visited with a different counter, so this is exactly the "a second traversal would overflow" test.
+   @Unique
+   private boolean ec$listsBuiltThisFrame() {
+      for (RenderRegion region : this.regions.getLoadedRegions()) {
+         if (region.getRenderList().getLastVisibleFrame() == this.frame) {
+            return true;
+         }
       }
-      this.needsRenderListUpdate = false;
-      // animated sprites of the (possibly new) visible sections, as setupTerrain's tickVisibleRenders
-      this.tickVisibleRenders();
+      return false;
    }
 
    @Override
