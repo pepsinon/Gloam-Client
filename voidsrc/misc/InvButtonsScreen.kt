@@ -23,8 +23,8 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
     private lateinit var commandBox: EditBox
     private lateinit var iconBox: EditBox
 
-    private val winW get() = min(560, width - 20)
-    private val winH get() = min(340, height - 20)
+    private val winW get() = min(480, width - 20)
+    private val winH get() = min(300, height - 20)
     private val winX get() = (width - winW) / 2
     private val winY get() = (height - winH) / 2
     private val cell = 20
@@ -74,13 +74,13 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         w("Reset", 40) { resetOne() }
         w("Reset All", 54) { list = InvButtons.DEFAULTS.toMutableList(); selected = 0; save(); refreshFields() }
         x = winX + half + 6
-        w("Sel<", 34) { cycle(-1) }
-        w("Sel>", 34) { cycle(1) }
-        w("<", 20) { move(-1, 0) }
-        w(">", 20) { move(1, 0) }
-        w("Up", 28) { move(0, -1) }
-        w("Down", 34) { move(0, 1) }
-        w("Done", 44) { onClose() }
+        w("Sel<", 30) { cycle(-1) }
+        w("Sel>", 30) { cycle(1) }
+        w("<", 18) { move(-1, 0) }
+        w(">", 18) { move(1, 0) }
+        w("Up", 26) { move(0, -1) }
+        w("Down", 30) { move(0, 1) }
+        w("Done", 40) { onClose() }
     }
 
     private fun current(): InvButtons.Btn? = list.getOrNull(selected)
@@ -207,6 +207,8 @@ class InvButtonsScreen(private val previous: Screen?) : Screen(Component.literal
         current()?.let { b ->
             graphics.text(font, "§8Selected: §7${b.label} §8(/${b.command})", winX + 16, buttonsY - 12, -1, false)
         }
+        // Draws the EditBoxes and Buttons added in init(); without this they are invisible.
+        super.extractRenderState(graphics, mouseX, mouseY, a)
     }
 
     override fun mouseClicked(click: MouseButtonEvent, doubled: Boolean): Boolean {
