@@ -11,7 +11,6 @@ import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
@@ -137,14 +136,18 @@ object InvButtons : Module(
                 if (!enabled || !show) return@register
                 draw(graphics, screen, mouseX, mouseY)
             }
-            ScreenMouseEvents.allowMouseClick(screen).register { _, click ->
-                if (!enabled || !show || click.button() != 0) return@register true
-                val hit = hit(screen, click.x(), click.y()) ?: return@register true
-                val cmd = normalizeCommand(hit.command) ?: return@register true
-                sendCommand(cmd)
-                false
-            }
         }
+    }
+
+    /** Called from InvButtonsClickMixin; true = the click was a button and was handled. */
+    @JvmStatic
+    fun onClick(screen: AbstractContainerScreen<*>, mx: Double, my: Double, button: Int): Boolean {
+        if (!enabled || !show || button != 0) return false
+        if (screen.menu !is InventoryMenu) return false
+        val hit = hit(screen, mx, my) ?: return false
+        val cmd = normalizeCommand(hit.command) ?: return false
+        sendCommand(cmd)
+        return true
     }
 
     // The 9-slot inventory area is 162 px wide; spread the 7 buttons across all of it.
