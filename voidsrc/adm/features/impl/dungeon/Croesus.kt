@@ -199,8 +199,8 @@ object Croesus : Module(
         on<GuiEvent.DrawTooltip> {
             val v = viewOf(screen)
             if (slotProfit && v == View.RUN) (screen as? AbstractContainerScreen<*>)?.let { drawSlotLabels(it, guiGraphics) }
-            // Fixed beside the chest, right side; not a movable HUD.
-            if (v == View.REWARD_CHEST || v == View.RUN) (screen as? AbstractContainerScreen<*>)?.let { drawChestsBeside(it, guiGraphics) }
+            // Only the chest you have opened; the Croesus menu shows per-chest profit under each chest.
+            if (v == View.REWARD_CHEST) (screen as? AbstractContainerScreen<*>)?.let { drawChestsBeside(it, guiGraphics) }
         }
 
         // slot highlights planned per slot (SlotPlan) when the stack, the view or the best/second chest changes; replayed as fills
@@ -393,7 +393,23 @@ object Croesus : Module(
         return (menu.slots.size - 36).coerceAtLeast(0)
     }
 
+    // Hypixel's reward chest shows your worn armor inside the chest area; never count it as loot.
+    private fun wornArmor(stack: ItemStack): Boolean {
+        val player = mc.player ?: return false
+        val name = stack.hoverName.string
+        for (eq in listOf(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET)) {
+            val worn = player.getItemBySlot(eq)
+            if (!worn.isEmpty && worn.hoverName.string == name) return true
+        }
+        return false
+    }
+
     private fun readRewardSlot(slot: Int, stack: ItemStack) {
+        if (!stack.isEmpty && wornArmor(stack)) {
+            rewardsBySlot.remove(slot)
+            return
+        }
         if (stack.isEmpty || stack.item == Items.CHEST) {
             rewardsBySlot.remove(slot)
             costsBySlot.remove(slot)

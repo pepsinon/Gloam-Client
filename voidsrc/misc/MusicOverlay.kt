@@ -5,9 +5,11 @@ import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.BooleanSetting
 import com.adm.clickgui.settings.impl.ColorSetting
 import com.adm.clickgui.settings.impl.NumberSetting
+import com.adm.clickgui.settings.impl.SelectorSetting
 import com.adm.features.Category
 import com.adm.features.Module
 import com.adm.utils.Color
+import com.adm.utils.Color.Companion.withAlpha
 import com.adm.utils.render.roundedRect
 import com.adm.utils.render.text
 import com.google.gson.JsonParser
@@ -25,24 +27,35 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
+import java.util.Locale
 
-/** Now-playing overlay: reads the Windows media session and shows the next lyrics lines. */
+/** Now-playing overlay: Windows media session + next lyrics, styled like a music player card. */
 object MusicOverlay : Module(
     name = "Music Overlay",
     category = Category.RENDER,
     description = "Shows the song playing on your PC, with the next lines of its lyrics.",
     key = null,
 ) {
+    private enum class CornerStyle(private val label: String) {
+        ROUND("Round"), SHARP("Sharp");
+        override fun toString() = label
+    }
+
     private val showLyrics by BooleanSetting("Show Lyrics", true, desc = "Show the next lines of the lyrics.")
     private val lyricLines by NumberSetting("Lyrics Lines", 2, 1..4, 1, desc = "How many lyric lines to show.")
         .withDependency { showLyrics }
-    // Spotify palette. Renamed settings so saved old colours don't override the theme.
+    private val cornerStyle by SelectorSetting("Overlay Corners", CornerStyle.ROUND, desc = "Round or sharp corners of the card.")
+    private val background by ColorSetting("Overlay Background", Color(22, 22, 30), desc = "Background colour of the card.")
+    private val backgroundOpacity by NumberSetting("Overlay Opacity", 70, 0..100, 5, desc = "How solid the background is.", unit = "%")
     private val songColor by ColorSetting("Music Song Color", Color(255, 255, 255), desc = "Colour of the song name.")
-    private val artistColor by ColorSetting("Music Artist Color", Color(179, 179, 179), desc = "Colour of the artist.")
-    private val lyricsColor by ColorSetting("Music Lyrics Color", Color(179, 179, 179), desc = "Colour of the lyric lines.")
-    private val currentLyricColor by ColorSetting("Music Current Line Color", Color(30, 215, 96), desc = "Colour of the line that is playing right now (Spotify green).")
+    private val artistColor by ColorSetting("Music Artist Color", Color(179, 179, 179), desc = "Colour of the artist and times.")
+    private val lyricsColor by ColorSetting("Music Lyrics Color", Color(200, 200, 200), desc = "Colour of the lyric lines.")
+    private val currentLyricColor by ColorSetting("Music Current Word Color", Color(30, 215, 96), desc = "Colour of the word being sung right now.")
 
     private const val POLL_MS = 1500L
+    private const val W = 180
+    private const val ART = 22
+    private const val TEXT_X = 32
 
     private class NowPlaying(val title: String, val artist: String, val pos: Int, val dur: Int, val playing: Boolean)
 
@@ -59,6 +72,8 @@ object MusicOverlay : Module(
     }
 
     private val script: Path = FabricLoader.getInstance().configDir.resolve("gloam-client").resolve("music.ps1")
+    // Same stack each frame: a new one would churn the retained HUD cache.
+    private val disc = ItemStack(Items.MUSIC_DISC_13)
 
     init {
         Thread(::loop, "gloam-music").apply { isDaemon = true }.start()
@@ -169,43 +184,79 @@ object MusicOverlay : Module(
         at to m.groupValues[3].trim()
     }.filter { it.second.isNotEmpty() }
 
-    // Current line first (true), then the next ones (false).
-    private fun nextLines(pos: Int): List<Pair<Boolean, String>> {
+    private class Lyric(val current: Boolean, val text: String, val fraction: Float)
+
+    // Current line first, with how far into it the song is (for the word highlight).
+    private fun nextLines(pos: Int): List<Lyric> {
         val all = lyrics
         if (all.isEmpty()) return emptyList()
-        val synced = all.first().first >= 0
-        val start = if (!synced) 0 else all.indexOfLast { it.first <= pos }.coerceAtLeast(0)
-        return all.drop(start).filter { it.second.isNotBlank() }.take(lyricLines)
-            .mapIndexed { i, line -> (synced && i == 0) to line.second }
+        if (all.first().first < 0) return all.filter { it.second.isNotBlank() }.take(lyricLines).map { Lyric(false, it.second, 0f) }
+        val idx = all.indexOfLast { it.first <= pos }.coerceAtLeast(0)
+        val start = all[idx].first
+        val end = all.getOrNull(idx + 1)?.first ?: (start + 3.0)
+        val fraction = if (end > start) ((pos - start) / (end - start)).toFloat().coerceIn(0f, 1f) else 0f
+        return all.drop(idx).filter { it.second.isNotBlank() }.take(lyricLines)
+            .mapIndexed { i, line -> Lyric(i == 0, line.second, if (i == 0) fraction else 0f) }
     }
 
-    private val hud by HUD("Music Overlay", "Now playing: song, artist and the next lyrics lines.", true, 10, 10) { example ->
-        val song = if (example) NowPlaying("Song Name", "Artist", 42, 180, true)
+    private fun time(seconds: Int): String {
+        val s = seconds.coerceAtLeast(0)
+        return String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
+    }
+
+    private fun net.minecraft.client.gui.GuiGraphicsExtractor.drawWords(line: String, x: Int, y: Int, fraction: Float) {
+        val words = line.split(' ')
+        if (words.isEmpty()) return
+        val at = (fraction * words.size).toInt().coerceIn(0, words.size - 1)
+        var cx = x
+        val space = mc.font.width(" ")
+        for ((i, word) in words.withIndex()) {
+            text(word, cx, y, if (i == at) currentLyricColor else lyricsColor)
+            cx += mc.font.width(word) + space
+        }
+    }
+
+    private val hud by HUD("Music Overlay", "Now playing: song, artist, progress and the next lyrics.", true, 10, 10) { example ->
+        val song = if (example) NowPlaying("Song Name", "Artist", 116, 186, true)
             else now?.takeIf { it.title.isNotBlank() } ?: return@HUD 0 to 0
         val font = mc.font
-        // Fixed text width: long lines are cut, never grow the overlay.
-        val maxText = 150
+        val maxText = W - TEXT_X - 6
         fun fit(s: String) = if (font.width(s) <= maxText) s
             else font.plainSubstrByWidth(s, maxText - font.width("...")) + "..."
-        val head = fit("♪ " + song.title + (if (song.artist.isNotBlank()) " - " + song.artist else ""))
-        val lines = (if (showLyrics && !example) nextLines(song.pos)
-            else if (showLyrics && example) listOf("First lyric line", "Second lyric line").take(lyricLines).mapIndexed { i, s -> (i == 0) to s }
-            else emptyList())
-            .map { (current, s) -> current to fit(s) }
-        val width = 20 + maxOf(font.width(head), lines.maxOfOrNull { font.width(it.second) } ?: 0)
-        val height = 14 + lines.size * (font.lineHeight + 1)
-        // Spotify theme: near-black rounded card with a green accent edge.
-        roundedRect(0, 0, width + 4, height + 4, 0xE6191414.toInt(), 5f)
-        roundedRect(0, 0, 2, height + 4, 0xFF1DB954.toInt(), 2f)
-        item(ItemStack(Items.MUSIC_DISC_13), 5, 3)
-        text(head, 23, 4, songColor)
-        var y = 16
-        for ((current, line) in lines) {
-            if (current) fill(18, y, 20, y + font.lineHeight - 1, 0xFF1DB954.toInt())
-            text(line, 23, y, if (current) currentLyricColor else lyricsColor)
+
+        val lines = if (showLyrics && !example) nextLines(song.pos)
+            else if (showLyrics && example) listOf(Lyric(true, "First lyric line", 0.5f), Lyric(false, "Second lyric line", 0f)).take(lyricLines)
+            else emptyList()
+        val height = 40 + lines.size * (font.lineHeight + 1) + 2
+
+        val bg = background.withAlpha(backgroundOpacity / 100f).rgba
+        if (cornerStyle == CornerStyle.ROUND) roundedRect(0, 0, W, height, bg, 5f) else fill(0, 0, W, height, bg)
+
+        // Album art square (item icon stands in for the cover image).
+        fill(4, 4, 4 + ART, 4 + ART, 0x55101010)
+        item(disc, 4 + (ART - 16) / 2, 4 + (ART - 16) / 2)
+
+        text(fit(song.title), TEXT_X, 4, songColor)
+        text(fit(song.artist), TEXT_X, 4 + font.lineHeight + 1, artistColor)
+
+        // Progress bar with elapsed / total time.
+        val barY = 26
+        fill(TEXT_X, barY, W - 4, barY + 1, 0x66FFFFFF)
+        if (song.dur > 0) {
+            val done = TEXT_X + ((W - 4 - TEXT_X) * song.pos / song.dur.toFloat()).toInt().coerceIn(0, W - 4 - TEXT_X)
+            fill(TEXT_X, barY, done, barY + 1, 0xFFFFFFFF.toInt())
+        }
+        text(time(song.pos), TEXT_X, barY + 3, artistColor)
+        val total = time(song.dur)
+        text(total, W - 4 - font.width(total), barY + 3, artistColor)
+
+        var y = 40
+        for (l in lines) {
+            if (l.current) drawWords(fit(l.text), TEXT_X, y, l.fraction)
+            else text(fit(l.text), TEXT_X, y, lyricsColor)
             y += font.lineHeight + 1
         }
-        (width + 4) to (height + 4)
+        W to height
     }.withStateHash {
         val s = now ?: return@withStateHash 0L
         var h = s.title.hashCode().toLong()
