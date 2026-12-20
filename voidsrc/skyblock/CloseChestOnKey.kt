@@ -24,8 +24,8 @@ object CloseChestOnKey {
         desc = "§cBan risk. §rCloses a secret chest as soon as its items arrive, unless it holds a blessing.").withDependency { dropdown.value }
 
     private val active get() = SecretClicked.enabled && on.value && DungeonUtils.inDungeons
-    // The instant toggle itself is the gate: it doesn't depend on the Secrets module being on.
-    private val instantActive get() = instant.value && DungeonUtils.inDungeons
+    // The instant toggle itself is the gate: no module or location requirement.
+    private val instantActive get() = instant.value
 
     private val closeOnMove = ScreenKeyboardEvents.AllowKeyPress { _, key -> !(active && isMoveKey(key) && close()) }
 
@@ -38,7 +38,14 @@ object CloseChestOnKey {
         SecretClicked.registerSetting(on)
         SecretClicked.registerSetting(instant)
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (screen !is AbstractContainerScreen<*> || !isChest(screen)) return@register
+            if (screen !is AbstractContainerScreen<*>) return@register
+            if (!isChest(screen)) {
+                // A single-chest menu (27 + 36 slots) with another title: log it once so we see the real name.
+                if (instantActive && screen.menu.slots.size == 63)
+                    com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' not matched as chest", screen.title.string)
+                return@register
+            }
+            com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' opened", screen.title.string)
             closeAt = 0L
             keep = false
             if (active) ScreenKeyboardEvents.allowKeyPress(screen).register(closeOnMove)
