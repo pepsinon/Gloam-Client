@@ -50,49 +50,44 @@ object CloseChestOnKey {
                 screen.title.string, if (instant.value) "on" else "off")
             closeAt = 0L
             keep = false
+            watched = null
             if (active) ScreenKeyboardEvents.allowKeyPress(screen).register(closeOnMove)
+            // Per-frame check while THIS chest is open: no dependency on finding it again from a tick.
+            ScreenEvents.afterExtract(screen).register { _, _, _, _, _ ->
+                if (instant.value) scanChest(screen)
+            }
         }
-        // Reads the open chest directly: no dependency on slot-update events.
-        on<TickEvent.End> {
-            if (!instantActive) {
-                closeAt = 0L
-                keep = false
-                return@on
+    }
+
+    // Reads the open chest's own slots directly, once per frame while it is open.
+    private fun scanChest(screen: AbstractContainerScreen<*>) {
+        // Chest menus know their own size (rowCount * 9); other menus: everything above the 36 player slots.
+        val chestSlots = (screen.menu as? net.minecraft.world.inventory.ChestMenu)?.rowCount?.times(9)
+            ?: (screen.menu.slots.size - 36).coerceAtLeast(0)
+        if (watched !== screen) {
+            watched = screen
+            com.engineerclient.EngineerClient.logger.info("[gloam] chest: watching '{}', {} slots", screen.title.string, chestSlots)
+        }
+        var hasItem = false
+        for (i in 0 until chestSlots) {
+            val stack = screen.menu.slots[i].item
+            if (stack.isEmpty) continue
+            hasItem = true
+            if (hasBlessing(stack)) {
+                if (!keep) com.engineerclient.EngineerClient.logger.info(
+                    "[gloam] secret chest: blessing found ({}), staying open", stack.hoverName.string)
+                keep = true
             }
-            val screen = Minecraft.getInstance().gui.screen() as? AbstractContainerScreen<*> ?: run {
-                closeAt = 0L
-                keep = false
-                return@on
-            }
-            if (!isChest(screen)) return@on
-            // Chest menus know their own size (rowCount * 9); other menus: everything above the 36 player slots.
-            val chestSlots = (screen.menu as? net.minecraft.world.inventory.ChestMenu)?.rowCount?.times(9)
-                ?: (screen.menu.slots.size - 36).coerceAtLeast(0)
-            if (watched !== screen) {
-                watched = screen
-                com.engineerclient.EngineerClient.logger.info("[gloam] chest: watching '{}', {} slots", screen.title.string, chestSlots)
-            }
-            var hasItem = false
-            for (i in 0 until chestSlots) {
-                val stack = screen.menu.slots[i].item
-                if (stack.isEmpty) continue
-                hasItem = true
-                if (hasBlessing(stack)) {
-                    if (!keep) com.engineerclient.EngineerClient.logger.info(
-                        "[gloam] secret chest: blessing found ({}), staying open", stack.hoverName.string)
-                    keep = true
-                }
-            }
-            if (!hasItem || keep) return@on
-            val now = System.currentTimeMillis()
-            if (closeAt == 0L) {
-                closeAt = now + 150
-                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: items seen, closing in 3 ticks")
-            } else if (now >= closeAt) {
-                closeAt = 0L
-                com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: closing")
-                close()
-            }
+        }
+        if (!hasItem || keep) return
+        val now = System.currentTimeMillis()
+        if (closeAt == 0L) {
+            closeAt = now + 150
+            com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: items seen, closing in 3 ticks")
+        } else if (now >= closeAt) {
+            closeAt = 0L
+            com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: closing")
+            close()
         }
     }
 
