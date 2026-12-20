@@ -2,6 +2,7 @@ package com.engineerclient.skyblock
 
 import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.BooleanSetting
+import com.adm.clickgui.settings.impl.NumberSetting
 import com.adm.clickgui.settings.impl.DropdownSetting
 import com.adm.events.TickEvent
 import com.adm.events.core.on
@@ -22,6 +23,9 @@ object CloseChestOnKey {
     private val on = BooleanSetting("Close Chest On Key", false, desc = "Closes a secret chest when you press a movement or sneak key.").withDependency { dropdown.value }
     private val instant = BooleanSetting("Close Secret Chest Instantly", false,
         desc = "§cBan risk. §rCloses a secret chest as soon as its items arrive, unless it holds a blessing.").withDependency { dropdown.value }
+    // 0 closes on the next frame; higher gives the server's item packet more time to arrive.
+    private val closeDelay by NumberSetting("Close Delay", 3, 0..20, 1, desc = "Ticks to wait after the chest's items arrive before closing.", unit = "t")
+        .withDependency { dropdown.value }
 
     private val active get() = SecretClicked.enabled && on.value && DungeonUtils.inDungeons
     // The instant toggle itself is the gate: no module or location requirement.
@@ -43,10 +47,8 @@ object CloseChestOnKey {
             if (!isChest(screen)) {
                 // A single-chest menu (27 + 36 slots) with another title: log it once so we see the real name.
                 if (instantActive && screen.menu.slots.size == 63)
-                    com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' not matched as chest", screen.title.string)
                 return@register
             }
-            com.engineerclient.EngineerClient.logger.info("[gloam] chest: screen '{}' opened (instant close {})",
                 screen.title.string, if (instant.value) "on" else "off")
             closeAt = 0L
             keep = false
@@ -66,7 +68,6 @@ object CloseChestOnKey {
             ?: (screen.menu.slots.size - 36).coerceAtLeast(0)
         if (watched !== screen) {
             watched = screen
-            com.engineerclient.EngineerClient.logger.info("[gloam] chest: watching '{}', {} slots", screen.title.string, chestSlots)
         }
         var hasItem = false
         for (i in 0 until chestSlots) {
@@ -74,19 +75,15 @@ object CloseChestOnKey {
             if (stack.isEmpty) continue
             hasItem = true
             if (hasBlessing(stack)) {
-                if (!keep) com.engineerclient.EngineerClient.logger.info(
-                    "[gloam] secret chest: blessing found ({}), staying open", stack.hoverName.string)
                 keep = true
             }
         }
         if (!hasItem || keep) return
         val now = System.currentTimeMillis()
         if (closeAt == 0L) {
-            closeAt = now + 150
-            com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: items seen, closing in 3 ticks")
+            closeAt = now + closeDelay * 50L
         } else if (now >= closeAt) {
             closeAt = 0L
-            com.engineerclient.EngineerClient.logger.info("[gloam] secret chest: closing")
             close()
         }
     }
