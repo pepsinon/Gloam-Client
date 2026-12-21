@@ -63,7 +63,12 @@ public abstract class ChunkBuildLatchMixin {
       if (ChunkBuildState.anyArmed) {
          LatchAccess latch = ChunkBuildLatch.run(ChunkBuildState.SITE_EXTRACT);
          if (latch != null && latch.ec$latchFlippedCount() > 0 && !ChunkBuildLatch.CULLED.isEmpty()) {
-            this.ec$recheck(latch, camera, state);
+            // Re-extraction touches vanilla state: a failure here must never take the frame down.
+            try {
+               this.ec$recheck(latch, camera, state);
+            } catch (Throwable t) {
+               io.github.aeterna.Aeterna.LOG.error("[CHUNKBUILD][RECHECK_FAILED] entity recheck after the latch failed; keeping vanilla's result", t);
+            }
          }
          ChunkBuildLatch.clearCulled();
       }

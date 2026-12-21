@@ -251,7 +251,7 @@ configurations.implementation { extendsFrom(bundled) }
 
 dependencies {
     "minecraft"("com.mojang:minecraft:26.3")
-    implementation("net.fabricmc:fabric-loader:0.19.5")
+    implementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
     implementation("net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0")
     implementation("net.fabricmc.fabric-api:fabric-api:0.162.0+26.3")
 

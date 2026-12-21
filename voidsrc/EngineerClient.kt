@@ -132,7 +132,8 @@ object EngineerClient : ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register { _, _, _ -> EcConfig.migrateRoleBindings(); ModTakeover.announce(); warmDungeonAssets() }
 
         // ADM addon path: own ClickGUI panel "Gloam Client", config config/core/addons/void.json
-        ModuleManager.registerModules(ModuleConfig("void.json"), *MODULES.toTypedArray())
+        // One broken module must not take the whole client down at startup; the rest still registers.
+        safely("module registration") { ModuleManager.registerModules(ModuleConfig("void.json"), *MODULES.toTypedArray()) }
         safely("subscribe enabled") { subscribeEnabled(MODULES) }
         safely("lossless logger") { com.engineerclient.adr.LosslessBridge.init() }
 
