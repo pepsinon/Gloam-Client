@@ -117,9 +117,10 @@ object WebUtils {
         }
     }
 
-    suspend fun hasBonusPaulScore(): Boolean {
-        val response = fetchJson<JsonObject>("https://api.hypixel.net/resources/skyblock/election").getOrNull() ?: return false
-        val mayor = response.getAsJsonObject("mayor") ?: return false
+    // null = could not tell (request failed): callers keep their last value instead of counting Paul as off
+    suspend fun hasBonusPaulScore(): Boolean? {
+        val response = fetchJson<JsonObject>("https://api.hypixel.net/resources/skyblock/election").getOrNull() ?: return null
+        val mayor = response.getAsJsonObject("mayor") ?: return null
         return mayor.get("name")?.asString == "Paul" && mayor.getAsJsonArray("perks")?.any { it.asJsonObject.get("name")?.asString == "EZPZ" } == true
     }
 

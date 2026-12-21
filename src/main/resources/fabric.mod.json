@@ -3,7 +3,7 @@
   "id": "gloam-client",
   "version": "${version}",
   "name": "Gloam Client",
-  "description": "Dungeon-focused SkyBlock quality of life and client performance tools, including the Void Client dungeon feature set.",
+  "description": "Dungeon-focused SkyBlock quality of life and client performance tools.",
   "authors": [
     "Gloam Client contributors",
     "stonbe"

@@ -15,6 +15,7 @@ import com.adm.utils.network.WebUtils.hasBonusPaulScore
 import com.adm.utils.noControlCodes
 import com.adm.utils.romanToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
@@ -60,7 +61,7 @@ object DungeonListener {
             field = value
             com.adm.events.core.GateState.refresh()
         }
-    var paul = false
+    @Volatile var paul = false
 
     private fun getBoss(): Boolean = with(mc.player) {
         if (this == null || floor?.floorNumber == null) return false
@@ -135,7 +136,20 @@ object DungeonListener {
             if (!text.contains("The Catacombs (") && !text.startsWith("Cleared: ") && !text.startsWith(" Time: ")) return@onReceive
             mc.execute {
                 if (floor == null && text.contains("The Catacombs (")) floorRegex.find(text)?.groupValues?.get(1)?.let {
-                    scope.launch(Dispatchers.IO) { paul = hasBonusPaulScore() }
+                    scope.launch(Dispatchers.IO) {
+                        // The election API can fail (rate limit, outage): retry rather than silently counting Paul as off.
+                        var result = hasBonusPaulScore()
+                        var tries = 0
+                        while (result == null && tries++ < 2) {
+                            delay(1000)
+                            result = hasBonusPaulScore()
+                        }
+                        if (result != null && result != paul) {
+                            paul = result
+                            // the score may already have been read with the old value: recompute it now
+                            mc.execute { DungeonUtils.updateScore() }
+                        }
+                    }
                     val detectedFloor = Floor.valueOf(it)
                     floor = detectedFloor
                     if (PostGuard.wants<FloorEnterEvent>()) FloorEnterEvent(detectedFloor).postAndCatch()
