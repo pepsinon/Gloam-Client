@@ -51,7 +51,7 @@ object ModuleManager {
             PuzzleSolvers, BlessingDisplay, LeapMenu, SecretClicked, Mimic,
             DoorHighlight, BloodCamp, TerracottaTimer, LividSolver,
             InvincibilityTimer, StormLastBreath, DungeonWaypoints, BetterPartyFinder, Croesus, MageBeam,
-            DungeonMap, ClassColors, AbilityKeybind,
+            DungeonMap, ClassColors, AbilityKeybind, ButtonHitboxes,
 
             MelodyMessage, WitherDragons,
 

@@ -148,6 +148,7 @@
     "FogClockMixin",
     "ClockSampleMixin",
     "BlockOverlayMixin",
+    "ClipContextHitboxMixin",
     "CameraTweaksRidingMixin",
     "CameraTweaksPortalMixin",
     "DungeonbreakerMixin",
