@@ -12,9 +12,7 @@ object BanRisk {
     /** Module names exactly as shown in the click GUI. */
     @JvmField
     // Only features the user asked to mark. Add a name here to mark it.
-    val modules: Set<String> = setOf(
-        "Button Hitboxes",
-    )
+    val modules: Set<String> = emptySet()
 
     /** Setting names (as shown in a module's settings list) that are risky on their own. */
     @JvmField
