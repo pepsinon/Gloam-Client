@@ -43,7 +43,7 @@ object Refill : Module(
     // Hypixel drops /gfs sent too soon after another -> one at a time, next after last answered.
     private const val GAP = 10
     private const val TIMEOUT = 40
-    private class Pending(val item: Item, val amount: Int, var tries: Int = 0)
+    private class Pending(val item: Item, val amount: Int, val auto: Boolean, var tries: Int = 0)
     private val queue = ArrayDeque<Pending>()
     private var sent: Pending? = null
     private var wait = 0
@@ -64,13 +64,19 @@ object Refill : Module(
             if (com.adm.utils.skyblock.dungeon.DungeonUtils.inDungeons) return@register
             if (!com.adm.utils.skyblock.LocationUtils.isInSkyblock) return@register
             val wanted = items.firstOrNull { it.enabled.value && have(it) < it.amount.value } ?: return@register
-            queue.addLast(Pending(wanted, wanted.amount.value))
+            queue.addLast(Pending(wanted, wanted.amount.value, true))
         }
         ClientReceiveMessageEvents.GAME.register { message, overlay ->
             val p = sent
             if (!enabled || overlay || p == null) return@register
             val text = ChatFormatting.stripFormatting(message.string) ?: ""
             if (movedRegex.containsMatchIn(text)) { sent = null; wait = GAP; return@register }
+            // Not a Hypixel server (or the item name is wrong): stop retrying instead of resending until it drains.
+            if (text.startsWith("Unknown or incomplete command") || text.startsWith("Unknown command")) {
+                sent = null
+                wait = GAP
+                return@register
+            }
             val none = emptyRegex.matchEntire(text)?.groupValues?.get(1) ?: return@register
             if (!p.item.name.startsWith(none)) return@register
             sent = null
@@ -113,6 +119,17 @@ object Refill : Module(
     }
 
     private fun tick() {
+        // /gfs is Hypixel's: elsewhere the server answers "Unknown command" and can disconnect on it.
+        if (!com.engineerclient.adr.ADR.onHypixel()) {
+            queue.clear()
+            sent = null
+            return
+        }
+        // Auto Refill off: drop what it queued. Draining the old queue would keep sending /gfs for minutes.
+        if (!autoRefill) {
+            queue.removeAll { it.auto }
+            if (sent?.auto == true) sent = null
+        }
         if (wait > 0) { wait--; return }
         // no answer: resend once (missing recounted)
         sent?.let { if (it.tries < 2) queue.addFirst(it); sent = null }
@@ -138,7 +155,7 @@ object Refill : Module(
         val have = have(item)
         if (have >= amount) { if (say) EngineerClient.msg("§7Already have $have ${item.name}."); return false }
         queue.removeAll { it.item === item }
-        if (sent?.item !== item) queue += Pending(item, amount)
+        if (sent?.item !== item) queue += Pending(item, amount, false)
         return true
     }
 }

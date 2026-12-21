@@ -139,6 +139,11 @@ inline val Entity.renderBoundingBox: AABB
     get() = boundingBox.move(renderX - x, renderY - y, renderZ - z)
 
 fun fillItemFromSack(amount: Int, itemId: String, sackName: String, sendMessage: Boolean) {
+    // /gfs is Hypixel's: other servers answer "Unknown command" and some disconnect on it (illegal characters).
+    if (!com.engineerclient.adr.ADR.onHypixel()) {
+        if (sendMessage) modMessage("§c/gfs is Hypixel's: not on Hypixel, nothing sent.")
+        return
+    }
     val needed = mc.player?.inventory?.find { it.itemId == itemId }?.count ?: 0
     if (needed != amount) sendCommand("gfs $sackName ${amount - needed}") else if (sendMessage) modMessage("§cAlready at max stack size.")
 }

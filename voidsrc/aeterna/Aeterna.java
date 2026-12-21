@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -92,8 +93,11 @@ public final class Aeterna {
       }
 
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, mc) -> {
-         clearAllCaches();
-         GpuRetainedPool.closeAll();
+         // DISCONNECT fires on the network thread; GPU caches may only be cleared where the GL context lives.
+         mc.execute(() -> {
+            clearAllCaches();
+            GpuRetainedPool.closeAll();
+         });
       });
       ClientCommandRegistrationCallback.EVENT
          .register(
@@ -200,6 +204,11 @@ public final class Aeterna {
 
    // called on disconnect, RP reload, toggle-off; must clear every world/entity/GUI/GPU cache -> no stale resident across levels
    public static void clearAllCaches() {
+      // GPU caches need the render thread's GL context; anywhere else, defer (a wrong-thread close aborts the JVM).
+      if (!Minecraft.getInstance().isSameThread()) {
+         Minecraft.getInstance().execute(Aeterna::clearAllCaches);
+         return;
+      }
       RenderStateCache.invalidateAll();
       TextLayoutCache.clear();
       VertexReplay.clear();
