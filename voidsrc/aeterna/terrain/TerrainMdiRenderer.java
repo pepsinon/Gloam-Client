@@ -67,6 +67,8 @@ public final class TerrainMdiRenderer {
    // --- capability probe (once)
    private static boolean probed;
    private static int capabilityReason;
+   // Permanent reasons (e.g. GL backend: MDI needs Sodium's VK_INDIRECT) are logged once, not every pass forever.
+   private static boolean glBackendLogged;
    private static boolean directCapable;
    private static int uboAlign = 256;
    private static int maxDrawsPerCall = 65535;
@@ -648,7 +650,15 @@ public final class TerrainMdiRenderer {
    private static boolean fallback(int passIndex, int reason, long t0) {
       if (reason >= 0) {
          TerrainDrawStats.noteFallback(passIndex, reason);
-         if (reason != TerrainDrawStats.R_OFF && reason != TerrainDrawStats.R_COMPILING && TerrainDrawStats.logAllowed()) {
+         boolean log = reason != TerrainDrawStats.R_OFF && reason != TerrainDrawStats.R_COMPILING;
+         if (log && reason == TerrainDrawStats.R_GL_BACKEND) {
+            if (glBackendLogged) {
+               log = false;
+            } else {
+               glBackendLogged = true;
+            }
+         }
+         if (log && TerrainDrawStats.logAllowed()) {
             Aeterna.LOG.warn("[TerrainDraw][Fallback] pass={} reason={} count={} detail={} pipelines={}", TerrainDrawStats.PASS_NAMES[passIndex],
                TerrainDrawStats.REASON_NAMES[reason], TerrainDrawStats.fallbacksByPass[passIndex][reason], TerrainMdiValidation.lastDetail,
                TerrainMdiPipelines.describe());
