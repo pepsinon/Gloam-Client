@@ -8,6 +8,7 @@
     "HudElementMixin",
     "PersonalBestSimMixin",
     "PaulScoreMixin",
+    "AccessoryScreenMixin",
     "TpMazeRenderMixin",
     "NumberSettingNoneMixin",
     "HudEditorCategoryMixin"
