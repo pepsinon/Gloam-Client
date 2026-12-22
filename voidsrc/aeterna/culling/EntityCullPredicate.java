@@ -217,14 +217,60 @@ public final class EntityCullPredicate {
    public static double cMinX, cMinY, cMinZ, cMaxX, cMaxY, cMaxZ;
    public static double fMinX, fMinY, fMinZ, fMaxX, fMaxY, fMaxZ;
 
+   // Several passes box the same entity in one frame (prefilter, then early cull, then room cull): the single-entry memo above
+   // always misses between them, so keep the frame's VISIBLE results in a direct-mapped id table (no allocation after init).
+   private static final int BOX_CACHE_SIZE = 128;
+   private static final int[] boxCacheId = new int[BOX_CACHE_SIZE];
+   private static final int[] boxCacheFrame = new int[BOX_CACHE_SIZE];
+   private static final int[] boxCacheStatus = new int[BOX_CACHE_SIZE];
+   private static final Object[] boxCacheRenderer = new Object[BOX_CACHE_SIZE];
+   private static final float[] boxCachePt = new float[BOX_CACHE_SIZE];
+   private static final double[] boxCacheValues = new double[BOX_CACHE_SIZE * 12];
+
+   static {
+      java.util.Arrays.fill(boxCacheFrame, -1);
+   }
+
+   private static int boxSlot(int entityId) {
+      return (entityId * 0x9E3779B1) & (BOX_CACHE_SIZE - 1);
+   }
+
    // Builds (once per entity per frame) the exact culling + frustum boxes at the drawn position. VISIBLE = boxes valid, else UND_*.
    public static int box(Entity e) {
       if (e == boxEntity && boxFrame == frameId) {
          return boxStatus;
       }
+      int id = e.getId();
+      int slot = boxSlot(id);
+      if (boxCacheFrame[slot] == frameId && boxCacheId[slot] == id) {
+         int o = slot * 12;
+         double[] v = boxCacheValues;
+         cMinX = v[o]; cMinY = v[o + 1]; cMinZ = v[o + 2]; cMaxX = v[o + 3]; cMaxY = v[o + 4]; cMaxZ = v[o + 5];
+         fMinX = v[o + 6]; fMinY = v[o + 7]; fMinZ = v[o + 8]; fMaxX = v[o + 9]; fMaxY = v[o + 10]; fMaxZ = v[o + 11];
+         boxStatus = boxCacheStatus[slot];
+         @SuppressWarnings("unchecked")
+         EntityRenderer<?, ?> r = (EntityRenderer<?, ?>) boxCacheRenderer[slot];
+         boxRenderer = r;
+         boxPt = boxCachePt[slot];
+         boxEntity = e;
+         boxFrame = frameId;
+         return boxStatus;
+      }
       boxEntity = e;
       boxFrame = frameId;
       boxStatus = computeBox(e);
+      // only VISIBLE results: an undecided one never exposes the boxes, so it has nothing to restore
+      if (boxStatus == VISIBLE) {
+         boxCacheId[slot] = id;
+         boxCacheFrame[slot] = frameId;
+         boxCacheStatus[slot] = boxStatus;
+         boxCacheRenderer[slot] = boxRenderer;
+         boxCachePt[slot] = boxPt;
+         int o = slot * 12;
+         double[] v = boxCacheValues;
+         v[o] = cMinX; v[o + 1] = cMinY; v[o + 2] = cMinZ; v[o + 3] = cMaxX; v[o + 4] = cMaxY; v[o + 5] = cMaxZ;
+         v[o + 6] = fMinX; v[o + 7] = fMinY; v[o + 8] = fMinZ; v[o + 9] = fMaxX; v[o + 10] = fMaxY; v[o + 11] = fMaxZ;
+      }
       return boxStatus;
    }
 
