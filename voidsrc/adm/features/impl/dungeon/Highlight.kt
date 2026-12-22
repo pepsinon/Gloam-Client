@@ -1,10 +1,14 @@
 package com.adm.features.impl.dungeon
 
+import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.BooleanSetting
+import com.adm.clickgui.settings.impl.ColorSetting
+import com.adm.clickgui.settings.impl.NumberSetting
 import com.adm.events.LevelEvent
 import com.adm.events.RenderExtractEvent
 import com.adm.events.core.on
 import com.adm.features.Module
+import com.adm.utils.Color
 import com.adm.utils.NameMemo
 import com.adm.utils.hexText
 import com.adm.utils.render.BoxBatch
@@ -26,6 +30,14 @@ object Highlight : Module(
     description = "Gloam's mob highlight: starred mobs, tanks, minibosses, Fels, Shadow Assassins, bats and withers, plus teammates."
 ) {
     private val hideNonNames by BooleanSetting("Hide non-starred names", true, desc = "Hides names of entities that are not starred.")
+
+    // Storm's crush hitbox, moved here from Sub Splits (it is a highlight, not a split).
+    val showCrushInfo by BooleanSetting("Show Crush Info", true, desc = "Storm's crush hitbox: from his lightning on, at every 20-tick crush check with him within 5 blocks of a pillar, where the check had him - green if he was inside that pillar's crush zone, red if not, and by how much - and each check in the Storm sub split.")
+    val crushHitboxSeconds by NumberSetting("Hitbox Seconds", 5, 1..10, 1, desc = "How long each check's hitbox stays up.", unit = "s").withDependency { showCrushInfo }
+    val crushHitboxMargins by BooleanSetting("Hitbox Margins", true, desc = "Over each hitbox, how far in or out of the zone sideways, and how far his head was above or below the pillar's bottom.").withDependency { showCrushInfo }
+    val crushPillarOutline by BooleanSetting("Pillar Outline", true, desc = "The square the hitbox has to fit inside, at the height of the pillar's bottom, with each hitbox.").withDependency { showCrushInfo }
+    val crushInsideColor by ColorSetting("Inside Color", Color(85, 255, 85, 0.25f), true, desc = "Hitbox colour when the check had him inside the zone.").withDependency { showCrushInfo }
+    val crushOutsideColor by ColorSetting("Outside Color", Color(255, 85, 85, 0.25f), true, desc = "Hitbox colour when the check had him outside it.").withDependency { showCrushInfo }
 
     private val teammateBox by BooleanSetting("Teammate Highlight", false, desc = "Outlines dungeon teammates in their class colour, through walls.")
     private val teammateName by BooleanSetting("Teammate Class Name", false, desc = "Shows each teammate's name and class letter above them, through walls.")

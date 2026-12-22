@@ -115,24 +115,11 @@ object DungeonSplits : Module(
     private fun stormOn() = stormHud.value.enabled
     private val stormLevel = registerSetting(SelectorSetting("Storm Detail", StormLevel.DETAILED, desc = "Compact: the steps on one line. Detailed: a line per step, with what happened in it under each."))
         .withDependency { stormOn() }
-    private val showCrushInfo = registerSetting(
-        BooleanSetting("Show Crush Info", true, desc = "Storm's crush hitbox: from his lightning on, at every 20-tick crush check with him within 5 blocks of a pillar, where the check had him - green if he was inside that pillar's crush zone, red if not, and by how much - and each check in the Storm sub split.")
-    )
-    private val hitboxSeconds = registerSetting(NumberSetting("Hitbox Seconds", 5, 1..10, 1, desc = "How long each check's hitbox stays up.", unit = "s"))
-        .withDependency { showCrushInfo.enabled }
-    private val hitboxMargins = registerSetting(BooleanSetting("Hitbox Margins", true, desc = "Over each hitbox, how far in or out of the zone sideways, and how far his head was above or below the pillar's bottom."))
-        .withDependency { showCrushInfo.enabled }
-    private val pillarOutline = registerSetting(BooleanSetting("Pillar Outline", true, desc = "The square the hitbox has to fit inside, at the height of the pillar's bottom, with each hitbox."))
-        .withDependency { showCrushInfo.enabled }
     private val crushLine = registerSetting(
         BooleanSetting("Crush Line Highlight", false, desc = "Highlights the round bottom face of the pillar Storm is under - the part that crushes him - only during the Storm phase.")
     )
     private val crushLineColor = registerSetting(ColorSetting("Crush Line Color", Color(255, 255, 85, 0.5f), true, desc = "Colour of the crush line highlight."))
         .withDependency { crushLine.enabled }
-    private val insideColor = registerSetting(ColorSetting("Inside Color", Color(85, 255, 85, 0.25f), true, desc = "Hitbox colour when the check had him inside the zone."))
-        .withDependency { showCrushInfo.enabled }
-    private val outsideColor = registerSetting(ColorSetting("Outside Color", Color(255, 85, 85, 0.25f), true, desc = "Hitbox colour when the check had him outside it."))
-        .withDependency { showCrushInfo.enabled }
 
     private val core = GoldorCore()
     private val goldorHud = registerSetting(
@@ -310,7 +297,7 @@ object DungeonSplits : Module(
                 storm.onServerTick(now)
                 // Show Crush Info: each 20t crush check, lightning -> death.
                 val t = storm.phase(now)
-                if (enabled && showCrushInfo.enabled && storm.checking && t != null && StormCrush.isCheck(t))
+                if (enabled && com.adm.features.impl.dungeon.Highlight.showCrushInfo && storm.checking && t != null && StormCrush.isCheck(t))
                     crushView.check(now)?.let { (v, armed) -> storm.onCheck(now, v, armed) }
             }
         }
@@ -409,7 +396,7 @@ object DungeonSplits : Module(
             }
         }
         on<RenderExtractEvent> {
-            if (enabled && showCrushInfo.enabled) with(crushView) { render(hitboxSeconds.value, hitboxMargins.enabled, pillarOutline.enabled, insideColor.value, outsideColor.value) }
+            if (enabled && com.adm.features.impl.dungeon.Highlight.showCrushInfo) with(crushView) { render(com.adm.features.impl.dungeon.Highlight.crushHitboxSeconds, com.adm.features.impl.dungeon.Highlight.crushHitboxMargins, com.adm.features.impl.dungeon.Highlight.crushPillarOutline, com.adm.features.impl.dungeon.Highlight.crushInsideColor, com.adm.features.impl.dungeon.Highlight.crushOutsideColor) }
             if (enabled && crushLine.enabled) with(crushView) { renderCrushLine(crushLineColor.value) }
         }
 
