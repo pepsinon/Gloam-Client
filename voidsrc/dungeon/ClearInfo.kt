@@ -19,6 +19,8 @@ import com.adm.features.impl.boss.ExtraStats
 import com.adm.features.impl.dungeon.MapInfo
 import com.adm.utils.Color.Companion.withAlpha
 import com.adm.utils.Colors
+import com.adm.utils.render.text
+import com.adm.utils.skyblock.dungeon.DungeonUtils
 
 object ClearInfo : Module(
     name = "Clear Info",
@@ -32,6 +34,16 @@ object ClearInfo : Module(
         if (!mapInfo && !example) 0 to 0 else LcmMapInfo.render(this, example)
     }.withStateHash { if (mapInfo) LcmMapInfo.hash() else 0L }.withDependency { mapDrop && mapInfo }
     val disableInBoss by PhaseSetting("Disable in boss", mapHud, HudPhaseRules.CLEAR, true, desc = "No HUD in the boss.").withDependency { mapDrop && mapInfo }
+    private val bossScoreDrop by DropdownSetting("Boss Score", false, desc = "Your score while in the boss room.")
+    val bossScoreOnlyInBoss by BooleanSetting("Only In Boss", true, desc = "Hide it outside the boss room.").withDependency { bossScoreDrop }
+    private val bossScoreHud by HUD("Boss Score HUD", "Your dungeon score, shown even in the boss room.") { example ->
+        if (!example && bossScoreOnlyInBoss && !DungeonUtils.inBoss) return@HUD 0 to 0
+        val line = "Score: §f${DungeonUtils.score}"
+        text(line, 1, 1, Colors.WHITE, true)
+        1 + mc.font.width(line) to 1 + mc.font.lineHeight
+    }.withStateHash {
+        if (!bossScoreOnlyInBoss || DungeonUtils.inBoss) DungeonUtils.score.toLong() + 1 else 0L
+    }.withDependency { bossScoreDrop }
     val scoreAlert by BooleanSetting("300 Score Alert", true, desc = "A title and the run time in chat at 300.").withDependency { mapDrop && mapInfo }
     val scoreAlertText by StringSetting("300 Alert Text", "&c300 Score!", desc = "The 300 title; & for colours.", placeholder = "&c300 Score!").withDependency { mapDrop && mapInfo && scoreAlert }
     val scoreParty by BooleanSetting("Send Score To Party", false, desc = "Also sends the 270 and 300 score alerts to party chat.")
