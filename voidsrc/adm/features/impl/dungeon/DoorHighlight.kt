@@ -4,6 +4,7 @@ import com.adm.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.adm.clickgui.settings.impl.BooleanSetting
 import com.adm.clickgui.settings.impl.ColorSetting
 import com.adm.events.BlockUpdateEvent
+import com.adm.events.ChunkEvent
 import com.adm.events.EntityEvent
 import com.adm.events.LevelEvent
 import com.adm.events.RenderExtractEvent
@@ -41,6 +42,7 @@ import com.engineerclient.mappred.MapPrediction
 import com.engineerclient.misc.DoorOutline
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
@@ -136,6 +138,19 @@ object DoorHighlight : Module(
             if (DungeonUtils.inClear && pos.y in 68..72) locksDirty = true
         }
 
+        // A door's chunk (re)loading can turn its cached "unlocked" read into a real one: re-lock if it holds a door.
+        on<ChunkEvent.Load> {
+            if (locksDirty) return@on
+            val cx = chunk.pos.x
+            val cz = chunk.pos.z
+            for (door in DungeonScan.doors.values) {
+                if ((door.worldX shr 4) == cx && (door.worldZ shr 4) == cz) {
+                    locksDirty = true
+                    break
+                }
+            }
+        }
+
         on<TickEvent.End>(gate = GateState.CLEAR) {
             if (!DungeonUtils.inClear) return@on
             if (normalDoors) findExits()
@@ -159,7 +174,7 @@ object DoorHighlight : Module(
             // block/chat lock changes and source content changes all set locksDirty (-> locksEpoch); the source versions are mixed in too
             val doorsKey = OverlayKeys.doors(
                 witherKeys, bloodKey, bloodOpened, predictedDoors, style.ordinal, doorHighlightColor.rgba, openableColor.rgba, locksEpoch,
-                doorsVersion, predictedVersion,
+                doorsVersion, predictedVersion, DungeonMap.fullMapOnLoad,
             )
             doorsLayer.draw(this, doorsKey) { batch ->
                 scannedDoors.clear()
@@ -323,7 +338,10 @@ object DoorHighlight : Module(
         if (cached != null) {
             return (cached as? DoorType)?.takeIf { it != DoorType.Blood || !bloodOpened }
         }
-        val computed = mc.level?.let { DoorScan.lock(it, door) }
+        val level = mc.level ?: return null
+        // chunk not loaded (warp, room unload): a read would say air = unlocked; retry on ChunkEvent.Load instead of caching that
+        if (!level.isLoaded(BlockPos(door.worldX, 69, door.worldZ))) return null
+        val computed = DoorScan.lock(level, door)
         doorLocks.put(key, computed ?: UNLOCKED)
         return computed
     }
