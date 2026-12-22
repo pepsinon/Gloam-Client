@@ -34,7 +34,7 @@ object ClearInfo : Module(
         if (!mapInfo && !example) 0 to 0 else LcmMapInfo.render(this, example)
     }.withStateHash { if (mapInfo) LcmMapInfo.hash() else 0L }.withDependency { mapDrop && mapInfo }
     val disableInBoss by PhaseSetting("Disable in boss", mapHud, HudPhaseRules.CLEAR, true, desc = "No HUD in the boss.").withDependency { mapDrop && mapInfo }
-    private val bossScoreDrop by DropdownSetting("Boss Score", false, desc = "Your score while in the boss room.")
+    private val bossScoreDrop by DropdownSetting("Score", false, desc = "Your score HUD.")
     val bossScoreOnlyInBoss by BooleanSetting("Only Show In Boss", true, desc = "Show the score HUD only in the boss room.").withDependency { bossScoreDrop }
     private val bossScoreHud by HUD("Score HUD", "Your dungeon score, shown even in the boss room.") { example ->
         if (!example && bossScoreOnlyInBoss && !DungeonUtils.inBoss) return@HUD 0 to 0
