@@ -68,10 +68,21 @@ public final class MixinGate {
             continue;
          }
          if (!called(target, m.name)) {
-            out.add(m.name);
+            String near = nearest(target, m.name);
+            out.add(near == null ? m.name : m.name + " (target has " + near + ")");
          }
       }
       return out;
+   }
+
+   // For a miss: a target method whose name contains the handler's (diagnostic only).
+   private static @org.jspecify.annotations.Nullable String nearest(ClassNode target, String handler) {
+      for (MethodNode tm : target.methods) {
+         if (tm.name.contains(handler)) {
+            return tm.name;
+         }
+      }
+      return null;
    }
 
    private static boolean isInjector(MethodNode m) {
@@ -94,6 +105,11 @@ public final class MixinGate {
    private static boolean called(ClassNode target, String handler) {
       String suffix = "$" + handler;
       for (MethodNode tm : target.methods) {
+         // MixinExtras merges the condition as a wrapper method named after the handler (wrapWithCondition$<id>$<mod>$<handler>):
+         // its presence means the injection point matched, even when the call site is only reachable indirectly.
+         if (tm.name.equals(handler) || tm.name.endsWith(suffix)) {
+            return true;
+         }
          for (AbstractInsnNode insn : tm.instructions) {
             if (insn instanceof MethodInsnNode call && call.owner.equals(target.name)
                && (call.name.equals(handler) || call.name.endsWith(suffix))) {
