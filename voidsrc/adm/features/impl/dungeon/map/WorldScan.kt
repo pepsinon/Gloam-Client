@@ -160,11 +160,14 @@ object WorldScan {
         if (tile.room?.data == null) identify(chunk, tile.position, IVec2(cx * 16 + 7, cz * 16 + 7))
     }
 
+    // A core with no room data is reported once, not every frame its chunk is scanned.
+    private val unknownCores = HashSet<Int>()
+
     private fun identify(chunk: LevelChunk, tilePos: IVec2, column: IVec2) {
         val (core, top) = getRoomCore(chunk, column)
         val data = RoomData.getRoomData(core)
         if (data == null) {
-            if (core != UNMAPPED_CORE) devMessage("Unknown room data for core: $core ${IVec2(chunk.pos.x, chunk.pos.z)}")
+            if (core != UNMAPPED_CORE && unknownCores.add(core)) devMessage("Unknown room data for core: $core ${IVec2(chunk.pos.x, chunk.pos.z)}")
             return
         }
 
