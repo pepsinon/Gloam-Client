@@ -2067,7 +2067,7 @@ object ConfigMigration {
 
 
 
-    private val STORM_HITBOX_KEYS = listOf("Hitbox Seconds", "Hitbox Margins", "Pillar Outline", "Inside Color", "Outside Color")
+    private val STORM_HITBOX_KEYS = listOf("Hitbox Seconds", "Pillar Outline", "Inside Color", "Outside Color")
 
 
 
