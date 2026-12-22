@@ -124,20 +124,39 @@ public final class FencedRing {
 
    /** Device close / engine off: waits for every retired ring's fence and closes it. */
    public static void closeRetired() {
-      for (int i = 0, n = RETIRED.size(); i < n; i++) {
+      closeRetired(false);
+   }
+
+   /**
+    * force = the device itself is closing (drop what cannot be waited on). Otherwise - a disconnect mid-submit: waiting on a
+    * fence of the submit being recorded throws ("Cannot wait on a fence for the current submit"), so that ring is kept and
+    * {@link #pollRetired} closes it once the GPU finished it.
+    */
+   public static void closeRetired(boolean force) {
+      for (int i = 0; i < RETIRED.size(); ) {
          Retired r = RETIRED.get(i);
-         try {
-            if (r.fence != null) {
+         if (r.fence != null) {
+            try {
                r.fence.awaitCompletion(GpuFence.NO_TIMEOUT);
-               r.fence.close();
+            } catch (Throwable t) {
+               if (!force) {
+                  i++;
+                  continue;
+               }
             }
+            try {
+               r.fence.close();
+            } catch (Throwable ignored) {
+            }
+         }
+         try {
             r.ring.close();
          } catch (Throwable t) {
             io.github.aeterna.Aeterna.LOG.warn("[Retained][Ring] kind=closeFailed", t);
          }
+         RETIRED.remove(i);
          retiredClosed++;
       }
-      RETIRED.clear();
    }
 
    public static int retiredPending() {

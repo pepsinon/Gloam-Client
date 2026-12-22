@@ -18,6 +18,7 @@ import java.util.Properties;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
 import net.fabricmc.loader.api.FabricLoader;
@@ -98,6 +99,12 @@ public final class Aeterna {
             clearAllCaches();
             GpuRetainedPool.closeAll();
          });
+      });
+      // Closes what a disconnect had to defer (a fence of the submit being recorded cannot be waited on): rings/buffers whose
+      // GPU work finished. No-op unless something is pending.
+      ClientTickEvents.END_CLIENT_TICK.register(client -> {
+         io.github.aeterna.gpu.FencedRing.pollRetired();
+         GpuRetainedPool.pollRetired();
       });
       ClientCommandRegistrationCallback.EVENT
          .register(

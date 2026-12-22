@@ -191,6 +191,12 @@ public final class GpuRetainedPool {
 
    // Shutdown / disable / device close: force-complete everything and destroy all pooled + staging buffers.
    public static void closeAll() {
+      closeAll(false);
+   }
+
+   // force = the device itself is closing (drop what cannot be waited on). Otherwise - a disconnect mid-submit: a fence of the
+   // submit being recorded cannot be waited on, so that entry is kept and pollRetired closes it once the GPU finished it.
+   public static void closeAll(boolean force) {
       // owners first: what they retire lands in PENDING_RETIRE / FencedRing and is closed below, not left queued
       RetainedModelEngine.releaseGpu();
       RetainedItemEngine.LEVEL_INSTANCES.close();
@@ -198,17 +204,21 @@ public final class GpuRetainedPool {
       RetainedTextEngine.INSTANCES.close();
       SodiumRendererPool.closeAll();
       GpuVertexSlabPool.closeAll();
-      for (int i = 0, n = PENDING_RETIRE.size(); i < n; i++) {
+      for (int i = 0; i < PENDING_RETIRE.size(); ) {
          PendingRetire pending = PENDING_RETIRE.get(i);
-         try {
-            if (pending.fence != null) {
+         if (pending.fence != null) {
+            try {
                pending.fence.awaitCompletion(GpuFence.NO_TIMEOUT);
+            } catch (Throwable t) {
+               if (!force) {
+                  i++;
+                  continue;
+               }
             }
-         } catch (Throwable ignored) {
          }
          closeEntry(pending);
+         PENDING_RETIRE.remove(i);
       }
-      PENDING_RETIRE.clear();
 
       for (int b = 0; b < BUCKET_COUNT; b++) {
          List<GpuBuffer> bucket = FREE_BUCKETS[b];
@@ -225,7 +235,7 @@ public final class GpuRetainedPool {
          stagingDirect = null;
       }
       SodiumStagingPool.closeAll();
-      FencedRing.closeRetired();
+      FencedRing.closeRetired(force);
    }
 
    static int alignUp(int bytes) {

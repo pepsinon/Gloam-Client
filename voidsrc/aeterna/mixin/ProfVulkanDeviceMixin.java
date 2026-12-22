@@ -44,7 +44,7 @@ abstract class ProfVulkanDeviceMixin {
 
    @Inject(method = "close", at = @At("HEAD"))
    private void aeterna$profDeviceClose(CallbackInfo ci) {
-      io.github.aeterna.gpu.GpuRetainedPool.closeAll();
+      io.github.aeterna.gpu.GpuRetainedPool.closeAll(true);
       AeternaProfiler.onDeviceClose();
    }
 }
