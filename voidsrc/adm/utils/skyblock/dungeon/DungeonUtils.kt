@@ -140,10 +140,18 @@ object DungeonUtils {
 
     fun updateScore() {
         val puzzlesLeft = puzzleCount - puzzles.count { it.status == PuzzleStatus.Completed }
-        val newScore = calcScore(secretCount, totalSecrets, floor?.requiredPercentage, DungeonListener.scoreRooms, totalRooms, puzzlesLeft, deathCount, getBonusScore)
+        val bonus = getBonusScore
+        val newScore = calcScore(secretCount, totalSecrets, floor?.requiredPercentage, DungeonListener.scoreRooms, totalRooms, puzzlesLeft, deathCount, bonus)
 
         if (newScore == score) return
         score = newScore
+        // Calibration: the estimate with every input it used. The last line of a run is its final estimate; next to Hypixel's
+        // reported score it says which component drifts.
+        com.engineerclient.EngineerClient.logger.info(
+            "[Score] {} | secrets {}/{}, required {}, rooms {}/{}, puzzles left {}, deaths {}, bonus {} (crypts {}, mimic {}, prince {}, bats {}, paul {})",
+            newScore, secretCount, totalSecrets, floor?.requiredPercentage, DungeonListener.scoreRooms, totalRooms, puzzlesLeft, deathCount,
+            bonus, cryptCount, mimicKilled, princeKilled, numBatsKilled, isPaul,
+        )
         if (PostGuard.wants<ScoreUpdateEvent>()) ScoreUpdateEvent(newScore).postAndCatch()
     }
 
