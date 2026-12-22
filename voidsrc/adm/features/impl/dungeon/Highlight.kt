@@ -31,12 +31,9 @@ object Highlight : Module(
 ) {
     private val hideNonNames by BooleanSetting("Hide non-starred names", true, desc = "Hides names of entities that are not starred.")
 
-    // Storm's crush hitbox, moved here from Sub Splits (it is a highlight, not a split).
-    val showCrushInfo by BooleanSetting("Show Crush Info", true, desc = "Storm's crush hitbox: from his lightning on, at every 20-tick crush check with him within 5 blocks of a pillar, where the check had him - green if he was inside that pillar's crush zone, red if not - and each check in the Storm sub split.")
-    val crushHitboxSeconds by NumberSetting("Hitbox Seconds", 5, 1..10, 1, desc = "How long each check's hitbox stays up.", unit = "s").withDependency { showCrushInfo }
-    val crushPillarOutline by BooleanSetting("Pillar Outline", true, desc = "The square the hitbox has to fit inside, at the height of the pillar's bottom - green once the check had him under the pad, so a crush would land on Storm.").withDependency { showCrushInfo }
-    val crushInsideColor by ColorSetting("Inside Color", Color(85, 255, 85, 0.25f), true, desc = "Hitbox colour when the check had him inside the zone.").withDependency { showCrushInfo }
-    val crushOutsideColor by ColorSetting("Outside Color", Color(255, 85, 85, 0.25f), true, desc = "Hitbox colour when the check had him outside it.").withDependency { showCrushInfo }
+    // Storm's crush, moved here from Sub Splits (it is a highlight, not a split).
+    val showCrushInfo by BooleanSetting("Show Crush Info", true, desc = "Storm's crush: from his lightning on, at every 20-tick crush check with him within 5 blocks of a pillar, that pillar's square lights up green when the check had him under the pad (a crush would land on him) - and each check in the Storm sub split.")
+    val crushHitboxSeconds by NumberSetting("Hitbox Seconds", 5, 1..10, 1, desc = "How long each check's pillar highlight stays up.", unit = "s").withDependency { showCrushInfo }
 
     private val teammateBox by BooleanSetting("Teammate Highlight", false, desc = "Outlines dungeon teammates in their class colour, through walls.")
     private val teammateName by BooleanSetting("Teammate Class Name", false, desc = "Shows each teammate's name and class letter above them, through walls.")

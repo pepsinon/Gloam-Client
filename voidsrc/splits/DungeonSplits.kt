@@ -396,7 +396,7 @@ object DungeonSplits : Module(
             }
         }
         on<RenderExtractEvent> {
-            if (enabled && com.adm.features.impl.dungeon.Highlight.showCrushInfo) with(crushView) { render(com.adm.features.impl.dungeon.Highlight.crushHitboxSeconds, com.adm.features.impl.dungeon.Highlight.crushPillarOutline, com.adm.features.impl.dungeon.Highlight.crushInsideColor, com.adm.features.impl.dungeon.Highlight.crushOutsideColor) }
+            if (enabled && com.adm.features.impl.dungeon.Highlight.showCrushInfo) with(crushView) { render(com.adm.features.impl.dungeon.Highlight.crushHitboxSeconds) }
             if (enabled && crushLine.enabled) with(crushView) { renderCrushLine(crushLineColor.value) }
         }
 

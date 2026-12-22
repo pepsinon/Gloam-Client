@@ -12,15 +12,15 @@ import net.minecraft.world.entity.boss.wither.WitherBoss
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 
-// Highlights > Show Crush Info: from Storm's lightning, at each 20t crush check with Storm within RANGE of a pillar, his hitbox as the check had it
-// (hitbox from recorded runs, StormCrush) for a few s: green fit (in pillar square, head up into pillar) else red; the pillar square green when it would crush.
+// Highlights > Show Crush Info: from Storm's lightning, at each 20t crush check with Storm within RANGE of a pillar, the pillar square for a
+// few s, green once the check had him under the pad (a crush would land; StormCrush's rule from recorded runs).
 // pos = last server-sent (positionCodec.base); drawn wither trails it by the 3t the game takes to slide him
 class StormCrushView {
 
     // server tick each pillar last stepped down
     private val lastStep = HashMap<StormCrush.Pillar, Int>()
 
-    private class Snapshot(val box: AABB, val verdict: StormCrush.Verdict, val bottom: Int?, val at: Long)
+    private class Snapshot(val verdict: StormCrush.Verdict, val bottom: Int?, val at: Long)
     private val snapshots = ArrayList<Snapshot>()
     // retained crush boxes (World Overlays): content-keyed; static while shown, per-frame only during each snapshot's last-second fade
     // (the volatile-streak rule draws those frames on the per-frame path)
@@ -36,12 +36,11 @@ class StormCrushView {
     fun check(now: Int): Pair<StormCrush.Verdict, Boolean>? {
         val r = read() ?: return null
         val armed = StormCrush.armed(lastStep[r.verdict.pillar], now)
-        val box = AABB(r.at.x, r.at.y, r.at.z, r.at.x + 1, r.at.y + StormCrush.HEAD, r.at.z + 1)
-        snapshots += Snapshot(box, r.verdict, r.bottom, System.currentTimeMillis())
+        snapshots += Snapshot(r.verdict, r.bottom, System.currentTimeMillis())
         return r.verdict to armed
     }
 
-    fun RenderExtractEvent.render(seconds: Int, outline: Boolean, insideColor: Color, outsideColor: Color) {
+    fun RenderExtractEvent.render(seconds: Int) {
         if (snapshots.isEmpty()) return
         val now = System.currentTimeMillis()
         val life = seconds * 1000L
@@ -49,12 +48,9 @@ class StormCrushView {
         if (!inArena()) return
         layer.drawContent(this) { batch ->
             for (s in snapshots) {
-                val fade = ((life - (now - s.at)) / 1000f).coerceIn(0f, 1f)
-                val colour = if (s.verdict.inside) insideColor else outsideColor
-                batch.filled(s.box, colour.withAlpha(colour.alphaFloat * fade), depth = false)
-                batch.outline(s.box, colour.withAlpha(fade), depth = false)
                 // Pillar square, green once the crush would land on Storm (he is under the pad): the go signal.
-                if (!outline || !s.verdict.inside || s.bottom == null) continue
+                if (!s.verdict.inside || s.bottom == null) continue
+                val fade = ((life - (now - s.at)) / 1000f).coerceIn(0f, 1f)
                 val p = s.verdict.pillar
                 val y = s.bottom.toDouble()
                 batch.outline(
