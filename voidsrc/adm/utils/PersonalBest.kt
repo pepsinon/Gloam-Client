@@ -10,7 +10,7 @@ class PersonalBest(private val module: Module, name: String) {
     fun time(name: String, time: Float, unit: String = "s§7!", message: String, sendMessage: Boolean = true) {
         val oldPB = mapSetting.value[name] ?: 9999f
 
-        val msg = if (oldPB > time) {
+        val msg = if (!com.engineerclient.p3sim.P3Sim.inSim && oldPB > time) {
             set(name, time)
             "§7(§d§lNew PB§r§7) Old PB was §8$oldPB"
         } else "§8(§7$oldPB§8)"
