@@ -58,8 +58,8 @@ object Refill : Module(
             if (!enabled) return@register
             tick()
             if (!autoRefill) return@register
-            // Check often, so the refill starts right after leaving the dungeon instead of up to 2 s later.
-            if (++autoTicks % 5 != 0) return@register
+            // Every 2 s: how soon a refill can start after leaving the dungeon.
+            if (++autoTicks % 40 != 0) return@register
             // Only between runs, never mid-dungeon, and only when nothing is already queued.
             if (sent != null || queue.isNotEmpty()) return@register
             if (com.adm.utils.skyblock.dungeon.DungeonUtils.inDungeons) return@register
