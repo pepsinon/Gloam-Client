@@ -82,6 +82,8 @@ class StormCrushView {
         val cached = bottoms[pillar]
         val bottom: Int = if (cached != null && cached.first != null && now - cached.second < 250) cached.first!!
             else bottomOf(level, pillar)?.also { bottoms[pillar] = it to now } ?: return
+        // The face is at or below his head: the crush is there (or already happened), the line has nothing left to warn about.
+        if (StormCrush.headAbove(at.y, bottom) >= 0) return
         val rgba = color.rgba
         layer.drawContent(this) { batch ->
             val y = bottom.toDouble()
