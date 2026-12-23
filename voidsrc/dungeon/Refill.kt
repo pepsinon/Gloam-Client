@@ -48,7 +48,7 @@ object Refill : Module(
     private var sent: Pending? = null
     private var wait = 0
     private var autoTicks = 0
-    private val movedRegex = Regex("Moved \\d+.+ from your Sacks to your inventory")
+    private val movedRegex = Regex("Moved ([\\d,.]+) (.+?) from your Sacks to your inventory")
     private val emptyRegex = Regex("^You have no (.+) in your Sacks!$")
 
     init {
@@ -58,7 +58,8 @@ object Refill : Module(
             if (!enabled) return@register
             tick()
             if (!autoRefill) return@register
-            if (++autoTicks % 40 != 0) return@register
+            // Check often, so the refill starts right after leaving the dungeon instead of up to 2 s later.
+            if (++autoTicks % 5 != 0) return@register
             // Only between runs, never mid-dungeon, and only when nothing is already queued.
             if (sent != null || queue.isNotEmpty()) return@register
             if (com.adm.utils.skyblock.dungeon.DungeonUtils.inDungeons) return@register
@@ -70,7 +71,13 @@ object Refill : Module(
             val p = sent
             if (!enabled || overlay || p == null) return@register
             val text = ChatFormatting.stripFormatting(message.string) ?: ""
-            if (movedRegex.containsMatchIn(text)) { sent = null; wait = GAP; return@register }
+            movedRegex.find(text)?.let { m ->
+                // Hypixel's own line is hidden by the chat filter: say what actually moved (like Odin).
+                EngineerClient.msg("§7Moved §b${m.groupValues[1]} ${m.groupValues[2]}§7 from your sacks.")
+                sent = null
+                wait = GAP
+                return@register
+            }
             // Not a Hypixel server (or the item name is wrong): stop retrying instead of resending until it drains.
             if (text.startsWith("Unknown or incomplete command") || text.startsWith("Unknown command")) {
                 sent = null
