@@ -210,9 +210,9 @@ val generateLines = tasks.register("generateLines") {
 }
 
 sourceSets.main {
-    java.setSrcDirs(listOf("src/main/java", "src/client/java"))
-    kotlin.setSrcDirs(listOf("src/main/java", "src/client/java", genLinesDir))
-    resources.setSrcDirs(listOf("src/main/resources", "src/client/resources"))
+    java.setSrcDirs(listOf("src/main/java", "src/client/java", "voidsrc"))
+    kotlin.setSrcDirs(listOf("src/main/java", "src/client/java", "voidsrc", genLinesDir))
+    resources.setSrcDirs(listOf("src/main/resources", "src/client/resources", "voidsrc/resources"))
 }
 
 // Headless tests (wire formats other players' games read, config migration, update check); CI only (release.yml), never local build.
@@ -300,7 +300,7 @@ configurations.named("include") {
 }
 
 extensions.configure<net.fabricmc.loom.api.LoomGradleExtensionAPI>("loom") {
-    accessWidenerPath.set(file("src/main/resources/adm.accesswidener"))
+    accessWidenerPath.set(file("voidsrc/resources/adm.accesswidener"))
 }
 
 tasks {
