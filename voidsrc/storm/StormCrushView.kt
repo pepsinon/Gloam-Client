@@ -47,9 +47,15 @@ class StormCrushView {
         snapshots.removeIf { now - it.at > life }
         if (!inArena()) return
         layer.drawContent(this) { batch ->
-            for (s in snapshots) {
+            // newest check per pillar only: older snapshots of the same pillar would draw a second square at an older height
+            var seen = 0
+            for (i in snapshots.indices.reversed()) {
+                val s = snapshots[i]
                 // Pillar square, green once the crush would land on Storm (he is under the pad): the go signal.
                 if (!s.verdict.inside || s.bottom == null) continue
+                val bit = 1 shl StormCrush.PILLARS.indexOf(s.verdict.pillar)
+                if (seen and bit != 0) continue
+                seen = seen or bit
                 val fade = ((life - (now - s.at)) / 1000f).coerceIn(0f, 1f)
                 val p = s.verdict.pillar
                 val y = s.bottom.toDouble()
