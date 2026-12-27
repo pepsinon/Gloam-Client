@@ -24,6 +24,9 @@ public final class ModCompat {
    public static final boolean HAS_BLOCK_ENTITY_MESHING_MOD = HAS_OBE || HAS_BBE;
    public static final boolean HAS_MORECULLING = FabricLoader.getInstance().isModLoaded("moreculling");
    public static final boolean HAS_GNETUM = FabricLoader.getInstance().isModLoaded("gnetum");
+   // mods that redraw or cache the vanilla hotbar/scoreboard themselves: HUD Caching steps aside for them
+   public static final boolean HAS_OTHER_HUD_CACHE = FabricLoader.getInstance().isModLoaded("vanillahud")
+      || FabricLoader.getInstance().isModLoaded("exordium");
    public static final boolean HAS_POLYDIUM_TEXT_CACHE = detectPolydiumTextCache();
    private static final ClassValue<Field[]> COUNTERS = new ClassValue<>() {
       @Override

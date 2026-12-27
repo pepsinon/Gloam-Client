@@ -219,7 +219,7 @@ public final class EntityCullPredicate {
 
    // Several passes box the same entity in one frame (prefilter, then early cull, then room cull): the single-entry memo above
    // always misses between them, so keep the frame's VISIBLE results in a direct-mapped id table (no allocation after init).
-   private static final int BOX_CACHE_SIZE = 128;
+   private static final int BOX_CACHE_SIZE = 1024;
    private static final int[] boxCacheId = new int[BOX_CACHE_SIZE];
    private static final int[] boxCacheFrame = new int[BOX_CACHE_SIZE];
    private static final int[] boxCacheStatus = new int[BOX_CACHE_SIZE];

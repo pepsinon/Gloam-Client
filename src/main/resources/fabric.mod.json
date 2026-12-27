@@ -43,5 +43,12 @@
     "fabric-api": "*",
     "fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
     "hypixel-mod-api": ">=1.0.2"
+  },
+  "conflicts": {
+    "vanillahud": "*",
+    "exordium": "*",
+    "gnetum": "*",
+    "immediatelyfast": "*",
+    "entityculling": "*"
   }
 }

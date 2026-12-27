@@ -260,13 +260,14 @@ public final class RetainedHudCache {
    static final int BYPASS_HUD_HIDDEN = 6;
    static final int BYPASS_LOADING_SCREEN = 7;
    static final int BYPASS_HUD_EDITOR = 8;
-   static final String[] BYPASS_NAMES = {"none", "engineOff", "hudCachingOff", "gnetum", "stateVerifier", "noWorld", "hudHidden", "loadingScreen", "hudEditor"};
+   static final int BYPASS_OTHER_HUD_CACHE = 9;
+   static final String[] BYPASS_NAMES = {"none", "engineOff", "hudCachingOff", "gnetum", "stateVerifier", "noWorld", "hudHidden", "loadingScreen", "hudEditor", "otherHudCache"};
    private static int currentBypass;
    private static String lastFreedReason = "-";
    private static long lastFreedBytes;
 
    static boolean isPersistentBypass(int reason) {
-      return reason == BYPASS_ENGINE_OFF || reason == BYPASS_HUD_CACHING_OFF || reason == BYPASS_GNETUM;
+      return reason == BYPASS_ENGINE_OFF || reason == BYPASS_HUD_CACHING_OFF || reason == BYPASS_GNETUM || reason == BYPASS_OTHER_HUD_CACHE;
    }
 
    // POV Previews (Mod HUDs) covering the screen this frame: vanilla HUD elements (except titles/subtitles) are routed to
@@ -1757,6 +1758,9 @@ public final class RetainedHudCache {
       }
       if (ModCompat.HAS_GNETUM) {
          return BYPASS_GNETUM;
+      }
+      if (ModCompat.HAS_OTHER_HUD_CACHE) {
+         return BYPASS_OTHER_HUD_CACHE;
       }
       if (StateVerifier.active) {
          return BYPASS_STATE_VERIFIER;

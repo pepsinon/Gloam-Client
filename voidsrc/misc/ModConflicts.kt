@@ -19,7 +19,7 @@ object ModConflicts {
         Entry("skyblockpv", "Profile Viewer", "SkyBlockPv is already bundled inside Gloam; remove the separate jar."),
         Entry("catharsis", "Resource pack support", "Catharsis is already bundled inside Gloam; remove the separate jar."),
         Entry("font", "Interface Font", "The Font mod overrides Gloam's Interface Font setting."),
-        Entry("vanillahud", "HUD caching", "VanillaHUD also caches HUD elements; if the HUD flickers, turn off HUD Caching in Render Engine."),
+        Entry("vanillahud", "HUD caching", "VanillaHUD draws the hotbar and scoreboard itself, so HUD Caching stays off while it is installed."),
         Entry("polydium", "HUD caching", "Polydium also reworks HUD rendering; if the HUD flickers, turn off HUD Caching in Render Engine."),
         Entry("obe", "HUD caching / block entities", "OBE also optimizes HUD and block entities; overlaps with Render Engine."),
         Entry("oneconfig", "Menus / keybinds", "OneConfig also manages HUD and keybinds; disable overlapping features if things glitch."),
@@ -32,7 +32,12 @@ object ModConflicts {
     private var shownThisSession = false
 
     fun install() {
-        val found = ENTRIES.filter { FabricLoader.getInstance().isModLoaded(it.modId) }
+        val found = ENTRIES.filter { entry ->
+            // a copy nested inside our own jar is the bundled one, not a separate install
+            FabricLoader.getInstance().getModContainer(entry.modId)
+                .map { mod -> mod.containingMod.map { it.metadata.id != "gloam-client" }.orElse(true) }
+                .orElse(false)
+        }
         if (found.isEmpty()) return
         for (entry in found) {
             com.engineerclient.EngineerClient.logger.warn(
